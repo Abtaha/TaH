@@ -1,0 +1,262 @@
+[
+  {
+    "epoch": 0,
+    "train_objective": 0.6722590327262878,
+    "validation_objective": 0.6713880896568298,
+    "matched_validation": {
+      "continue_fraction": 0.018961293622851372,
+      "average_depth": 1.0189612936228514,
+      "token_nll": 0.6913536190986633,
+      "local_reward": -0.020408010110259056,
+      "expected_reward": -0.6713880896568298
+    },
+    "logit_threshold": "0.2788975238800049"
+  },
+  {
+    "epoch": 1,
+    "train_objective": -0.0025058772880584,
+    "validation_objective": -0.002408712636679411,
+    "matched_validation": {
+      "continue_fraction": 0.018961293622851372,
+      "average_depth": 1.0189612936228514,
+      "token_nll": 0.6665939092636108,
+      "local_reward": 0.004351634066551924,
+      "expected_reward": 0.002408712636679411
+    },
+    "logit_threshold": "-2.0516982078552246"
+  },
+  {
+    "epoch": 2,
+    "train_objective": -0.006270808633416891,
+    "validation_objective": -0.004620871040970087,
+    "matched_validation": {
+      "continue_fraction": 0.018961293622851372,
+      "average_depth": 1.0189612936228514,
+      "token_nll": 0.6653925776481628,
+      "local_reward": 0.005553015973418951,
+      "expected_reward": 0.004620871040970087
+    },
+    "logit_threshold": "-1.7705333232879639"
+  },
+  {
+    "epoch": 3,
+    "train_objective": -0.013072595931589603,
+    "validation_objective": -0.006008452270179987,
+    "matched_validation": {
+      "continue_fraction": 0.018961293622851372,
+      "average_depth": 1.0189612936228514,
+      "token_nll": 0.6649295687675476,
+      "local_reward": 0.006015947088599205,
+      "expected_reward": 0.006008452270179987
+    },
+    "logit_threshold": "1.1280314922332764"
+  },
+  {
+    "epoch": 4,
+    "train_objective": -0.02288898080587387,
+    "validation_objective": -0.01264981459826231,
+    "matched_validation": {
+      "continue_fraction": 0.018961293622851372,
+      "average_depth": 1.0189612936228514,
+      "token_nll": 0.6624383330345154,
+      "local_reward": 0.008507193997502327,
+      "expected_reward": 0.01264981459826231
+    },
+    "logit_threshold": "5.624394416809082"
+  },
+  {
+    "epoch": 5,
+    "train_objective": -0.03022599034011364,
+    "validation_objective": -0.015972264111042023,
+    "matched_validation": {
+      "continue_fraction": 0.018961293622851372,
+      "average_depth": 1.0189612936228514,
+      "token_nll": 0.6648974418640137,
+      "local_reward": 0.006048106122761965,
+      "expected_reward": 0.015972264111042023
+    },
+    "logit_threshold": "8.79935073852539"
+  },
+  {
+    "epoch": 6,
+    "train_objective": -0.03602631017565727,
+    "validation_objective": -0.015957389026880264,
+    "matched_validation": {
+      "continue_fraction": 0.018961293622851372,
+      "average_depth": 1.0189612936228514,
+      "token_nll": 0.6642678380012512,
+      "local_reward": 0.006677655037492514,
+      "expected_reward": 0.015957389026880264
+    },
+    "logit_threshold": "13.207667350769043"
+  },
+  {
+    "epoch": 7,
+    "train_objective": -0.039846546947956085,
+    "validation_objective": -0.01727912761271,
+    "matched_validation": {
+      "continue_fraction": 0.018961293622851372,
+      "average_depth": 1.0189612936228514,
+      "token_nll": 0.6657692193984985,
+      "local_reward": 0.0051763481460511684,
+      "expected_reward": 0.01727912761271
+    },
+    "logit_threshold": "14.189560890197754"
+  },
+  {
+    "epoch": 8,
+    "train_objective": -0.04120746627449989,
+    "validation_objective": -0.01832866668701172,
+    "matched_validation": {
+      "continue_fraction": 0.018961293622851372,
+      "average_depth": 1.0189612936228514,
+      "token_nll": 0.6649760007858276,
+      "local_reward": 0.0059695313684642315,
+      "expected_reward": 0.01832866668701172
+    },
+    "logit_threshold": "16.129314422607422"
+  },
+  {
+    "epoch": 9,
+    "train_objective": -0.04652487114071846,
+    "validation_objective": -0.019213637337088585,
+    "matched_validation": {
+      "continue_fraction": 0.018961293622851372,
+      "average_depth": 1.0189612936228514,
+      "token_nll": 0.6648174524307251,
+      "local_reward": 0.006128059234470129,
+      "expected_reward": 0.019213637337088585
+    },
+    "logit_threshold": "17.032575607299805"
+  },
+  {
+    "epoch": 10,
+    "train_objective": -0.04967557266354561,
+    "validation_objective": -0.01863095909357071,
+    "matched_validation": {
+      "continue_fraction": 0.018961293622851372,
+      "average_depth": 1.0189612936228514,
+      "token_nll": 0.6653788685798645,
+      "local_reward": 0.0055666533298790455,
+      "expected_reward": 0.01863095909357071
+    },
+    "logit_threshold": "18.102569580078125"
+  },
+  {
+    "epoch": 11,
+    "train_objective": -0.05142774432897568,
+    "validation_objective": -0.018472665920853615,
+    "matched_validation": {
+      "continue_fraction": 0.018961293622851372,
+      "average_depth": 1.0189612936228514,
+      "token_nll": 0.6654332280158997,
+      "local_reward": 0.005512310191988945,
+      "expected_reward": 0.018472665920853615
+    },
+    "logit_threshold": "18.44778060913086"
+  },
+  {
+    "epoch": 12,
+    "train_objective": -0.05467136576771736,
+    "validation_objective": -0.01595536433160305,
+    "matched_validation": {
+      "continue_fraction": 0.018961293622851372,
+      "average_depth": 1.0189612936228514,
+      "token_nll": 0.6652921438217163,
+      "local_reward": 0.0056534153409302235,
+      "expected_reward": 0.01595536433160305
+    },
+    "logit_threshold": "19.21449851989746"
+  },
+  {
+    "epoch": 13,
+    "train_objective": -0.05667925253510475,
+    "validation_objective": -0.015511264093220234,
+    "matched_validation": {
+      "continue_fraction": 0.018961293622851372,
+      "average_depth": 1.0189612936228514,
+      "token_nll": 0.6650967597961426,
+      "local_reward": 0.0058487942442297935,
+      "expected_reward": 0.015511264093220234
+    },
+    "logit_threshold": "19.633317947387695"
+  },
+  {
+    "epoch": 14,
+    "train_objective": -0.05519380792975426,
+    "validation_objective": -0.01632034406065941,
+    "matched_validation": {
+      "continue_fraction": 0.018961293622851372,
+      "average_depth": 1.0189612936228514,
+      "token_nll": 0.6649908423423767,
+      "local_reward": 0.0059546614065766335,
+      "expected_reward": 0.01632034406065941
+    },
+    "logit_threshold": "19.340572357177734"
+  },
+  {
+    "epoch": 15,
+    "train_objective": -0.06101135537028313,
+    "validation_objective": -0.017730318009853363,
+    "matched_validation": {
+      "continue_fraction": 0.018961293622851372,
+      "average_depth": 1.0189612936228514,
+      "token_nll": 0.6650346517562866,
+      "local_reward": 0.005910906475037336,
+      "expected_reward": 0.017730318009853363
+    },
+    "logit_threshold": "20.750839233398438"
+  },
+  {
+    "epoch": 16,
+    "train_objective": -0.06276300549507141,
+    "validation_objective": -0.017111610621213913,
+    "matched_validation": {
+      "continue_fraction": 0.018961293622851372,
+      "average_depth": 1.0189612936228514,
+      "token_nll": 0.6651153564453125,
+      "local_reward": 0.005830144975334406,
+      "expected_reward": 0.017111610621213913
+    },
+    "logit_threshold": "20.795482635498047"
+  },
+  {
+    "epoch": 17,
+    "train_objective": -0.06410782784223557,
+    "validation_objective": -0.017833199352025986,
+    "matched_validation": {
+      "continue_fraction": 0.018961293622851372,
+      "average_depth": 1.0189612936228514,
+      "token_nll": 0.6662254929542542,
+      "local_reward": 0.004720030352473259,
+      "expected_reward": 0.017833199352025986
+    },
+    "logit_threshold": "20.826196670532227"
+  },
+  {
+    "epoch": 18,
+    "train_objective": -0.06569696962833405,
+    "validation_objective": -0.016804726794362068,
+    "matched_validation": {
+      "continue_fraction": 0.018961293622851372,
+      "average_depth": 1.0189612936228514,
+      "token_nll": 0.6655120849609375,
+      "local_reward": 0.005433414131402969,
+      "expected_reward": 0.016804726794362068
+    },
+    "logit_threshold": "20.899768829345703"
+  },
+  {
+    "epoch": 19,
+    "train_objective": -0.06710067391395569,
+    "validation_objective": -0.015309025533497334,
+    "matched_validation": {
+      "continue_fraction": 0.018961293622851372,
+      "average_depth": 1.0189612936228514,
+      "token_nll": 0.6655446290969849,
+      "local_reward": 0.005400910973548889,
+      "expected_reward": 0.015309025533497334
+    },
+    "logit_threshold": "20.784713745117188"
+  }
+]

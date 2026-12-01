@@ -1,0 +1,510 @@
+{
+  "validation_tokens": 40820,
+  "continued_imitation": 774,
+  "continued_bandit": 774,
+  "changed_decisions": 914,
+  "imitation_nll": 0.6620030999183655,
+  "bandit_nll": 0.6600110530853271,
+  "nll_gain": 0.0019920365884900093,
+  "relative_nll_reduction_percent": 0.3009119927883148,
+  "problems_improved": 27,
+  "problems_worsened": 21,
+  "problems_tied": 2,
+  "descriptive_problem_bootstrap_nll_gain_95_interval": [
+    -0.0008525925222784281,
+    0.004767772741615772
+  ],
+  "bootstrap_note": "Conditional on model and threshold selected on the same validation set; not an independent test confidence interval.",
+  "saved_report_reproduced": true,
+  "per_problem": [
+    {
+      "problem_id": "mot_034e6b72472750e8",
+      "tokens": 913,
+      "imitation_nll": 0.5451311469078064,
+      "bandit_nll": 0.5459191799163818,
+      "nll_gain_sum": -0.7194250822067261,
+      "imitation_continues": 12,
+      "bandit_continues": 18
+    },
+    {
+      "problem_id": "mot_0d822d49285c6538",
+      "tokens": 961,
+      "imitation_nll": 0.7680821418762207,
+      "bandit_nll": 0.773167073726654,
+      "nll_gain_sum": -4.886602401733398,
+      "imitation_continues": 17,
+      "bandit_continues": 15
+    },
+    {
+      "problem_id": "mot_0e053b9e7e019868",
+      "tokens": 573,
+      "imitation_nll": 0.5224793553352356,
+      "bandit_nll": 0.5263910293579102,
+      "nll_gain_sum": -2.241384744644165,
+      "imitation_continues": 8,
+      "bandit_continues": 3
+    },
+    {
+      "problem_id": "mot_1df52ea32d5030d2",
+      "tokens": 857,
+      "imitation_nll": 0.7960742712020874,
+      "bandit_nll": 0.7937821745872498,
+      "nll_gain_sum": 1.9643423557281494,
+      "imitation_continues": 16,
+      "bandit_continues": 11
+    },
+    {
+      "problem_id": "mot_20f155837b71c92e",
+      "tokens": 926,
+      "imitation_nll": 1.1559759378433228,
+      "bandit_nll": 1.1266957521438599,
+      "nll_gain_sum": 27.113407135009766,
+      "imitation_continues": 18,
+      "bandit_continues": 22
+    },
+    {
+      "problem_id": "mot_21902f392768fb16",
+      "tokens": 1010,
+      "imitation_nll": 0.6955747604370117,
+      "bandit_nll": 0.706721842288971,
+      "nll_gain_sum": -11.25857162475586,
+      "imitation_continues": 29,
+      "bandit_continues": 33
+    },
+    {
+      "problem_id": "mot_3879d636ca2bd58c",
+      "tokens": 916,
+      "imitation_nll": 0.5556097626686096,
+      "bandit_nll": 0.5505132675170898,
+      "nll_gain_sum": 4.668429374694824,
+      "imitation_continues": 15,
+      "bandit_continues": 10
+    },
+    {
+      "problem_id": "mot_3f9e463cf27a7018",
+      "tokens": 903,
+      "imitation_nll": 0.6934344172477722,
+      "bandit_nll": 0.701727032661438,
+      "nll_gain_sum": -7.488246917724609,
+      "imitation_continues": 17,
+      "bandit_continues": 13
+    },
+    {
+      "problem_id": "mot_4edda481ef2fe32a",
+      "tokens": 979,
+      "imitation_nll": 0.7152417898178101,
+      "bandit_nll": 0.7166935801506042,
+      "nll_gain_sum": -1.421207070350647,
+      "imitation_continues": 20,
+      "bandit_continues": 24
+    },
+    {
+      "problem_id": "mot_523a381f78e7f424",
+      "tokens": 847,
+      "imitation_nll": 0.6270054578781128,
+      "bandit_nll": 0.623470664024353,
+      "nll_gain_sum": 2.9939589500427246,
+      "imitation_continues": 11,
+      "bandit_continues": 12
+    },
+    {
+      "problem_id": "mot_5331ec74767c7026",
+      "tokens": 1022,
+      "imitation_nll": 0.6865490078926086,
+      "bandit_nll": 0.6920154690742493,
+      "nll_gain_sum": -5.586762428283691,
+      "imitation_continues": 17,
+      "bandit_continues": 10
+    },
+    {
+      "problem_id": "mot_5f5971ee8a616a31",
+      "tokens": 983,
+      "imitation_nll": 0.38587868213653564,
+      "bandit_nll": 0.3963974416255951,
+      "nll_gain_sum": -10.339923858642578,
+      "imitation_continues": 13,
+      "bandit_continues": 15
+    },
+    {
+      "problem_id": "mot_6764a63016730f3a",
+      "tokens": 927,
+      "imitation_nll": 0.5870398283004761,
+      "bandit_nll": 0.5744502544403076,
+      "nll_gain_sum": 11.670555114746094,
+      "imitation_continues": 8,
+      "bandit_continues": 16
+    },
+    {
+      "problem_id": "mot_6d612c3345f6aa7d",
+      "tokens": 888,
+      "imitation_nll": 0.7475735545158386,
+      "bandit_nll": 0.7423689961433411,
+      "nll_gain_sum": 4.621624946594238,
+      "imitation_continues": 14,
+      "bandit_continues": 22
+    },
+    {
+      "problem_id": "mot_6f57c1a12b43be9e",
+      "tokens": 1016,
+      "imitation_nll": 0.37683603167533875,
+      "bandit_nll": 0.3655531406402588,
+      "nll_gain_sum": 11.46345329284668,
+      "imitation_continues": 17,
+      "bandit_continues": 22
+    },
+    {
+      "problem_id": "mot_707c315e0edfe9b5",
+      "tokens": 856,
+      "imitation_nll": 0.7783845663070679,
+      "bandit_nll": 0.774076521396637,
+      "nll_gain_sum": 3.6876916885375977,
+      "imitation_continues": 23,
+      "bandit_continues": 44
+    },
+    {
+      "problem_id": "mot_75a7987c9ea1fcc1",
+      "tokens": 352,
+      "imitation_nll": 0.6682048439979553,
+      "bandit_nll": 0.6847600340843201,
+      "nll_gain_sum": -5.827423095703125,
+      "imitation_continues": 5,
+      "bandit_continues": 5
+    },
+    {
+      "problem_id": "mot_75d069f340e7ae1a",
+      "tokens": 444,
+      "imitation_nll": 2.0757064819335938,
+      "bandit_nll": 2.114675760269165,
+      "nll_gain_sum": -17.302339553833008,
+      "imitation_continues": 41,
+      "bandit_continues": 10
+    },
+    {
+      "problem_id": "mot_76e920a597445c23",
+      "tokens": 893,
+      "imitation_nll": 0.4471491575241089,
+      "bandit_nll": 0.4395785927772522,
+      "nll_gain_sum": 6.760515213012695,
+      "imitation_continues": 30,
+      "bandit_continues": 19
+    },
+    {
+      "problem_id": "mot_7f2428e3042cf677",
+      "tokens": 981,
+      "imitation_nll": 0.4807814657688141,
+      "bandit_nll": 0.4724062979221344,
+      "nll_gain_sum": 8.216035842895508,
+      "imitation_continues": 17,
+      "bandit_continues": 15
+    },
+    {
+      "problem_id": "mot_7f7a0fe6bcf4cddb",
+      "tokens": 1018,
+      "imitation_nll": 0.4530501067638397,
+      "bandit_nll": 0.4558888077735901,
+      "nll_gain_sum": -2.8898329734802246,
+      "imitation_continues": 10,
+      "bandit_continues": 6
+    },
+    {
+      "problem_id": "mot_871e119d95b4ebf0",
+      "tokens": 752,
+      "imitation_nll": 1.298628807067871,
+      "bandit_nll": 1.2847245931625366,
+      "nll_gain_sum": 10.455925941467285,
+      "imitation_continues": 35,
+      "bandit_continues": 52
+    },
+    {
+      "problem_id": "mot_8c1e07e83b50bcc8",
+      "tokens": 97,
+      "imitation_nll": 0.058149680495262146,
+      "bandit_nll": 0.058149680495262146,
+      "nll_gain_sum": 0.0,
+      "imitation_continues": 0,
+      "bandit_continues": 0
+    },
+    {
+      "problem_id": "mot_91d24663c56975cf",
+      "tokens": 158,
+      "imitation_nll": 0.035805247724056244,
+      "bandit_nll": 0.035805247724056244,
+      "nll_gain_sum": 0.0,
+      "imitation_continues": 0,
+      "bandit_continues": 0
+    },
+    {
+      "problem_id": "mot_96030b961f213793",
+      "tokens": 1017,
+      "imitation_nll": 0.5387186408042908,
+      "bandit_nll": 0.5331506133079529,
+      "nll_gain_sum": 5.6626482009887695,
+      "imitation_continues": 9,
+      "bandit_continues": 9
+    },
+    {
+      "problem_id": "mot_96daa236b397f3c1",
+      "tokens": 999,
+      "imitation_nll": 0.5391889810562134,
+      "bandit_nll": 0.534529447555542,
+      "nll_gain_sum": 4.654869556427002,
+      "imitation_continues": 14,
+      "bandit_continues": 15
+    },
+    {
+      "problem_id": "mot_972acb6e46628c97",
+      "tokens": 970,
+      "imitation_nll": 0.4274645447731018,
+      "bandit_nll": 0.4188518226146698,
+      "nll_gain_sum": 8.354385375976562,
+      "imitation_continues": 16,
+      "bandit_continues": 4
+    },
+    {
+      "problem_id": "mot_a7125dafeb347307",
+      "tokens": 895,
+      "imitation_nll": 0.4722345173358917,
+      "bandit_nll": 0.4757000207901001,
+      "nll_gain_sum": -3.1016712188720703,
+      "imitation_continues": 7,
+      "bandit_continues": 7
+    },
+    {
+      "problem_id": "mot_a8d59d595e00f28c",
+      "tokens": 612,
+      "imitation_nll": 1.1145179271697998,
+      "bandit_nll": 1.1083767414093018,
+      "nll_gain_sum": 3.7583885192871094,
+      "imitation_continues": 11,
+      "bandit_continues": 11
+    },
+    {
+      "problem_id": "mot_ab31caa875cbb0b1",
+      "tokens": 982,
+      "imitation_nll": 0.7337816953659058,
+      "bandit_nll": 0.7443557977676392,
+      "nll_gain_sum": -10.383840560913086,
+      "imitation_continues": 21,
+      "bandit_continues": 26
+    },
+    {
+      "problem_id": "mot_ae459c96c8a6d80b",
+      "tokens": 960,
+      "imitation_nll": 0.6028659343719482,
+      "bandit_nll": 0.5929260849952698,
+      "nll_gain_sum": 9.542257308959961,
+      "imitation_continues": 18,
+      "bandit_continues": 13
+    },
+    {
+      "problem_id": "mot_af36d80d7a4c5db6",
+      "tokens": 737,
+      "imitation_nll": 0.5707187652587891,
+      "bandit_nll": 0.5848581790924072,
+      "nll_gain_sum": -10.420737266540527,
+      "imitation_continues": 14,
+      "bandit_continues": 8
+    },
+    {
+      "problem_id": "mot_b11d312747648ef4",
+      "tokens": 769,
+      "imitation_nll": 0.7672514319419861,
+      "bandit_nll": 0.7517561912536621,
+      "nll_gain_sum": 11.915796279907227,
+      "imitation_continues": 17,
+      "bandit_continues": 19
+    },
+    {
+      "problem_id": "mot_b415c07d8732fa7f",
+      "tokens": 969,
+      "imitation_nll": 0.8434369564056396,
+      "bandit_nll": 0.8413538932800293,
+      "nll_gain_sum": 2.018423557281494,
+      "imitation_continues": 21,
+      "bandit_continues": 15
+    },
+    {
+      "problem_id": "mot_b8e50132304ef0ab",
+      "tokens": 774,
+      "imitation_nll": 0.7634134888648987,
+      "bandit_nll": 0.75694340467453,
+      "nll_gain_sum": 5.007803916931152,
+      "imitation_continues": 14,
+      "bandit_continues": 19
+    },
+    {
+      "problem_id": "mot_ba1d0c44533f7a34",
+      "tokens": 800,
+      "imitation_nll": 0.8247805833816528,
+      "bandit_nll": 0.8024104237556458,
+      "nll_gain_sum": 17.896127700805664,
+      "imitation_continues": 15,
+      "bandit_continues": 27
+    },
+    {
+      "problem_id": "mot_bae40029e7b456ad",
+      "tokens": 107,
+      "imitation_nll": 0.10014225542545319,
+      "bandit_nll": 0.1298481822013855,
+      "nll_gain_sum": -3.1785333156585693,
+      "imitation_continues": 5,
+      "bandit_continues": 1
+    },
+    {
+      "problem_id": "mot_c4796fc7c81f7a3b",
+      "tokens": 1010,
+      "imitation_nll": 0.7526786923408508,
+      "bandit_nll": 0.7555262446403503,
+      "nll_gain_sum": -2.875990629196167,
+      "imitation_continues": 23,
+      "bandit_continues": 9
+    },
+    {
+      "problem_id": "mot_c57ae7a8b4655798",
+      "tokens": 1016,
+      "imitation_nll": 0.4801306426525116,
+      "bandit_nll": 0.4771824777126312,
+      "nll_gain_sum": 2.9953770637512207,
+      "imitation_continues": 21,
+      "bandit_continues": 24
+    },
+    {
+      "problem_id": "mot_cbc05f40263c8dee",
+      "tokens": 856,
+      "imitation_nll": 0.801162600517273,
+      "bandit_nll": 0.8091888427734375,
+      "nll_gain_sum": -6.870456695556641,
+      "imitation_continues": 26,
+      "bandit_continues": 27
+    },
+    {
+      "problem_id": "mot_ccb154978bb82380",
+      "tokens": 975,
+      "imitation_nll": 0.5395717620849609,
+      "bandit_nll": 0.5499986410140991,
+      "nll_gain_sum": -10.166187286376953,
+      "imitation_continues": 18,
+      "bandit_continues": 20
+    },
+    {
+      "problem_id": "mot_d13e8e434369aa2a",
+      "tokens": 403,
+      "imitation_nll": 0.6682019829750061,
+      "bandit_nll": 0.6740806102752686,
+      "nll_gain_sum": -2.3690826892852783,
+      "imitation_continues": 3,
+      "bandit_continues": 2
+    },
+    {
+      "problem_id": "mot_d4fa5f9645db94a5",
+      "tokens": 825,
+      "imitation_nll": 0.4449453353881836,
+      "bandit_nll": 0.44158169627189636,
+      "nll_gain_sum": 2.774998664855957,
+      "imitation_continues": 10,
+      "bandit_continues": 9
+    },
+    {
+      "problem_id": "mot_e9aa02a7ce871b75",
+      "tokens": 948,
+      "imitation_nll": 0.7417900562286377,
+      "bandit_nll": 0.7295293211936951,
+      "nll_gain_sum": 11.623238563537598,
+      "imitation_continues": 4,
+      "bandit_continues": 13
+    },
+    {
+      "problem_id": "mot_ec21cae469df5dcf",
+      "tokens": 777,
+      "imitation_nll": 0.6687977313995361,
+      "bandit_nll": 0.6591246128082275,
+      "nll_gain_sum": 7.516023635864258,
+      "imitation_continues": 14,
+      "bandit_continues": 21
+    },
+    {
+      "problem_id": "mot_f564c37d0247b181",
+      "tokens": 644,
+      "imitation_nll": 0.6258693933486938,
+      "bandit_nll": 0.6236901879310608,
+      "nll_gain_sum": 1.4034366607666016,
+      "imitation_continues": 10,
+      "bandit_continues": 11
+    },
+    {
+      "problem_id": "mot_f609885bcd784832",
+      "tokens": 927,
+      "imitation_nll": 0.6056849956512451,
+      "bandit_nll": 0.6103625297546387,
+      "nll_gain_sum": -4.3361430168151855,
+      "imitation_continues": 17,
+      "bandit_continues": 14
+    },
+    {
+      "problem_id": "mot_fb8b7de2f3ebde56",
+      "tokens": 687,
+      "imitation_nll": 0.4736918807029724,
+      "bandit_nll": 0.4658915102481842,
+      "nll_gain_sum": 5.358840465545654,
+      "imitation_continues": 13,
+      "bandit_continues": 8
+    },
+    {
+      "problem_id": "mot_fd06e74a00607c48",
+      "tokens": 896,
+      "imitation_nll": 0.656434953212738,
+      "bandit_nll": 0.6440339684486389,
+      "nll_gain_sum": 11.11129379272461,
+      "imitation_continues": 19,
+      "bandit_continues": 20
+    },
+    {
+      "problem_id": "mot_ff4989ae3af3133d",
+      "tokens": 993,
+      "imitation_nll": 0.6639575362205505,
+      "bandit_nll": 0.6641896963119507,
+      "nll_gain_sum": -0.23055613040924072,
+      "imitation_continues": 21,
+      "bandit_continues": 25
+    }
+  ],
+  "selected_curve_initial": {
+    "epoch": 0,
+    "train_objective": 0.7643490433692932,
+    "validation_objective": 0.7628612518310547,
+    "matched_validation": {
+      "continue_fraction": 0.018961293622851372,
+      "average_depth": 1.0189612936228514,
+      "token_nll": 0.6913536190986633,
+      "local_reward": -0.024010658264160156,
+      "expected_reward": -0.7628612518310547
+    },
+    "logit_threshold": "0.2788975238800049"
+  },
+  "selected_curve_best": {
+    "epoch": 26,
+    "train_objective": -0.03360988572239876,
+    "validation_objective": -0.006710920948535204,
+    "matched_validation": {
+      "continue_fraction": 0.018961293622851372,
+      "average_depth": 1.0189612936228514,
+      "token_nll": 0.6600110530853271,
+      "local_reward": 0.007331807166337967,
+      "expected_reward": 0.006710920948535204
+    },
+    "logit_threshold": "2.799318552017212"
+  },
+  "selected_curve_last": {
+    "epoch": 41,
+    "train_objective": -0.045041076838970184,
+    "validation_objective": -0.005659072194248438,
+    "matched_validation": {
+      "continue_fraction": 0.018961293622851372,
+      "average_depth": 1.0189612936228514,
+      "token_nll": 0.6617748141288757,
+      "local_reward": 0.005568064749240875,
+      "expected_reward": 0.005659072194248438
+    },
+    "logit_threshold": "4.794837474822998"
+  }
+}

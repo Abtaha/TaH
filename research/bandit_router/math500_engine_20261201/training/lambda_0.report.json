@@ -1,0 +1,195 @@
+{
+  "penalty": 0.0,
+  "best_epoch": 4,
+  "epochs_run": 19,
+  "threshold": 0.9990743398666382,
+  "logit_threshold": "6.984086513519287",
+  "entropy_threshold": "1.314453125",
+  "validation": {
+    "always_1": {
+      "continue_fraction": 0.0,
+      "average_depth": 1.0,
+      "token_nll": 0.6711351871490479,
+      "local_reward": 0.0,
+      "expected_reward": 0.0
+    },
+    "always_2": {
+      "continue_fraction": 1.0,
+      "average_depth": 2.0,
+      "token_nll": 2.0668210983276367,
+      "local_reward": -1.395686149597168,
+      "expected_reward": -1.395686149597168
+    },
+    "imitation": {
+      "continue_fraction": 0.018961293622851372,
+      "average_depth": 1.0189612936228514,
+      "token_nll": 0.6620030999183655,
+      "local_reward": 0.009132030420005322,
+      "expected_reward": 0.009132030420005322
+    },
+    "bandit": {
+      "continue_fraction": 0.018961293622851372,
+      "average_depth": 1.0189612936228514,
+      "token_nll": 0.6622990369796753,
+      "local_reward": 0.008836079388856888,
+      "expected_reward": 0.014392048120498657
+    }
+  },
+  "budget_curve": [
+    {
+      "target_continue_fraction": 0.0,
+      "logit_threshold": "24.340009689331055",
+      "entropy_threshold": "6.3125",
+      "bandit": {
+        "continue_fraction": 0.0,
+        "average_depth": 1.0,
+        "token_nll": 0.6711351871490479,
+        "local_reward": 0.0,
+        "expected_reward": 0.014392048120498657
+      },
+      "entropy": {
+        "continue_fraction": 0.0,
+        "average_depth": 1.0,
+        "token_nll": 0.6711351871490479,
+        "local_reward": 0.0,
+        "expected_reward": 0.0
+      }
+    },
+    {
+      "target_continue_fraction": 0.018961293622851372,
+      "logit_threshold": "6.984086513519287",
+      "entropy_threshold": "1.314453125",
+      "bandit": {
+        "continue_fraction": 0.018961293622851372,
+        "average_depth": 1.0189612936228514,
+        "token_nll": 0.6622990369796753,
+        "local_reward": 0.008836079388856888,
+        "expected_reward": 0.014392048120498657
+      },
+      "entropy": {
+        "continue_fraction": 0.018936796113848686,
+        "average_depth": 1.0189367961138487,
+        "token_nll": 0.667232096195221,
+        "local_reward": 0.003903029952198267,
+        "expected_reward": 0.003903029952198267
+      }
+    },
+    {
+      "target_continue_fraction": 0.05,
+      "logit_threshold": "1.3634873628616333",
+      "entropy_threshold": "0.9248046875",
+      "bandit": {
+        "continue_fraction": 0.05000000074505806,
+        "average_depth": 1.050000000745058,
+        "token_nll": 0.6554571986198425,
+        "local_reward": 0.015677958726882935,
+        "expected_reward": 0.014392048120498657
+      },
+      "entropy": {
+        "continue_fraction": 0.05000000074505806,
+        "average_depth": 1.050000000745058,
+        "token_nll": 0.6603430509567261,
+        "local_reward": 0.010792112909257412,
+        "expected_reward": 0.010792112909257412
+      }
+    },
+    {
+      "target_continue_fraction": 0.1,
+      "logit_threshold": "-3.614346981048584",
+      "entropy_threshold": "0.65673828125",
+      "bandit": {
+        "continue_fraction": 0.10000000149011612,
+        "average_depth": 1.1000000014901161,
+        "token_nll": 0.6606464982032776,
+        "local_reward": 0.010488688014447689,
+        "expected_reward": 0.014392048120498657
+      },
+      "entropy": {
+        "continue_fraction": 0.09995100647211075,
+        "average_depth": 1.0999510064721107,
+        "token_nll": 0.649161159992218,
+        "local_reward": 0.021973952651023865,
+        "expected_reward": 0.021973952651023865
+      }
+    },
+    {
+      "target_continue_fraction": 0.2,
+      "logit_threshold": "-8.194106101989746",
+      "entropy_threshold": "0.2425537109375",
+      "bandit": {
+        "continue_fraction": 0.20000000298023224,
+        "average_depth": 1.2000000029802322,
+        "token_nll": 0.7327640056610107,
+        "local_reward": -0.0616287961602211,
+        "expected_reward": 0.014392048120498657
+      },
+      "entropy": {
+        "continue_fraction": 0.20000000298023224,
+        "average_depth": 1.2000000029802322,
+        "token_nll": 0.6673008799552917,
+        "local_reward": 0.0038342548068612814,
+        "expected_reward": 0.0038342548068612814
+      }
+    },
+    {
+      "target_continue_fraction": 0.3,
+      "logit_threshold": "-10.17479419708252",
+      "entropy_threshold": "0.04949951171875",
+      "bandit": {
+        "continue_fraction": 0.30000001192092896,
+        "average_depth": 1.300000011920929,
+        "token_nll": 0.8410374522209167,
+        "local_reward": -0.16990230977535248,
+        "expected_reward": 0.014392048120498657
+      },
+      "entropy": {
+        "continue_fraction": 0.30000001192092896,
+        "average_depth": 1.300000011920929,
+        "token_nll": 0.8415874242782593,
+        "local_reward": -0.17045223712921143,
+        "expected_reward": -0.17045223712921143
+      }
+    },
+    {
+      "target_continue_fraction": 0.5,
+      "logit_threshold": "-12.24647331237793",
+      "entropy_threshold": "0.0007729530334472656",
+      "bandit": {
+        "continue_fraction": 0.5,
+        "average_depth": 1.5,
+        "token_nll": 1.0953035354614258,
+        "local_reward": -0.42416831851005554,
+        "expected_reward": 0.014392048120498657
+      },
+      "entropy": {
+        "continue_fraction": 0.5,
+        "average_depth": 1.5,
+        "token_nll": 1.4020767211914062,
+        "local_reward": -0.7309415936470032,
+        "expected_reward": -0.7309415936470032
+      }
+    },
+    {
+      "target_continue_fraction": 1.0,
+      "logit_threshold": "-inf",
+      "entropy_threshold": "-inf",
+      "bandit": {
+        "continue_fraction": 1.0,
+        "average_depth": 2.0,
+        "token_nll": 2.0668210983276367,
+        "local_reward": -1.395686149597168,
+        "expected_reward": 0.014392048120498657
+      },
+      "entropy": {
+        "continue_fraction": 1.0,
+        "average_depth": 2.0,
+        "token_nll": 2.0668210983276367,
+        "local_reward": -1.395686149597168,
+        "expected_reward": -1.395686149597168
+      }
+    }
+  ],
+  "curve_file": "lambda_0.curve.json",
+  "checkpoint_selection": "lowest validation token NLL at imitation's continuation budget",
+  "note": "Validation is used for checkpoint and threshold selection; these are local surrogate diagnostics, not unbiased test scores or answer accuracy."
+}
