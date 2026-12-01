@@ -1,0 +1,78 @@
+{
+  "variant": "smart",
+  "rate": 0.125,
+  "seed": 3,
+  "train_seed": 42,
+  "train_rows_total": 360865,
+  "train_rows_used": 45225,
+  "kept_fraction": 0.12532387673854828,
+  "important_fraction": 0.052388012409210205,
+  "gap_cutoff": 7.509022235870361,
+  "rest_probability": 0.0766262864354414,
+  "rest_weight": 13.0503518638152,
+  "top_fraction": 0.03,
+  "validation_rows": 40820,
+  "target_continue_fraction": 0.018961293622851372,
+  "imitation_nll": 0.6620030999183655,
+  "entropy_nll": 0.667232096195221,
+  "selected_penalty": 0.05,
+  "selected_validation_nll": 0.6651316285133362,
+  "sweep": [
+    {
+      "penalty": 0.0,
+      "best_epoch": 16,
+      "epochs_run": 31,
+      "nll_at_budget": {
+        "0.0190": 0.6654098629951477,
+        "0.0500": 0.6729868054389954,
+        "0.1000": 0.6993284225463867
+      },
+      "validation_nll": 0.6654098629951477
+    },
+    {
+      "penalty": 0.01,
+      "best_epoch": 11,
+      "epochs_run": 26,
+      "nll_at_budget": {
+        "0.0190": 0.6656256318092346,
+        "0.0500": 0.6700990200042725,
+        "0.1000": 0.69844651222229
+      },
+      "validation_nll": 0.6656256318092346
+    },
+    {
+      "penalty": 0.05,
+      "best_epoch": 15,
+      "epochs_run": 30,
+      "nll_at_budget": {
+        "0.0190": 0.6651316285133362,
+        "0.0500": 0.6722889542579651,
+        "0.1000": 0.6997629404067993
+      },
+      "validation_nll": 0.6651316285133362
+    },
+    {
+      "penalty": 0.1,
+      "best_epoch": 11,
+      "epochs_run": 26,
+      "nll_at_budget": {
+        "0.0190": 0.6660987734794617,
+        "0.0500": 0.6762169599533081,
+        "0.1000": 0.7041435241699219
+      },
+      "validation_nll": 0.6660987734794617
+    },
+    {
+      "penalty": 0.2,
+      "best_epoch": 5,
+      "epochs_run": 20,
+      "nll_at_budget": {
+        "0.0190": 0.6685901880264282,
+        "0.0500": 0.6782046556472778,
+        "0.1000": 0.7049976587295532
+      },
+      "validation_nll": 0.6685901880264282
+    }
+  ],
+  "seconds": 84.76598850823939
+}

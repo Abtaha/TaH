@@ -16,6 +16,48 @@ def scores_for(router, states, batch_size):
     return torch.cat([router(chunk).cpu() for chunk in states.split(batch_size)])
 
 
+class RowView:
+    """Rows of a float16 feature matrix by index, without copying them.
+
+    Batches are gathered on demand; BanditRouter casts each batch to float32,
+    so scores equal those of a materialized copy.
+    """
+
+    def __init__(self, states, index):
+        self.states, self.index = states, index
+
+    def __len__(self):
+        return len(self.index)
+
+    def __getitem__(self, key):
+        if isinstance(key, tuple):
+            if len(key) != 2 or key[0] != slice(None):
+                raise IndexError("RowView supports [batch] and [:, column]")
+            return self.states[self.index, key[1]]
+        return self.states[self.index[key]]
+
+    def split(self, size):
+        return (self.states[chunk] for chunk in self.index.split(size))
+
+
+def normalization(states):
+    """Per-feature mean and population std in float64 chunks."""
+    total = squares = None
+    for chunk in states.split(65536):
+        chunk = chunk.double()
+        total = chunk.sum(0) if total is None else total + chunk.sum(0)
+        squares = (chunk * chunk).sum(0) if squares is None else squares + (chunk * chunk).sum(0)
+    mean = total / len(states)
+    return mean.float(), (squares / len(states) - mean * mean).clamp_min(0).sqrt().float().clamp_min(1e-5)
+
+
+def weighted_bandit_loss(logits, action_losses, penalty, weights):
+    if weights is None:
+        return bandit_loss(logits, action_losses, penalty)
+    reward = action_losses[:, 0] - action_losses[:, 1] - penalty
+    return -(logits.sigmoid() * reward * weights).sum() / weights.sum()
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--cache", type=Path, required=True)
@@ -31,19 +73,34 @@ def main():
     p.add_argument("--validation-fraction", type=float, default=0.1)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--threads", type=int, default=4)
+    p.add_argument("--low-memory", action="store_true",
+                   help="keep float16 features and gather batches by index (for caches near RAM size)")
     args = p.parse_args()
     if min(args.penalties) < 0 or args.epochs < 1 or args.patience < 1:
         raise ValueError("Invalid training settings")
     torch.set_num_threads(args.threads)
     cache = torch.load(args.cache, map_location="cpu", weights_only=True)
-    states, losses = cache["features"].float(), cache["action_losses"].float()
-    if not torch.isfinite(states).all() or not torch.isfinite(losses).all():
+    states = cache["features"] if args.low_memory else cache["features"].float()
+    losses = cache["action_losses"].float()
+    if not all(torch.isfinite(chunk).all() for chunk in states.split(65536)) or not torch.isfinite(losses).all():
         raise ValueError("Nonfinite cache values")
     train_problems, val_problems = problem_split(cache["problems"], args.seed, args.validation_fraction)
     train_ids = {p["id"] for p, selected in zip(cache["problems"], train_problems) if selected}
     train_mask = torch.tensor([r["problem_id"] in train_ids for r in cache["rows"]])
-    train_states, val_states = states[train_mask], states[~train_mask]
+    if args.low_memory:
+        train_states = RowView(states, train_mask.nonzero().squeeze(1))
+        val_states = RowView(states, (~train_mask).nonzero().squeeze(1))
+    else:
+        train_states, val_states = states[train_mask], states[~train_mask]
     train_losses, val_losses = losses[train_mask], losses[~train_mask]
+    weights = cache.get("weights")
+    train_weights = None
+    if weights is not None:
+        if not torch.all(weights[~train_mask] == 1):
+            raise ValueError("Validation rows must be uniformly sampled with weight 1")
+        train_weights = weights[train_mask].float()
+        if len(train_weights) and torch.all(train_weights == train_weights[0]):
+            train_weights = None  # constant weights: the plain mean is the same objective
     imitation = torch.tensor([r["imitation_depth"] == 2 for r in cache["rows"]])[~train_mask]
     target = float(imitation.float().mean())
     args.output_dir.mkdir(parents=True, exist_ok=True)
@@ -67,8 +124,13 @@ def main():
             continue
         torch.manual_seed(args.seed)
         router = BanditRouter(states.shape[1], args.width)
-        router.mean.copy_(train_states.mean(0))
-        router.scale.copy_(train_states.std(0, unbiased=False).clamp_min(1e-5))
+        if args.low_memory:
+            mean, scale = normalization(train_states)
+            router.mean.copy_(mean)
+            router.scale.copy_(scale)
+        else:
+            router.mean.copy_(train_states.mean(0))
+            router.scale.copy_(train_states.std(0, unbiased=False).clamp_min(1e-5))
         optimizer = torch.optim.AdamW(router.parameters(), lr=args.lr, weight_decay=args.weight_decay)
         curve, best_nll, best_epoch, best_state, stale = [], float("inf"), 0, None, 0
         for epoch in range(args.epochs + 1):
@@ -77,7 +139,8 @@ def main():
                 indices = torch.randperm(len(train_states))
                 for batch in indices.split(args.batch_size):
                     optimizer.zero_grad(set_to_none=True)
-                    loss = bandit_loss(router(train_states[batch]), train_losses[batch], penalty)
+                    loss = weighted_bandit_loss(router(train_states[batch]), train_losses[batch], penalty,
+                                                None if train_weights is None else train_weights[batch])
                     loss.backward()
                     torch.nn.utils.clip_grad_norm_(router.parameters(), 1.)
                     optimizer.step()
@@ -87,7 +150,7 @@ def main():
             threshold, chosen = calibrate_budget(val_scores, val_losses, target, penalty)
             deployed = metrics(val_scores.sigmoid(), val_losses, chosen, penalty)
             point = {"epoch": epoch,
-                     "train_objective": float(bandit_loss(train_scores, train_losses, penalty)),
+                     "train_objective": float(weighted_bandit_loss(train_scores, train_losses, penalty, train_weights)),
                      "validation_objective": float(bandit_loss(val_scores, val_losses, penalty)),
                      "matched_validation": deployed, "logit_threshold": str(threshold)}
             curve.append(point)

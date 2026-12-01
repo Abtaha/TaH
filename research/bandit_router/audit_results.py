@@ -22,7 +22,8 @@ def main():
     ids = set(config["validation_problem_ids"])
     selected_rows = [r["problem_id"] in ids for r in cache["rows"]]
     valid = torch.tensor(selected_rows)
-    states, losses = cache["features"][valid].float(), cache["action_losses"][valid]
+    # BanditRouter casts each batch to float32, so float16 rows give identical scores.
+    states, losses = cache["features"][valid], cache["action_losses"][valid]
     router = BanditRouter(checkpoint["feature_dim"], checkpoint["width"])
     router.load_state_dict(checkpoint["state_dict"])
     router.eval()

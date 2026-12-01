@@ -10,7 +10,7 @@ import torch
 from torch.nn import functional as F
 
 from .collect_large import atomic_save
-from .core import BanditRouter, digest
+from .core import BanditRouter, digest, problem_split
 from .engine import EnginePairs, EngineRoutingDecider
 from .run import load_references
 
@@ -45,36 +45,108 @@ def load_engine_model(args):
     return model, AutoTokenizer.from_pretrained(args.model)
 
 
+def parse_shard(text):
+    k, n = (int(x) for x in str(text).split('/'))
+    if not 0 <= k < n:
+        raise ValueError(f'Invalid shard {text!r}; expected k/n with 0 <= k < n')
+    return k, n
+
+
+def shard_path(root, record_id):
+    return root / 'shards' / (digest(record_id)[:20] + '.pt')
+
+
+def write_json(path, value):
+    temporary = path.with_suffix(path.suffix + f'.{time.time_ns()}.tmp')
+    temporary.write_text(json.dumps(value, indent=2))
+    temporary.replace(path)
+
+
+def validation_ids(records, settings):
+    if settings['keep_mode'] == 'all':
+        return set()
+    _, validation = problem_split(records, settings['seed'], settings['validation_fraction'])
+    return {r['id'] for r, v in zip(records, validation) if v}
+
+
+def keep_rows(record, depths, losses, settings, validation):
+    """Rows whose features are saved, and their inverse inclusion probabilities.
+
+    Validation problems are sampled uniformly (weight 1, so unweighted metrics stay
+    unbiased). Training rows: 'uniform' keeps each with keep_rate; 'smart' keeps every
+    imitation continuation and every |loss_STOP - loss_CONTINUE| >= smart_gap_cutoff,
+    plus a keep_rate sample of the rest. Sampling is seeded per problem.
+    """
+    n = len(depths)
+    mode = settings['keep_mode']
+    if mode == 'all':
+        return torch.ones(n, dtype=torch.bool), torch.ones(n)
+    generator = torch.Generator().manual_seed(int(digest([settings['seed'], record['id']])[:15], 16))
+    draw = torch.rand(n, generator=generator)
+    if record['id'] in validation:
+        return draw < settings['validation_keep_rate'], torch.ones(n)
+    rate = settings['keep_rate']
+    keep, weights = draw < rate, torch.full((n,), 1.0 / rate)
+    if mode == 'smart':
+        important = torch.tensor(depths) == 2
+        important |= (losses[:, 0] - losses[:, 1]).abs() >= settings['smart_gap_cutoff']
+        keep |= important
+        weights[important] = 1.0
+    return keep, weights
+
+
+COLLECT_DEFAULTS = dict(shard='0/1', keep_mode='all', keep_rate=1.0, smart_gap_cutoff=None,
+                        validation_fraction=0.1, validation_keep_rate=1.0)
+VERIFY_DEFAULTS = dict(cache=None, run_dir=None, references=None, shard='0/1', max_problems=3)
+
+
 def collect(args):
+    args = SimpleNamespace(**{**COLLECT_DEFAULTS, **vars(args)})  # callers predating sharding
     records = load_references(args.references)
+    shard_k, shard_n = parse_shard(args.shard)
+    if args.keep_mode != 'all' and not 0 < args.keep_rate < 1:
+        raise ValueError('--keep-rate must be in (0, 1) when sampling')
+    if args.keep_mode == 'smart' and args.smart_gap_cutoff is None:
+        raise ValueError('--smart-gap-cutoff is required for --keep-mode smart')
+    if not 0 < args.validation_keep_rate <= 1:
+        raise ValueError('--validation-keep-rate must be in (0, 1]')
     root = args.output_dir
-    root.mkdir(parents=True, exist_ok=True)
+    (root / 'shards').mkdir(parents=True, exist_ok=True)
+    sampling = args.keep_mode != 'all'
     settings = dict(backend='tah_engine', model=args.model, imitation_threshold=args.imitation_threshold,
         reference_sha256=digest(records), seed=args.seed, max_reference_tokens=args.max_reference_tokens,
         source_sha256=source_hashes(), checkpoint_sha256=model_hashes(args.model),
         history_policy='frozen_imitation', loss2='native_additive_logits', feature_storage='float16',
-        truncated=False, collection_cuda_graphs=False, prefill_chunk_size=128)
+        truncated=False, collection_cuda_graphs=False, prefill_chunk_size=128,
+        host_sync='imitation_decision_per_token_features_per_problem',
+        keep_mode=args.keep_mode, keep_rate=args.keep_rate if sampling else 1.0,
+        smart_gap_cutoff=args.smart_gap_cutoff if args.keep_mode == 'smart' else None,
+        validation_fraction=args.validation_fraction if sampling else None,
+        validation_keep_rate=args.validation_keep_rate if sampling else 1.0)
     manifest = root / 'collection.json'
     if manifest.exists() and json.loads(manifest.read_text()) != settings:
         raise ValueError('Collection settings changed; use a new directory')
-    manifest.write_text(json.dumps(settings, indent=2))
+    write_json(manifest, settings)
+    validation = validation_ids(records, settings)
     model, tokenizer = load_engine_model(args)
+    device_name = torch.cuda.get_device_name(model.device) if model.device.type == 'cuda' else 'cpu'
     # Prompt <=512 plus complete reference <=cap; validate actual lengths below.
     pairs = EnginePairs(model, 2 * (512 + args.max_reference_tokens))
     metadata = dict(settings, hidden_layers=list(pairs.layers), hidden_size=model.config['hidden_size'],
                     feature_order='shallow,middle,final,entropy,max_probability', torch_version=str(torch.__version__))
-    shards = root / 'shards'
-    shards.mkdir(exist_ok=True)
+    progress_path = root / ('progress.json' if shard_n == 1 else f'progress.shard{shard_k}of{shard_n}.json')
+    mine = [(i, r) for i, r in enumerate(records) if i % shard_n == shard_k]
     started = time.perf_counter()
-    total = 0
+    total = done = tokens_this_run = 0
     with torch.inference_mode():
-        for number, record in enumerate(records, 1):
-            path = shards / (digest(record['id'])[:20] + '.pt')
+        for _, record in mine:
+            path = shard_path(root, record['id'])
             if path.exists():
                 shard = torch.load(path, map_location='cpu', weights_only=True)
                 if shard['problem']['id'] != record['id'] or shard['metadata'] != metadata:
                     raise ValueError('Mismatched engine shard')
                 total += len(shard['rows'])
+                done += 1
                 continue
             prompt = tokenizer.apply_chat_template([dict(role='user', content=record['question'])],
                                                     tokenize=True, add_generation_prompt=True)
@@ -84,47 +156,133 @@ def collect(args):
             limit = len(prompt) + len(reference)
             if limit > model.config['max_position_embeddings']:
                 raise ValueError('Problem exceeds checkpoint context')
-            states, losses, rows = [], [], []
+            tokens = prompt + reference
+            sequence = torch.tensor(tokens, device=model.device)
+            positions = torch.arange(len(tokens), device=model.device)
+            first = len(prompt) - 1
+            states, losses, depths = [], [], []
+            problem_started = time.perf_counter()
             try:
-                history = pairs.start(prompt, limit)
-                prefix, current = prompt[:-1].copy(), prompt[-1]
-                for index, target in enumerate(reference):
-                    state, loss, depth = pairs.step(current, target, len(prefix))
+                prefill = pairs.start(prompt, limit)
+                for index in range(len(reference)):
+                    p = first + index
+                    state, loss, depth = pairs.step_device(sequence[p:p + 1], sequence[p + 1:p + 2], p, positions[p:p + 1])
                     states.append(state.half())
                     losses.append(loss)
-                    rows.append(dict(problem_id=record['id'], reference_index=index, position=len(prefix),
-                        input_id=current, target_id=target, history_sha256=digest(dict(tokens=prefix, depths=history)),
-                        imitation_depth=depth))
-                    prefix.append(current)
-                    history.append(depth)
-                    current = target
-                problem = dict(record, prompt_token_ids=prompt, reference_token_ids=reference,
-                               imitation_history_depths=history)
-                atomic_save(dict(features=torch.stack(states), action_losses=torch.stack(losses),
-                                 rows=rows, problem=problem, metadata=metadata), path)
+                    depths.append(depth)
+                features_all = torch.stack(states).cpu()
+                losses_all = torch.stack(losses).cpu()
             finally:
                 pairs.release()
+            keep, weights = keep_rows(record, depths, losses_all, settings, validation)
+            rows = []
+            for index in keep.nonzero().squeeze(1).tolist():
+                p = first + index
+                rows.append(dict(problem_id=record['id'], reference_index=index, position=p,
+                    input_id=tokens[p], target_id=tokens[p + 1],
+                    history_sha256=digest(dict(tokens=tokens[:p], depths=prefill + depths[:index])),
+                    imitation_depth=depths[index]))
+            problem = dict(record, prompt_token_ids=prompt, reference_token_ids=reference,
+                           imitation_history_depths=prefill + depths, all_action_losses=losses_all)
+            atomic_save(dict(features=features_all[keep], action_losses=losses_all[keep], weights=weights[keep],
+                             rows=rows, problem=problem, metadata=metadata, collected_on=device_name,
+                             seconds=time.perf_counter() - problem_started), path)
             total += len(rows)
-            progress = dict(stage='collecting_engine', completed_problems=number, total_problems=len(records),
-                            rows=total, seconds_this_run=time.perf_counter() - started)
-            (root / 'progress.json').write_text(json.dumps(progress, indent=2))
+            done += 1
+            tokens_this_run += len(reference)
+            elapsed = time.perf_counter() - started
+            progress = dict(stage='collecting_engine', shard=f'{shard_k}/{shard_n}', device=device_name,
+                            completed_problems=done, total_problems=len(mine), rows=total,
+                            tokens_this_run=tokens_this_run, seconds_this_run=elapsed,
+                            tokens_per_second=tokens_this_run / elapsed)
+            write_json(progress_path, progress)
             print(json.dumps(progress), flush=True)
-    states, losses, rows, problems = [], [], [], []
-    for record in records:
-        shard = torch.load(shards / (digest(record['id'])[:20] + '.pt'), map_location='cpu', weights_only=True)
-        first = len(rows)
+    if shard_n == 1:
+        merge(SimpleNamespace(references=args.references, output_dir=root))
+    else:
+        print(json.dumps(dict(stage='shard_complete', shard=f'{shard_k}/{shard_n}', problems=done)), flush=True)
+
+
+def merge(args):
+    """Combine per-problem shards (from any number of workers or machines) into cache.pt.
+
+    Two passes and a preallocated feature matrix keep peak memory near the cache size.
+    """
+    from collections import Counter
+    records = load_references(args.references)
+    root = args.output_dir
+    settings = json.loads((root / 'collection.json').read_text())
+    if settings['reference_sha256'] != digest(records):
+        raise ValueError('references.jsonl differs from the collection settings')
+    paths = [shard_path(root, r['id']) for r in records]
+    missing = [r['id'] for r, path in zip(records, paths) if not path.exists()]
+    if missing:
+        raise ValueError(f'{len(missing)} of {len(records)} problems are not collected yet, e.g. {missing[:3]}')
+    metadata, counts, dim = None, [], None
+    for record, path in zip(records, paths):
+        shard = torch.load(path, map_location='cpu', weights_only=True)
+        if shard['problem']['id'] != record['id']:
+            raise ValueError(f'Shard {path.name} holds the wrong problem')
+        if metadata is None:
+            metadata = shard['metadata']
+            if any(metadata.get(k) != v for k, v in settings.items()):
+                raise ValueError('Shard metadata differs from collection.json')
+        elif shard['metadata'] != metadata:
+            raise ValueError(f'Shard metadata differs for problem {record["id"]}')
+        counts.append(len(shard['rows']))
+        dim = shard['features'].shape[1]
+    total = sum(counts)
+    features = torch.empty(total, dim, dtype=torch.float16)
+    losses = torch.empty(total, 2)
+    weights = torch.ones(total)
+    rows, problems, devices = [], [], Counter()
+    for record, path in zip(records, paths):
+        shard = torch.load(path, map_location='cpu', weights_only=True)
+        start, end = len(rows), len(rows) + len(shard['rows'])
+        features[start:end] = shard['features']
+        losses[start:end] = shard['action_losses']
+        if 'weights' in shard:
+            weights[start:end] = shard['weights']
         rows.extend(shard['rows'])
-        states.append(shard['features'])
-        losses.append(shard['action_losses'])
-        problems.append(dict(shard['problem'], row_start=first, row_end=len(rows)))
-    atomic_save(dict(schema_version=1, features=torch.cat(states), action_losses=torch.cat(losses),
-                     rows=rows, problems=problems, metadata=metadata), root / 'cache.pt')
-    print(json.dumps(dict(stage='cache_complete', problems=len(problems), rows=len(rows))), flush=True)
+        problems.append(dict(shard['problem'], row_start=start, row_end=end))
+        devices[shard.get('collected_on', 'unknown')] += 1
+    atomic_save(dict(schema_version=2, features=features, action_losses=losses, weights=weights, rows=rows,
+                     problems=problems, metadata=metadata, collected_on=dict(devices)), root / 'cache.pt')
+    print(json.dumps(dict(stage='cache_complete', problems=len(problems), rows=len(rows),
+                          collected_on=dict(devices))), flush=True)
 
 
 def verify(args):
-    saved = torch.load(args.cache, map_location='cpu', weights_only=True)
-    meta = saved['metadata']
+    """Replay saved histories without branching; compare features and chosen-action losses.
+
+    Run on the machine (GPU type) that collected the selected problems.
+    """
+    args = SimpleNamespace(**{**VERIFY_DEFAULTS, **vars(args)})
+    shard_k, shard_n = parse_shard(args.shard)
+    if args.cache is not None:
+        saved = torch.load(args.cache, map_location='cpu', weights_only=True)
+        meta = saved['metadata']
+        indices = [i for i in range(len(saved['problems'])) if i % shard_n == shard_k][:args.max_problems or None]
+        items = []
+        for i in indices:
+            problem = saved['problems'][i]
+            s, e = problem['row_start'], problem['row_end']
+            items.append((problem, saved['features'][s:e], saved['action_losses'][s:e], saved['rows'][s:e]))
+        report_path = args.cache.with_suffix('.verification.json')
+    else:
+        if args.run_dir is None or args.references is None:
+            raise ValueError('verify needs --cache, or --run-dir with --references')
+        records = load_references(args.references)
+        selected = [r for i, r in enumerate(records) if i % shard_n == shard_k][:args.max_problems or None]
+        items, meta = [], None
+        for record in selected:
+            shard = torch.load(shard_path(args.run_dir, record['id']), map_location='cpu', weights_only=True)
+            meta = meta or shard['metadata']
+            if shard['metadata'] != meta:
+                raise ValueError('Mixed shard metadata')
+            items.append((shard['problem'], shard['features'], shard['action_losses'], shard['rows']))
+        name = 'verification.json' if shard_n == 1 else f'verification.shard{shard_k}of{shard_n}.json'
+        report_path = args.run_dir / name
     if meta['backend'] != 'tah_engine' or meta['source_sha256'] != source_hashes():
         raise ValueError('Engine collection provenance differs from replay')
     if meta['checkpoint_sha256'] != model_hashes(meta['model']):
@@ -135,28 +293,33 @@ def verify(args):
     model.iter_decider = model.eval_iter_decider = EngineRoutingDecider(
         native, meta['hidden_layers'], policy='imitation')
     pool = EnginePairs(model, 2 * (512 + meta['max_reference_tokens']))
-    checked = 0
-    problems = saved['problems'][:args.max_problems or None]
+    checked = features_checked = 0
     with torch.inference_mode():
-        for problem in problems:
+        for problem, saved_features, saved_losses, saved_rows in items:
             prompt, reference = problem['prompt_token_ids'], problem['reference_token_ids']
+            kept = {row['reference_index']: j for j, row in enumerate(saved_rows)}
+            all_losses = problem.get('all_action_losses')
             try:
                 history = pool.start(prompt, len(prompt) + len(reference))
                 prefix, current = prompt[:-1].copy(), prompt[-1]
                 for index, target in enumerate(reference):
-                    row_index = problem['row_start'] + index
-                    row = saved['rows'][row_index]
-                    assert row['history_sha256'] == digest(dict(tokens=prefix, depths=history))
+                    j = kept.get(index)
+                    if j is not None:
+                        assert saved_rows[j]['history_sha256'] == digest(dict(tokens=prefix, depths=history))
                     # Independent unbranched native forward_chunk path.
                     output = model.forward_chunk([current], pool.pool, pool.request,
                         start_position=len(prefix), hidden_positions=[0], decode=True)
                     depth = int(output.iter_count.item())
-                    assert depth == row['imitation_depth']
-                    expected_hidden = saved['features'][row_index, :-2].reshape(len(meta['hidden_layers']), -1)
-                    torch.testing.assert_close(output.decider_hidden[0, 0].cpu().to(expected_hidden.dtype),
-                                               expected_hidden, rtol=0, atol=0)
+                    assert depth == problem['imitation_history_depths'][len(prefix)]
+                    if j is not None:
+                        assert depth == saved_rows[j]['imitation_depth']
+                        expected_hidden = saved_features[j, :-2].reshape(len(meta['hidden_layers']), -1)
+                        torch.testing.assert_close(output.decider_hidden[0, 0].cpu().to(expected_hidden.dtype),
+                                                   expected_hidden, rtol=0, atol=0)
+                        features_checked += 1
+                    expected_loss = all_losses[index, depth - 1] if all_losses is not None else saved_losses[j, depth - 1]
                     loss = F.cross_entropy(output.logits.float(), torch.tensor([target], device=model.device))
-                    torch.testing.assert_close(loss.cpu(), saved['action_losses'][row_index, depth - 1], rtol=1e-5, atol=1e-5)
+                    torch.testing.assert_close(loss.cpu(), expected_loss, rtol=1e-5, atol=1e-5)
                     prefix.append(current)
                     history.append(depth)
                     current = target
@@ -164,11 +327,13 @@ def verify(args):
                 assert history == problem['imitation_history_depths']
             finally:
                 pool.release()
-    report = dict(backend='tah_engine', verified_rows=checked, verified_problems=len(problems),
+    device_name = torch.cuda.get_device_name(model.device) if model.device.type == 'cuda' else 'cpu'
+    report = dict(backend='tah_engine', shard=f'{shard_k}/{shard_n}', device=device_name,
+                  verified_rows=checked, verified_feature_rows=features_checked, verified_problems=len(items),
                   fixed_history_replay='passed', imitation_action_losses='passed',
                   depth1_hidden_features='bit_exact_at_storage_dtype',
                   note='Unbranched native forward_chunk replay; counterfactual isolation also tested on tiny CPU models.')
-    args.cache.with_suffix('.verification.json').write_text(json.dumps(report, indent=2))
+    report_path.write_text(json.dumps(report, indent=2))
     print(json.dumps(report), flush=True)
 
 
@@ -215,8 +380,21 @@ def main():
     c.add_argument('--references', type=Path, required=True)
     c.add_argument('--output-dir', type=Path, required=True)
     c.add_argument('--max-reference-tokens', type=int, default=1024)
+    c.add_argument('--shard', default='0/1', help='k/n: collect problems whose index %% n == k')
+    c.add_argument('--keep-mode', choices=['all', 'uniform', 'smart'], default='all')
+    c.add_argument('--keep-rate', type=float, default=1.0)
+    c.add_argument('--smart-gap-cutoff', type=float, default=None)
+    c.add_argument('--validation-fraction', type=float, default=0.1,
+                   help='must match train_sweep --validation-fraction (used only when sampling)')
+    c.add_argument('--validation-keep-rate', type=float, default=1.0)
+    m = commands.add_parser('merge')
+    m.add_argument('--references', type=Path, required=True)
+    m.add_argument('--output-dir', type=Path, required=True)
     v = commands.add_parser('verify')
-    v.add_argument('--cache', type=Path, required=True)
+    v.add_argument('--cache', type=Path, default=None)
+    v.add_argument('--run-dir', type=Path, default=None)
+    v.add_argument('--references', type=Path, default=None)
+    v.add_argument('--shard', default='0/1')
     v.add_argument('--max-problems', type=int, default=3)
     g = commands.add_parser('generate')
     g.add_argument('--router', type=Path, required=True)

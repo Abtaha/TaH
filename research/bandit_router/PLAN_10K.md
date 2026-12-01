@@ -1,0 +1,164 @@
+# Plan: bandit router on 10K MoT math problems
+
+Working plan for scaling the engine-backed bandit router from 500 to 10,000 MoT math problems, as of December 2, 2026. Times marked *estimated* are not yet measured; the Phase 3 speed test replaces them.
+
+Branch: `bandit-10k` (based on `bandit-500`). Previous result: [math500_engine_20261201/RESULTS.md](math500_engine_20261201/RESULTS.md).
+
+## Status
+
+| Phase | Status |
+| --- | --- |
+| 0. Rerun the 500-problem engine experiment | Done: [RESULTS.md](math500_engine_20261201/RESULTS.md). Bandit 0.6600 vs imitation 0.6620 validation NLL (−0.30%), not separated from zero. |
+| 1. Measure MoT math solution lengths | Done: `/root/phase1_lengths/` on the KAIST server. |
+| 2a. Token-sampling study | Done: [sampling_study_20261201/](sampling_study_20261201/) (summary below). |
+| 2b. Code for sharding, sampling, merge and low-memory training | Done on this branch, tested (below). Not yet committed. |
+| 2c. KAIST cleanup, VM2 setup | Waiting for decisions and VM2 access. |
+| 3. Speed test on both VMs | Waiting for VM2. |
+| 4. Collection on two VMs | – |
+| 5. Merge and training on VM2 | – |
+| 6. Benchmark on VM2 | – |
+
+## Data: why the cap must rise
+
+MoT math/train has 93,733 solutions; 92,143 pass the selection rules (dedup, benchmark screen, final answer, prompt ≤512 tokens). The median solution is 4,793 tokens.
+
+| Reference cap | Eligible problems | Mean tokens | Tokens for a random 10K |
+| ---: | ---: | ---: | ---: |
+| 1024 (used so far) | 1,212 | 801 | not enough problems |
+| **2048** | 12,122 | 1,525 | **15.3M** |
+| 4096 | 38,779 | 2,561 | 25.6M |
+| 8192 | 70,362 | 4,054 | 40.5M |
+
+Cap 2048 is the smallest cap with 10K problems; it still selects shorter-than-typical solutions. Cap 4096 covers about 42% of the dataset.
+
+## What collection does, and why it is slow
+
+For every token of every reference solution, the collector runs the frozen TaH-plus-0.6B twice (STOP = depth 1, CONTINUE = depth 2), saves the router features (hidden states of layers 1, 14 and 28, plus entropy and max probability: 3,074 float16 values, about 6 KB) and both losses, and commits only the native imitation decision to the history. Each token depends on the previous token's decision, so tokens are processed in order.
+
+One worker processes one problem and one token at a time, eagerly. It is limited by Python kernel-launch overhead: about **10.5 tokens/s** on the L40S, with the GPU about 17% busy. Removing per-token GPU waits did not speed up a single worker (measured), so the speedup has to come from running several workers per GPU.
+
+## Two-VM collection
+
+- KAIST: L40S-24Q (24 GB), 29 GB RAM, small disk.
+- VM2: RTX 3090 (24 GB), 32 GB RAM, plenty of disk.
+
+1. Select the 10K problems once (seed 42) on KAIST. Copy that exact `references.jsonl` and the checkpoint to VM2.
+2. Run several collector workers per VM. Worker *k* of *W* handles every problem whose index satisfies `index % W == k`, so every problem belongs to exactly one worker. A faster VM gets more workers.
+3. Each finished problem is saved as one shard file. A crashed worker restarted with the same `--shard` skips finished problems.
+4. An hourly sync copies KAIST's new shards to VM2, checks their hashes, and only then deletes them on KAIST, so KAIST's disk never fills.
+5. When every worker is done, VM2 holds all 10,000 shards. `engine_run merge` checks that none is missing or mismatched and builds `cache.pt`.
+6. Each VM runs `engine_run verify --shard` on a few of its own problems (replay is bit-exact only on the GPU type that collected them).
+
+Both VMs must use the same commit, torch `2.6.0+cu124`, FlashInfer 0.2.5, Triton 3.2.0, the same checkpoint (sha256 as in `collection.json`) and the same `--model` path; otherwise `merge` rejects the shards. The 3090 and the L40S will not produce bit-identical numbers; each problem is internally consistent because it is collected entirely on one machine.
+
+## Token-sampling study (Phase 0 data)
+
+Question: does saving only a fraction of each problem's tokens hurt the router? All variants were trained on Phase 0's 450 training problems with the `train_sweep.py` protocol and evaluated on the same full validation set (50 problems, 40,820 tokens). Imitation: 0.662003. Lower is better.
+
+| Training data | Rows | Problems | Seeds | Mean validation NLL | vs imitation |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **All tokens** | 361K | 450 | 3 | **0.660751** | **−0.19%, better in 3/3** |
+| All tokens, ½ the problems | 182K | 225 | 3 | 0.661559 | −0.07% |
+| Uniform 1 in 4 tokens | 90K | 450 | 3 | 0.662185 | +0.03% |
+| All tokens, ¼ the problems | 89K | 112 | 3 | 0.662134 | +0.02% |
+| Uniform 1 in 8 tokens | 45K | 450 | 3 | 0.662769 | +0.12% |
+| All tokens, ⅛ the problems | 44K | 56 | 3 | 0.663286 | +0.19% |
+| Smart 1 in 8 (importance-weighted) | 45K | 450 | 3 | 0.665287 | +0.50% |
+| Uniform 1 in 16 tokens | 23K | 450 | 3 | 0.664838 | +0.43% |
+
+- The router keeps improving with more rows (23K → 361K) and has not levelled off.
+- At the same number of rows, sampling tokens costs about the same as dropping whole problems. **The total number of rows is what matters.**
+- Smart sampling (keep all large-gap and imitation-continue tokens, weight the rest) is worse than uniform sampling; its weights make training noisy. Dropped.
+- On 450 problems, 1 in 4 ties with imitation because it has only 90K rows. In the 10K run, 1 in 4 at cap 2048 gives about 3.4M training rows, roughly 10x Phase 0's full run. That is an extrapolation: the 10K data has longer solutions, and the curve may level off.
+- Seed-to-seed spread for the same setting is about 0.001, larger than some differences above.
+
+## What "1 in 4" means
+
+Every token is still computed (collection time is unchanged). For each problem, a seeded random 25% of its tokens get their features saved, and all tokens' losses are saved (8 bytes each). Uniform sampling keeps an unbiased sample of the same training objective. Validation problems can be sampled the same way (`--validation-keep-rate`) and stay unbiased.
+
+## Storage and memory (cap 2048)
+
+| Option | Rows saved | Shards | + `cache.pt` (peak on VM2) | RAM for training |
+| --- | ---: | ---: | ---: | --- |
+| Every token | ~15.3M | ~94 GB | ~188 GB | does not fit in 32 GB: needs disk-reading training |
+| Uniform 1 in 4 (validation also 1 in 4) | ~3.8M | ~24 GB | ~48 GB | ~24 GB, fits with `--low-memory` |
+| Uniform 1 in 8 | ~1.9M | ~12 GB | ~24 GB | ~12 GB |
+
+Cap 4096 multiplies these by about 1.7; 1 in 4 at cap 4096 (~39 GB) does not fit in RAM either. Shards are the per-problem files written during collection; `cache.pt` is the merged copy training loads. The shards can be deleted once `cache.pt` is checked, or kept to rebuild it. For comparison, the whole 0.6B checkpoint is 1.3 GB.
+
+## Time estimates (cap 2048)
+
+Collection assumes 3–5x per VM from several workers (*estimated*), about 84 tokens/s total in the middle case.
+
+| Stage | Every token | Uniform 1 in 4 | Uniform 1 in 8 |
+| --- | ---: | ---: | ---: |
+| Setup, VM2 install, speed test | ~1 day | ~1 day | ~1 day |
+| **Collection, 2 VMs** | **~2.1 days (1.7–2.8)** | **same** | **same** |
+| Final copy + merge | ~1–1.5 h | ~20–30 min | ~10–15 min |
+| Training sweep (5 penalties) | ~3–6 h on GPU, new code | ~2–3 h CPU | ~1–1.5 h CPU |
+| Benchmark, 1 VM | ~3–8 h | ~3–8 h | ~3–8 h |
+| **Total** | **~3.5–4.5 days** | **~3.5–4 days** | **~3.5–4 days** |
+
+- Collection time is the same for all options, because every token is computed.
+- Training is scaled from Phase 0 (361K rows: 11 minutes for the sweep on CPU).
+- Every token needs about 0.5–1 day of new training code (disk-reading data loader, GPU training). It can be written during collection. If it is not ready, train on a random subset of the saved rows: full data can be subsampled later, but 1 in 4 data cannot be expanded later.
+- Benchmark: GSM8K test (1,319) + MATH500 (500) × bandit, imitation and entropy, about 13–14M generated tokens at an estimated 1,000–2,000 tokens/s. It needs a few hours of code first to use the bandit router in the evaluation harness; that can also be written during collection.
+- Cap 4096: collection ~3.5 days (2.8–4.7), training ~1.7x longer, total ~5–6.5 days.
+
+## Code on this branch
+
+- `engine_run.py collect --shard k/n`: split the problem list across workers and machines; per-shard progress files.
+- `engine_run.py collect --keep-mode uniform --keep-rate r --validation-keep-rate r`: token sampling; all tokens' losses are always saved. (`smart` exists but is not recommended.)
+- `engine_run.py merge`: combine shards from any number of workers with a preallocated matrix; refuses missing or mismatched shards.
+- `engine_run.py verify --shard k/n [--run-dir … --references …]`: replay check per machine, directly from shards.
+- `engine.py`: `EnginePairs.step_device`, one host synchronization per token; features copied once per problem.
+- `train_sweep.py --low-memory`: float16 features gathered by index, no copies; supports row weights.
+- `audit_results.py`: no float32 copy of the features.
+- `experiment.py`: passes the options through; `--prepare-only`, `--skip-verify`, `--low-memory-training`.
+- `sampling_study.py`, `test_scaleout.py`: the study above and tests for all of this.
+
+Checks:
+
+- CPU tests: `test_scaleout.py`, `test_engine.py`, `test_core.py`, `tah/engine/tests/test_engine.py`: 51 passed, 1 skipped (pre-existing skip).
+- Real GPU: the new collector reproduced Phase 0's first 3 problems bit for bit (2,707 rows: features, losses, rows, histories).
+
+## Example commands (cap 2048, 1 in 4)
+
+Prepare once on KAIST:
+
+```bash
+.venv-tah/bin/python -u -m research.bandit_router.experiment --backend engine \
+  --model /root/TaH-new-inference/models/TaH-plus-0.6B --seed 42 --count 10000 \
+  --max-reference-tokens 2048 --output-dir research/bandit_router/math10k_engine_<date> --prepare-only
+```
+
+Worker *k* of *W* (on whichever VM owns it):
+
+```bash
+.venv-tah/bin/python -u -m research.bandit_router.engine_run collect \
+  --references research/bandit_router/math10k_engine_<date>/references.jsonl \
+  --output-dir research/bandit_router/math10k_engine_<date> \
+  --model /root/TaH-new-inference/models/TaH-plus-0.6B --seed 42 --max-reference-tokens 2048 \
+  --keep-mode uniform --keep-rate 0.25 --validation-keep-rate 0.25 --shard k/W
+```
+
+On VM2, after all shards are present:
+
+```bash
+.venv-tah/bin/python -m research.bandit_router.engine_run merge \
+  --references research/bandit_router/math10k_engine_<date>/references.jsonl \
+  --output-dir research/bandit_router/math10k_engine_<date>
+.venv-tah/bin/python -u -m research.bandit_router.experiment --backend engine \
+  --model /root/TaH-new-inference/models/TaH-plus-0.6B --seed 42 --count 10000 \
+  --max-reference-tokens 2048 --output-dir research/bandit_router/math10k_engine_<date> \
+  --keep-mode uniform --keep-rate 0.25 --validation-keep-rate 0.25 --low-memory-training --skip-verify
+```
+
+Before the `--skip-verify` run, each VM runs `engine_run verify --run-dir … --references … --shard k/W` for one of its workers.
+
+## Open decisions
+
+1. Storage: every token (needs the new training code and ~190 GB on VM2), uniform 1 in 4 (safe, recommended if no new code is wanted), or 1 in 8.
+2. Cap: 2048, or 4096 if the speed test shows enough throughput (with 1 in 8, or every token with the new code).
+3. KAIST cleanup: keep or delete `Standard-0.6B` (benchmark baseline only); copy `math200/` to local storage or delete it.
+4. VM2 access: SSH alias, and whether KAIST and VM2 can reach each other directly (otherwise the shard sync goes through a local PC that must stay connected).

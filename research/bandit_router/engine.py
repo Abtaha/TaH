@@ -90,9 +90,21 @@ class EnginePairs:
 
     @torch.inference_mode()
     def step(self, token, target, position, paired=True):
+        device = self.model.device
+        state, losses, depth = self.step_device(torch.tensor([token], device=device),
+                                                torch.tensor([target], device=device), position, paired=paired)
+        return state.cpu(), losses.cpu(), depth
+
+    @torch.inference_mode()
+    def step_device(self, ids, target, position, pos=None, paired=True):
+        """Like step, but inputs and outputs stay on the device.
+
+        The only host synchronization is the imitation decision, which selects the
+        committed history. Callers copy features and losses once per problem.
+        """
         model = self.model
-        ids = torch.tensor([token], device=model.device)
-        pos = torch.tensor([position], device=model.device)
+        if pos is None:
+            pos = torch.tensor([position], device=model.device)
 
         def run(embedding, depth):
             slots = self.pool.allocate(self.request, depth - 1, [position])
@@ -104,8 +116,7 @@ class EnginePairs:
         decider = model.eval_iter_decider or model.iter_decider
         keep, _, _ = decider(first.logits, 1, first.hidden_states)
         depth = 2 if bool(keep.item()) else 1
-        state = features(first.logits, first.hidden_states, self.layers)[0].cpu()
-        target = torch.tensor([target], device=model.device)
+        state = features(first.logits, first.hidden_states, self.layers)[0]
         loss1 = F.cross_entropy(first.logits.float(), target)
         if paired or depth == 2:
             values, indices = first.logits.topk(min(model.input_topk, first.logits.shape[-1]), dim=-1)
@@ -117,7 +128,7 @@ class EnginePairs:
                 self.pool.pop_last(self.request, 1, position)
         else:
             loss2 = torch.full_like(loss1, float('nan'))
-        return state, torch.stack((loss1, loss2)).cpu(), depth
+        return state, torch.stack((loss1, loss2)), depth
 
     def release(self):
         if self.request is not None:
