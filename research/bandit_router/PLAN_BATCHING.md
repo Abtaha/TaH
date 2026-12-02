@@ -191,7 +191,7 @@ Where the time goes: a step costs about 20 ms of fixed latency plus 0.3–0.4 ms
 - G1 with the pool (`g1_shared_pool.json`): B=32 graphs, cap 4,096, targets 3, 11, 42 with different neighbours, once with a 4 GiB pool and once with a 0.4 GiB pool where admission had to wait (mean 1.9 lanes busy). Shards bit-identical: **passed**.
 - G4 with the pool (`g4_verify_shared_pool.json`): `verify` on problems 0–2 of the B=32 collection: 2,707 tokens, 1,346 feature rows, bit-exact: **passed**.
 
-**Recommendation.** Cap 4,096: one process per GPU, `--batch-size 32 --cuda-graphs --kv-pool-gb 20` on a 24 GB card: **857 tokens/s**, 13.6× the best batch-1 setting (62.8) and 62× a single batch-1 worker. On the 48 GB L40S, a larger pool and B should be measured with the same script before collection; whichever B is chosen, every machine of one collection must use it (`collection.json` enforces it). CPU suite (`test_batching.py`, `test_scaleout.py`, `test_engine.py`, `test_core.py`, `tah/engine/tests/test_engine.py`): 73 passed.
+**Recommendation.** Cap 4,096: one process per GPU, `--batch-size 32 --cuda-graphs --kv-pool-gb 20` on a 24 GB card: **857 tokens/s**, 13.6× the best batch-1 setting (62.8) and 62× a single batch-1 worker. KAIST's L40S-24Q is a 24 GB vGPU profile, so the same B=32 is the starting point there, with a pool of 20 GiB or slightly less if the vGPU reports less free memory (the 3090 peaked at 23.8 of 24 GB). Its rate is not measured yet; check with `vm2/speedtest_batch.sh` before using it; whichever B is chosen, every machine of one collection must use it (`collection.json` enforces it). CPU suite (`test_batching.py`, `test_scaleout.py`, `test_engine.py`, `test_core.py`, `tah/engine/tests/test_engine.py`): 73 passed.
 
 ## Agent prompts
 

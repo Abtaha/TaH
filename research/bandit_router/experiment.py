@@ -28,9 +28,22 @@ def main():
                    help="stop after references.jsonl; then run sharded engine_run collect workers and merge")
     p.add_argument("--skip-verify", action="store_true",
                    help="history replay already ran per machine with engine_run verify --shard")
+    # Batched collection (engine backend) and run-time options; defaults reproduce earlier runs.
+    p.add_argument("--batch-size", type=int, default=1, help="engine_run collect --batch-size")
+    p.add_argument("--cuda-graphs", action="store_true", help="engine_run collect --cuda-graphs")
+    p.add_argument("--kv-pool-gb", type=float, default=None, help="engine_run collect --kv-pool-gb")
+    p.add_argument("--train-threads", type=int, default=4, help="train_sweep --threads")
+    p.add_argument("--generation-max-tokens", type=int, default=512, help="tokens per final generation check")
     args = p.parse_args()
     new_defaults = dict(keep_mode="all", keep_rate=1.0, smart_gap_cutoff=None, validation_keep_rate=1.0,
-                        low_memory_training=False, prepare_only=False, skip_verify=False, feature_storage="float16")
+                        low_memory_training=False, prepare_only=False, skip_verify=False, feature_storage="float16",
+                        batch_size=1, cuda_graphs=False, kv_pool_gb=None, train_threads=4,
+                        generation_max_tokens=512)
+    batching = [*(["--batch-size", args.batch_size] if args.batch_size != 1 else []),
+                *(["--cuda-graphs"] if args.cuda_graphs else []),
+                *(["--kv-pool-gb", args.kv_pool_gb] if args.kv_pool_gb is not None else [])]
+    if batching and args.backend != "engine":
+        raise ValueError("--batch-size, --cuda-graphs and --kv-pool-gb require --backend engine")
     root = args.output_dir
     root.mkdir(parents=True, exist_ok=True)
     lock = (root / "experiment.lock").open("w")
@@ -79,7 +92,8 @@ def main():
                 *(["collect"] if args.backend == "engine" else []), "--references", references,
                 "--output-dir", root, "--max-reference-tokens", args.max_reference_tokens,
                 "--model", args.model, "--seed", args.seed, *sampling,
-                *(["--feature-storage", args.feature_storage] if args.feature_storage != "float16" else []))
+                *(["--feature-storage", args.feature_storage] if args.feature_storage != "float16" else []),
+                *batching)
         if args.skip_verify:
             status("verifying_history_skipped", note="replayed per machine with engine_run verify --shard")
         else:
@@ -89,12 +103,13 @@ def main():
                 *(["--model", args.model] if args.backend == "engine" else []))
         run("training_sweep", "train_sweep", "--cache", root / "cache.pt", "--output-dir", root / "training",
             "--seed", args.seed,
-            *(["--low-memory"] if args.low_memory_training or args.feature_storage == "int8" else []))
+            *(["--low-memory"] if args.low_memory_training or args.feature_storage == "int8" else []),
+            *(["--threads", args.train_threads] if args.train_threads != 4 else []))
         run("auditing_selected_router", "audit_results", "--run-dir", root)
         for policy in ("imitation", "bandit"):
             run(f"generation_{policy}", "engine_run" if args.backend == "engine" else "run", "generate",
                 "--router", root / "training/selected_router.pt", "--model", args.model, "--seed", args.seed,
-                "--policy", policy, "--max-tokens", 512, "--output", root / f"generation_{policy}.json")
+                "--policy", policy, "--max-tokens", args.generation_max_tokens, "--output", root / f"generation_{policy}.json")
         status("complete", summary=str(root / "training/summary.json"))
     except Exception as error:
         status("failed", error=str(error))

@@ -57,7 +57,10 @@ MAX_REF=4096 KV_POOL_GB=20 CONFIGS="32:1" DURATION=300 REFS=<references with sol
 
 **Send back:** `research/bandit_router/vm2/out/speedtest_batch.jsonl`.
 
-## 4. Collection (about 2–3 days, runs in the background)
+## 4. Collection (runs in the background)
+
+**Single machine (main path):** VM2 collects all 10K problems alone in one batched process (about 9 hours at cap 4,096), then trains. The full command sequence is in [PLAN_10K.md, Example commands](../PLAN_10K.md#example-commands-single-machine-cap-4096). The rest of this section covers the optional two-machine split.
+
 
 You will receive a run folder name, two files and a worker range, for example:
 
