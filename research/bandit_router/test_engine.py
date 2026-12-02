@@ -106,7 +106,7 @@ def test_collection_resume_and_unbranched_replay(tmp_path, monkeypatch):
     engine_run.collect(args)
     engine_run.collect(args)
     cache = args.output_dir / 'cache.pt'
-    engine_run.verify(SimpleNamespace(cache=cache, device='cpu', max_problems=0))
+    engine_run.verify(SimpleNamespace(cache=cache, device='cpu', max_problems=0, model=str(model_dir)))
     report = json.loads(cache.with_suffix('.verification.json').read_text())
     assert report['verified_rows'] == 6
     assert report['verified_problems'] == 2

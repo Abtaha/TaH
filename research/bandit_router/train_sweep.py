@@ -7,7 +7,7 @@ import time
 
 import torch
 
-from .core import BanditRouter, bandit_loss, calibrate_budget, problem_split
+from .core import BanditRouter, FeatureStore, bandit_loss, calibrate_budget, problem_split, row_table
 from .run import metrics
 
 
@@ -80,13 +80,16 @@ def main():
         raise ValueError("Invalid training settings")
     torch.set_num_threads(args.threads)
     cache = torch.load(args.cache, map_location="cpu", weights_only=True)
-    states = cache["features"] if args.low_memory else cache["features"].float()
+    if "features_q" in cache and not args.low_memory:
+        raise ValueError("int8 feature caches need --low-memory")
+    states = FeatureStore(cache) if args.low_memory else cache["features"].float()
     losses = cache["action_losses"].float()
     if not all(torch.isfinite(chunk).all() for chunk in states.split(65536)) or not torch.isfinite(losses).all():
         raise ValueError("Nonfinite cache values")
     train_problems, val_problems = problem_split(cache["problems"], args.seed, args.validation_fraction)
     train_ids = {p["id"] for p, selected in zip(cache["problems"], train_problems) if selected}
-    train_mask = torch.tensor([r["problem_id"] in train_ids for r in cache["rows"]])
+    table = row_table(cache)
+    train_mask = train_problems[table["problem"].long()]
     if args.low_memory:
         train_states = RowView(states, train_mask.nonzero().squeeze(1))
         val_states = RowView(states, (~train_mask).nonzero().squeeze(1))
@@ -101,7 +104,7 @@ def main():
         train_weights = weights[train_mask].float()
         if len(train_weights) and torch.all(train_weights == train_weights[0]):
             train_weights = None  # constant weights: the plain mean is the same objective
-    imitation = torch.tensor([r["imitation_depth"] == 2 for r in cache["rows"]])[~train_mask]
+    imitation = (table["imitation_depth"] == 2)[~train_mask]
     target = float(imitation.float().mean())
     args.output_dir.mkdir(parents=True, exist_ok=True)
     config = {"cache_metadata": cache["metadata"], "seed": args.seed,

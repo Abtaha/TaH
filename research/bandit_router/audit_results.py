@@ -5,7 +5,7 @@ from pathlib import Path
 
 import torch
 
-from .core import BanditRouter
+from .core import BanditRouter, FeatureStore, row_table
 
 
 def main():
@@ -20,26 +20,27 @@ def main():
     cache = torch.load(root / "cache.pt", map_location="cpu", weights_only=True)
     checkpoint = torch.load(root / "training/selected_router.pt", map_location="cpu", weights_only=True)
     ids = set(config["validation_problem_ids"])
-    selected_rows = [r["problem_id"] in ids for r in cache["rows"]]
-    valid = torch.tensor(selected_rows)
+    table = row_table(cache)
+    problem_ids = [p["id"] for p in cache["problems"]]
+    valid = torch.tensor([pid in ids for pid in problem_ids])[table["problem"].long()]
     # BanditRouter casts each batch to float32, so float16 rows give identical scores.
-    states, losses = cache["features"][valid], cache["action_losses"][valid]
+    states, losses = FeatureStore(cache)[valid], cache["action_losses"][valid]
     router = BanditRouter(checkpoint["feature_dim"], checkpoint["width"])
     router.load_state_dict(checkpoint["state_dict"])
     router.eval()
     with torch.inference_mode():
         scores = torch.cat([router(x) for x in states.split(config["training"]["batch_size"])])
     bandit = scores > checkpoint["logit_threshold"]
-    imitation = torch.tensor([r["imitation_depth"] == 2 for r in cache["rows"]])[valid]
+    imitation = (table["imitation_depth"] == 2)[valid]
     a = torch.where(imitation, losses[:, 1], losses[:, 0])
     b = torch.where(bandit, losses[:, 1], losses[:, 0])
     expected = checkpoint["report"]["validation"]["bandit"]
     torch.testing.assert_close(b.mean(), torch.tensor(expected["token_nll"]), rtol=0, atol=1e-6)
     torch.testing.assert_close(bandit.float().mean(), torch.tensor(expected["continue_fraction"]), rtol=0, atol=1e-8)
-    rows = [r for r in cache["rows"] if r["problem_id"] in ids]
+    row_problem = table["problem"].long()[valid]
     per_problem = []
     for key in sorted(ids):
-        mask = torch.tensor([r["problem_id"] == key for r in rows])
+        mask = row_problem == problem_ids.index(key)
         per_problem.append({"problem_id": key, "tokens": int(mask.sum()),
                             "imitation_nll": float(a[mask].mean()), "bandit_nll": float(b[mask].mean()),
                             "nll_gain_sum": float((a[mask] - b[mask]).sum()),

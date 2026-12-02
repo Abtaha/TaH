@@ -9,7 +9,7 @@ import torch
 from tah.engine.model import EagerTaHModel
 from tah.engine.tests.test_model import reference
 from . import engine_run, train_sweep
-from .core import bandit_loss, digest
+from .core import bandit_loss, digest, row_dicts, row_table
 from .engine import EnginePairs
 
 
@@ -70,7 +70,7 @@ def test_collector_matches_per_token_step(setup, tmp_path):
             assert torch.equal(cache['features'][row], state.half())
             assert torch.equal(cache['action_losses'][row], loss)
             assert torch.equal(problem['all_action_losses'][index], loss)
-            saved = cache['rows'][row]
+            saved = row_dicts(cache)[row]
             assert saved['history_sha256'] == digest(dict(tokens=prefix, depths=history))
             assert (saved['imitation_depth'], saved['position'], saved['input_id'], saved['target_id']) == \
                 (depth, len(prefix), current, target)
@@ -95,7 +95,7 @@ def test_shards_merge_equals_single_worker(setup, tmp_path):
     a, b = load(single / 'cache.pt'), load(sharded / 'cache.pt')
     for key in ('features', 'action_losses', 'weights'):
         assert torch.equal(a[key], b[key])
-    assert a['rows'] == b['rows'] and a['metadata'] == b['metadata']
+    assert row_dicts(a) == row_dicts(b) and a['metadata'] == b['metadata']
     assert [(p['id'], p['row_start'], p['row_end']) for p in a['problems']] == \
         [(p['id'], p['row_start'], p['row_end']) for p in b['problems']]
     # Resuming a finished shard is a no-op.
@@ -125,7 +125,7 @@ def test_sampling_keeps_validation_and_weights(setup, tmp_path, mode, extra):
     for p_full, p in zip(full['problems'], cache['problems']):
         assert torch.equal(p['all_action_losses'], full['action_losses'][p_full['row_start']:p_full['row_end']])
         assert p['imitation_history_depths'] == p_full['imitation_history_depths']
-        rows = cache['rows'][p['row_start']:p['row_end']]
+        rows = row_dicts(cache)[p['row_start']:p['row_end']]
         kept = [r['reference_index'] for r in rows]
         weights = cache['weights'][p['row_start']:p['row_end']]
         assert torch.equal(cache['features'][p['row_start']:p['row_end']],
@@ -147,13 +147,13 @@ def test_sampling_keeps_validation_and_weights(setup, tmp_path, mode, extra):
     again = tmp_path / f'{mode}_again'
     engine_run.collect(collect_args(model_dir, refs, again, **options))
     assert torch.equal(load(again / 'cache.pt')['weights'], cache['weights'])
-    assert load(again / 'cache.pt')['rows'] == cache['rows']
-    engine_run.verify(SimpleNamespace(cache=out / 'cache.pt', run_dir=None, references=None,
+    assert row_dicts(load(again / 'cache.pt')) == row_dicts(cache)
+    engine_run.verify(SimpleNamespace(model=str(model_dir), cache=out / 'cache.pt', run_dir=None, references=None,
                                       shard='0/1', device='cpu', max_problems=0))
     report = json.loads((out / 'cache.verification.json').read_text())
     assert report['verified_rows'] == sum(len(p['reference_token_ids']) for p in cache['problems'])
-    assert report['verified_feature_rows'] == len(cache['rows'])
-    engine_run.verify(SimpleNamespace(cache=None, run_dir=out, references=refs,
+    assert report['verified_feature_rows'] == len(row_dicts(cache))
+    engine_run.verify(SimpleNamespace(model=str(model_dir), cache=None, run_dir=out, references=refs,
                                       shard='1/2', device='cpu', max_problems=0))
     report = json.loads((out / 'verification.shard1of2.json').read_text())
     assert report['verified_problems'] == 3
@@ -187,4 +187,84 @@ def test_train_sweep_on_weighted_cache(setup, tmp_path, monkeypatch, low_memory)
     monkeypatch.setattr(sys, 'argv', argv + (['--low-memory'] if low_memory else []))
     train_sweep.main()
     summary = json.loads((out / 'training' / 'summary.json').read_text())
-    assert summary['status'] == 'complete' and summary['paired_tokens'] == len(load(out / 'cache.pt')['rows'])
+    assert summary['status'] == 'complete' and summary['paired_tokens'] == len(row_dicts(load(out / 'cache.pt')))
+
+
+def test_int8_storage_matches_tested_quantization():
+    from .core import dequantize_features, quantize_features
+    from .sampling_study import quantize_rows
+    torch.manual_seed(1)
+    spread = torch.tensor([50.] * 16 + [1.] * 16 + [0.01] * 16 + [3.] * 2)
+    x = (torch.randn(200, 3 * 16 + 2) * spread).half()
+    q, scales, tail = quantize_features(x)
+    assert q.dtype == torch.int8 and scales.shape == (200, 3) and torch.equal(tail, x[:, -2:])
+    expected, _ = quantize_rows(x, 'int8')
+    assert torch.equal(dequantize_features(q, scales, tail), expected)
+    again = quantize_features(x.clone())
+    assert torch.equal(again[0], q) and torch.equal(again[1], scales)
+
+
+@pytest.mark.parametrize('mode', ['all', 'uniform'])
+def test_int8_collection_merge_verify_train_audit(setup, tmp_path, monkeypatch, mode):
+    from . import audit_results
+    from .core import FeatureStore, dequantize_features, quantize_features
+    model_dir, refs = setup
+    full_dir, out = tmp_path / 'full', tmp_path / f'int8_{mode}'
+    engine_run.collect(collect_args(model_dir, refs, full_dir))
+    options = dict(feature_storage='int8', validation_fraction=0.34)
+    if mode == 'uniform':
+        options.update(keep_mode='uniform', keep_rate=0.5)
+    for k in (0, 1):
+        engine_run.collect(collect_args(model_dir, refs, out, shard=f'{k}/2', **options))
+    engine_run.merge(SimpleNamespace(references=refs, output_dir=out))
+    full, cache = load(full_dir / 'cache.pt'), load(out / 'cache.pt')
+    assert cache['schema_version'] == 4 and cache['features_q'].dtype == torch.int8
+    store = FeatureStore(cache)
+    settings = json.loads((out / 'collection.json').read_text())
+    validation = engine_run.validation_ids(engine_run.load_references(refs), settings)
+    assert len(validation) == 2
+    for p_full, p in zip(full['problems'], cache['problems']):
+        s, e = p['row_start'], p['row_end']
+        kept = [r['reference_index'] for r in row_dicts(cache)[s:e]]
+        reference = full['features'][p_full['row_start']:p_full['row_end']][kept]
+        got = store[torch.arange(s, e)]
+        if p['id'] in validation:
+            assert kept == list(range(len(p['reference_token_ids'])))
+            assert torch.equal(got, reference) and not cache['row_quantized'][s:e].any()
+        else:
+            assert torch.equal(got, dequantize_features(*quantize_features(reference)))
+            assert cache['row_quantized'][s:e].all()
+    engine_run.verify(SimpleNamespace(model=str(model_dir), cache=out / 'cache.pt', run_dir=None, references=None,
+                                      shard='0/1', device='cpu', max_problems=0))
+    report = json.loads((out / 'cache.verification.json').read_text())
+    assert report['verified_feature_rows'] == len(row_dicts(cache))
+    engine_run.verify(SimpleNamespace(model=str(model_dir), cache=None, run_dir=out, references=refs,
+                                      shard='1/2', device='cpu', max_problems=0))
+    argv = ['train_sweep', '--cache', str(out / 'cache.pt'), '--output-dir', str(out / 'training'),
+            '--penalties', '0', '0.1', '--epochs', '2', '--patience', '2', '--threads', '1',
+            '--validation-fraction', '0.34']
+    monkeypatch.setattr(sys, 'argv', argv)
+    with pytest.raises(ValueError, match='low-memory'):
+        train_sweep.main()
+    monkeypatch.setattr(sys, 'argv', argv + ['--low-memory'])
+    train_sweep.main()
+    monkeypatch.setattr(sys, 'argv', ['audit_results', '--run-dir', str(out)])
+    audit_results.main()
+    assert json.loads((out / 'training' / 'audit.json').read_text())['saved_report_reproduced']
+
+
+def test_row_columns_roundtrip_and_old_format(setup, tmp_path):
+    model_dir, refs = setup
+    out = tmp_path / 'run'
+    engine_run.collect(collect_args(model_dir, refs, out))
+    cache = load(out / 'cache.pt')
+    assert 'rows' not in cache and cache['row_columns']['history_sha256'].dtype == torch.uint8
+    rows = row_dicts(cache)
+    assert len(rows) == len(cache['action_losses'])
+    shards = [load(engine_run.shard_path(out, p['id'])) for p in cache['problems']]
+    assert rows == [r for shard in shards for r in shard['rows']]
+    old = {k: v for k, v in cache.items() if k != 'row_columns'}
+    old['rows'] = rows
+    for key, value in row_table(old).items():
+        assert torch.equal(value, cache['row_columns'][key]), key
+    assert json.loads((out / 'collection.json').read_text())['model'] == 'model'

@@ -22,13 +22,15 @@ def main():
     p.add_argument("--smart-gap-cutoff", type=float, default=None)
     p.add_argument("--validation-keep-rate", type=float, default=1.0)
     p.add_argument("--low-memory-training", action="store_true")
+    p.add_argument("--feature-storage", choices=["float16", "int8"], default="float16",
+                   help="int8 training rows (validation stays float16); implies --low-memory-training")
     p.add_argument("--prepare-only", action="store_true",
                    help="stop after references.jsonl; then run sharded engine_run collect workers and merge")
     p.add_argument("--skip-verify", action="store_true",
                    help="history replay already ran per machine with engine_run verify --shard")
     args = p.parse_args()
     new_defaults = dict(keep_mode="all", keep_rate=1.0, smart_gap_cutoff=None, validation_keep_rate=1.0,
-                        low_memory_training=False, prepare_only=False, skip_verify=False)
+                        low_memory_training=False, prepare_only=False, skip_verify=False, feature_storage="float16")
     root = args.output_dir
     root.mkdir(parents=True, exist_ok=True)
     lock = (root / "experiment.lock").open("w")
@@ -76,15 +78,18 @@ def main():
             run("collecting", "engine_run" if args.backend == "engine" else "collect_large",
                 *(["collect"] if args.backend == "engine" else []), "--references", references,
                 "--output-dir", root, "--max-reference-tokens", args.max_reference_tokens,
-                "--model", args.model, "--seed", args.seed, *sampling)
+                "--model", args.model, "--seed", args.seed, *sampling,
+                *(["--feature-storage", args.feature_storage] if args.feature_storage != "float16" else []))
         if args.skip_verify:
             status("verifying_history_skipped", note="replayed per machine with engine_run verify --shard")
         else:
             run("verifying_history", "engine_run" if args.backend == "engine" else "verify_cache",
                 *(["verify"] if args.backend == "engine" else []),
-                "--cache", root / "cache.pt", "--max-problems", 3)
+                "--cache", root / "cache.pt", "--max-problems", 3,
+                *(["--model", args.model] if args.backend == "engine" else []))
         run("training_sweep", "train_sweep", "--cache", root / "cache.pt", "--output-dir", root / "training",
-            "--seed", args.seed, *(["--low-memory"] if args.low_memory_training else []))
+            "--seed", args.seed,
+            *(["--low-memory"] if args.low_memory_training or args.feature_storage == "int8" else []))
         run("auditing_selected_router", "audit_results", "--run-dir", root)
         for policy in ("imitation", "bandit"):
             run(f"generation_{policy}", "engine_run" if args.backend == "engine" else "run", "generate",

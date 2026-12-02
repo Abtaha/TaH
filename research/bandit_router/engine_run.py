@@ -10,7 +10,8 @@ import torch
 from torch.nn import functional as F
 
 from .collect_large import atomic_save
-from .core import BanditRouter, digest, problem_split
+from .core import (BanditRouter, FeatureStore, digest, problem_split, quantize_features, row_dicts,
+                   rows_to_columns)
 from .engine import EnginePairs, EngineRoutingDecider
 from .run import load_references
 
@@ -21,8 +22,18 @@ def source_hashes():
             hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
 
 
+MODEL_FILE_SUFFIXES = ('.safetensors', '.bin', '.json', '.txt', '.jinja')
+
+
 def model_hashes(path):
-    paths = sorted(Path(path).rglob('*.safetensors')) + sorted(Path(path).rglob('*.json'))
+    """SHA-256 of the files that define the checkpoint: weights, decider, configs, tokenizer.
+
+    Hugging Face download caches (.cache/) and evaluation outputs (eval_results/) inside
+    the directory are ignored, so the same checkpoint hashes identically on every machine.
+    """
+    root = Path(path)
+    paths = sorted(q for q in root.rglob('*') if q.is_file() and q.suffix in MODEL_FILE_SUFFIXES
+                   and not {'.cache', 'eval_results'} & set(q.relative_to(root).parts))
     if not paths:
         raise ValueError('Expected a local checkpoint directory')
     result = {}
@@ -63,7 +74,7 @@ def write_json(path, value):
 
 
 def validation_ids(records, settings):
-    if settings['keep_mode'] == 'all':
+    if settings['keep_mode'] == 'all' and settings['feature_storage'] == 'float16':
         return set()
     _, validation = problem_split(records, settings['seed'], settings['validation_fraction'])
     return {r['id'] for r, v in zip(records, validation) if v}
@@ -96,7 +107,7 @@ def keep_rows(record, depths, losses, settings, validation):
 
 
 COLLECT_DEFAULTS = dict(shard='0/1', keep_mode='all', keep_rate=1.0, smart_gap_cutoff=None,
-                        validation_fraction=0.1, validation_keep_rate=1.0)
+                        validation_fraction=0.1, validation_keep_rate=1.0, feature_storage='float16')
 VERIFY_DEFAULTS = dict(cache=None, run_dir=None, references=None, shard='0/1', max_problems=3)
 
 
@@ -113,15 +124,16 @@ def collect(args):
     root = args.output_dir
     (root / 'shards').mkdir(parents=True, exist_ok=True)
     sampling = args.keep_mode != 'all'
-    settings = dict(backend='tah_engine', model=args.model, imitation_threshold=args.imitation_threshold,
+    settings = dict(backend='tah_engine', model=Path(args.model).name, imitation_threshold=args.imitation_threshold,
         reference_sha256=digest(records), seed=args.seed, max_reference_tokens=args.max_reference_tokens,
         source_sha256=source_hashes(), checkpoint_sha256=model_hashes(args.model),
-        history_policy='frozen_imitation', loss2='native_additive_logits', feature_storage='float16',
+        history_policy='frozen_imitation', loss2='native_additive_logits',
+        feature_storage='float16' if args.feature_storage == 'float16' else 'int8_train_rows_float16_validation',
         truncated=False, collection_cuda_graphs=False, prefill_chunk_size=128,
         host_sync='imitation_decision_per_token_features_per_problem',
         keep_mode=args.keep_mode, keep_rate=args.keep_rate if sampling else 1.0,
         smart_gap_cutoff=args.smart_gap_cutoff if args.keep_mode == 'smart' else None,
-        validation_fraction=args.validation_fraction if sampling else None,
+        validation_fraction=args.validation_fraction if sampling or args.feature_storage != 'float16' else None,
         validation_keep_rate=args.validation_keep_rate if sampling else 1.0)
     manifest = root / 'collection.json'
     if manifest.exists() and json.loads(manifest.read_text()) != settings:
@@ -184,9 +196,13 @@ def collect(args):
                     imitation_depth=depths[index]))
             problem = dict(record, prompt_token_ids=prompt, reference_token_ids=reference,
                            imitation_history_depths=prefill + depths, all_action_losses=losses_all)
-            atomic_save(dict(features=features_all[keep], action_losses=losses_all[keep], weights=weights[keep],
-                             rows=rows, problem=problem, metadata=metadata, collected_on=device_name,
-                             seconds=time.perf_counter() - problem_started), path)
+            saved = dict(action_losses=losses_all[keep], weights=weights[keep], rows=rows, problem=problem,
+                         metadata=metadata, collected_on=device_name, seconds=time.perf_counter() - problem_started)
+            if settings['feature_storage'] != 'float16' and record['id'] not in validation:
+                saved['features_q'], saved['feature_scales'], saved['features_tail'] = quantize_features(features_all[keep])
+            else:
+                saved['features'] = features_all[keep]
+            atomic_save(saved, path)
             total += len(rows)
             done += 1
             tokens_this_run += len(reference)
@@ -218,7 +234,7 @@ def merge(args):
     missing = [r['id'] for r, path in zip(records, paths) if not path.exists()]
     if missing:
         raise ValueError(f'{len(missing)} of {len(records)} problems are not collected yet, e.g. {missing[:3]}')
-    metadata, counts, dim = None, [], None
+    metadata, plain_rows, quant_rows, dim, layers = None, 0, 0, None, None
     for record, path in zip(records, paths):
         shard = torch.load(path, map_location='cpu', weights_only=True)
         if shard['problem']['id'] != record['id']:
@@ -229,26 +245,60 @@ def merge(args):
                 raise ValueError('Shard metadata differs from collection.json')
         elif shard['metadata'] != metadata:
             raise ValueError(f'Shard metadata differs for problem {record["id"]}')
-        counts.append(len(shard['rows']))
-        dim = shard['features'].shape[1]
-    total = sum(counts)
-    features = torch.empty(total, dim, dtype=torch.float16)
+        if 'features_q' in shard:
+            quant_rows += len(shard['rows'])
+            dim, layers = shard['features_q'].shape[1] + 2, shard['feature_scales'].shape[1]
+        else:
+            plain_rows += len(shard['rows'])
+            dim = shard['features'].shape[1]
+    total = plain_rows + quant_rows
+    features = torch.empty(plain_rows, dim, dtype=torch.float16)
+    if quant_rows:
+        features_q = torch.empty(quant_rows, dim - 2, dtype=torch.int8)
+        scales = torch.empty(quant_rows, layers)
+        tails = torch.empty(quant_rows, 2, dtype=torch.float16)
+        quantized = torch.zeros(total, dtype=torch.bool)
+        slot = torch.empty(total, dtype=torch.long)
     losses = torch.empty(total, 2)
     weights = torch.ones(total)
-    rows, problems, devices = [], [], Counter()
-    for record, path in zip(records, paths):
+    columns = None
+    problems, devices = [], Counter()
+    plain_at = quant_at = filled = 0
+    for number, (record, path) in enumerate(zip(records, paths)):
         shard = torch.load(path, map_location='cpu', weights_only=True)
-        start, end = len(rows), len(rows) + len(shard['rows'])
-        features[start:end] = shard['features']
+        n = len(shard['rows'])
+        start, end = filled, filled + n
+        filled = end
+        part = rows_to_columns(shard['rows'], number)
+        if columns is None:
+            columns = {k: torch.empty((total, *v.shape[1:]), dtype=v.dtype) for k, v in part.items()}
+        for k, v in part.items():
+            columns[k][start:end] = v
+        if 'features_q' in shard:
+            features_q[quant_at:quant_at + n] = shard['features_q']
+            scales[quant_at:quant_at + n] = shard['feature_scales']
+            tails[quant_at:quant_at + n] = shard['features_tail']
+            quantized[start:end] = True
+            slot[start:end] = torch.arange(quant_at, quant_at + n)
+            quant_at += n
+        else:
+            features[plain_at:plain_at + n] = shard['features']
+            if quant_rows:
+                slot[start:end] = torch.arange(plain_at, plain_at + n)
+            plain_at += n
         losses[start:end] = shard['action_losses']
         if 'weights' in shard:
             weights[start:end] = shard['weights']
-        rows.extend(shard['rows'])
         problems.append(dict(shard['problem'], row_start=start, row_end=end))
         devices[shard.get('collected_on', 'unknown')] += 1
-    atomic_save(dict(schema_version=2, features=features, action_losses=losses, weights=weights, rows=rows,
-                     problems=problems, metadata=metadata, collected_on=dict(devices)), root / 'cache.pt')
-    print(json.dumps(dict(stage='cache_complete', problems=len(problems), rows=len(rows),
+    # Rows are stored as columns: a list of millions of dicts would need several GB of RAM.
+    cache = dict(schema_version=4, features=features, action_losses=losses, weights=weights, row_columns=columns,
+                 problems=problems, metadata=metadata, collected_on=dict(devices))
+    if quant_rows:
+        cache.update(features_q=features_q, feature_scales=scales, features_tail=tails,
+                     row_quantized=quantized, row_slot=slot)
+    atomic_save(cache, root / 'cache.pt')
+    print(json.dumps(dict(stage='cache_complete', problems=len(problems), rows=total,
                           collected_on=dict(devices))), flush=True)
 
 
@@ -263,11 +313,11 @@ def verify(args):
         saved = torch.load(args.cache, map_location='cpu', weights_only=True)
         meta = saved['metadata']
         indices = [i for i in range(len(saved['problems'])) if i % shard_n == shard_k][:args.max_problems or None]
-        items = []
+        items, store = [], FeatureStore(saved)
         for i in indices:
             problem = saved['problems'][i]
             s, e = problem['row_start'], problem['row_end']
-            items.append((problem, saved['features'][s:e], saved['action_losses'][s:e], saved['rows'][s:e]))
+            items.append((problem, store.raw(s, e), saved['action_losses'][s:e], row_dicts(saved, s, e)))
         report_path = args.cache.with_suffix('.verification.json')
     else:
         if args.run_dir is None or args.references is None:
@@ -280,14 +330,16 @@ def verify(args):
             meta = meta or shard['metadata']
             if shard['metadata'] != meta:
                 raise ValueError('Mixed shard metadata')
-            items.append((shard['problem'], shard['features'], shard['action_losses'], shard['rows']))
+            stored = (('int8', shard['features_q'], shard['feature_scales']) if 'features_q' in shard
+                      else ('float16', shard['features']))
+            items.append((shard['problem'], stored, shard['action_losses'], shard['rows']))
         name = 'verification.json' if shard_n == 1 else f'verification.shard{shard_k}of{shard_n}.json'
         report_path = args.run_dir / name
     if meta['backend'] != 'tah_engine' or meta['source_sha256'] != source_hashes():
         raise ValueError('Engine collection provenance differs from replay')
-    if meta['checkpoint_sha256'] != model_hashes(meta['model']):
-        raise ValueError('Checkpoint changed since collection')
-    model, _ = load_engine_model(SimpleNamespace(model=meta['model'], device=args.device,
+    if Path(meta['model']).name != Path(args.model).name or meta['checkpoint_sha256'] != model_hashes(args.model):
+        raise ValueError('--model is not the checkpoint used for collection (name or file hashes differ)')
+    model, _ = load_engine_model(SimpleNamespace(model=args.model, device=args.device,
                                                  imitation_threshold=meta['imitation_threshold']))
     native = model.eval_iter_decider or model.iter_decider
     model.iter_decider = model.eval_iter_decider = EngineRoutingDecider(
@@ -313,9 +365,15 @@ def verify(args):
                     assert depth == problem['imitation_history_depths'][len(prefix)]
                     if j is not None:
                         assert depth == saved_rows[j]['imitation_depth']
-                        expected_hidden = saved_features[j, :-2].reshape(len(meta['hidden_layers']), -1)
-                        torch.testing.assert_close(output.decider_hidden[0, 0].cpu().to(expected_hidden.dtype),
-                                                   expected_hidden, rtol=0, atol=0)
+                        replayed = output.decider_hidden[0, 0].cpu().to(torch.float16)
+                        if saved_features[0] == 'float16':
+                            expected_hidden = saved_features[1][j, :-2].reshape(len(meta['hidden_layers']), -1)
+                            torch.testing.assert_close(replayed, expected_hidden, rtol=0, atol=0)
+                        else:
+                            # Quantize the replayed float16 hidden states exactly as at collection.
+                            row = torch.cat((replayed.reshape(1, -1), torch.zeros(1, 2, dtype=torch.float16)), 1)
+                            q, scales, _ = quantize_features(row, len(meta['hidden_layers']))
+                            assert torch.equal(q[0], saved_features[1][j]) and torch.equal(scales[0], saved_features[2][j])
                         features_checked += 1
                     expected_loss = all_losses[index, depth - 1] if all_losses is not None else saved_losses[j, depth - 1]
                     loss = F.cross_entropy(output.logits.float(), torch.tensor([target], device=model.device))
@@ -342,7 +400,8 @@ def generate(args):
     from transformers import AutoTokenizer
     checkpoint = torch.load(args.router, map_location='cpu', weights_only=True)
     meta = checkpoint['cache_metadata']
-    if meta['model'] != args.model or meta.get('checkpoint_sha256', model_hashes(args.model)) != model_hashes(args.model):
+    if Path(meta['model']).name != Path(args.model).name or \
+            meta.get('checkpoint_sha256', model_hashes(args.model)) != model_hashes(args.model):
         raise ValueError('Router/checkpoint model mismatch')
     router = BanditRouter(checkpoint['feature_dim'], checkpoint['width'])
     router.load_state_dict(checkpoint['state_dict'])
@@ -387,6 +446,8 @@ def main():
     c.add_argument('--validation-fraction', type=float, default=0.1,
                    help='must match train_sweep --validation-fraction (used only when sampling)')
     c.add_argument('--validation-keep-rate', type=float, default=1.0)
+    c.add_argument('--feature-storage', choices=['float16', 'int8'], default='float16',
+                   help='int8: training rows stored as int8 with per-row, per-layer scales; validation stays float16')
     m = commands.add_parser('merge')
     m.add_argument('--references', type=Path, required=True)
     m.add_argument('--output-dir', type=Path, required=True)

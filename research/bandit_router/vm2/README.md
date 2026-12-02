@@ -1,0 +1,84 @@
+# VM2 runbook: collecting bandit-router data on a second machine
+
+This folder lets a second GPU machine (VM2) collect part of the 10K-problem bandit-router dataset without any connection to the KAIST server. The two machines share nothing live: each collects its own problems, and the finished files are copied once at the end.
+
+What VM2 needs: Linux, an NVIDIA GPU (compute capability ≥ 8.0, e.g. RTX 3090), CUDA Toolkit 12.x with `nvcc`, Python 3.10 with development headers (`python3.10-dev`), git, about 40 GB free disk for setup plus the collected data, and internet access for the install and the model download.
+
+Everything runs from the repository root. Each step prints what it does; send back the files named under **Send back**.
+
+## 1. Get the code
+
+```bash
+git clone https://github.com/Abtaha/TaH.git
+cd TaH
+git checkout bandit-10k
+git log -1 --format=%H        # send this commit hash back
+```
+
+## 2. Set up and self-check (about 30–60 minutes, mostly installing)
+
+```bash
+bash research/bandit_router/vm2/setup.sh
+```
+
+It:
+
+1. checks the GPU, `nvcc`, Python headers, disk and RAM;
+2. creates `.venv-tah` with the exact package versions of the KAIST environment (`requirements-lock.txt`);
+3. downloads the checkpoint `nics-efc/TaH-plus-0.6B` at the pinned revision into `models/TaH-plus-0.6B` (skipped if it is already there) and checks its file hashes;
+4. runs the CPU test suite and the GPU prefill tests;
+5. runs a small cross-machine check: collects 3 known problems so the KAIST side can compare the numbers with its own;
+6. packs the results into `research/bandit_router/vm2/out/setup_report.tgz`.
+
+It stops at the first failed check and says which one.
+
+**Send back:** `research/bandit_router/vm2/out/setup_report.tgz` (about 20 MB) and the commit hash.
+
+## 3. Speed test (about 50 minutes)
+
+```bash
+bash research/bandit_router/vm2/speedtest.sh
+```
+
+Runs 1, 2, 4, 6 and 8 collector workers for 10 minutes each and measures tokens per second.
+
+**Send back:** `research/bandit_router/vm2/out/speedtest.jsonl`.
+
+## 4. Collection (about 2–3 days, runs in the background)
+
+You will receive a run folder name, two files and a worker range, for example:
+
+- `references.jsonl` (the 10K problems) and `collection.json` (the exact settings),
+- workers `4 5 6 7` of `8` total, and the collection options line.
+
+Put both files into `research/bandit_router/<RUN>/`, then start:
+
+```bash
+bash research/bandit_router/vm2/collect.sh research/bandit_router/<RUN> 8 "4 5 6 7" <options line you received>
+```
+
+Workers run in the background (closing the terminal or SSH session is fine). If the machine restarts or a worker stops, run **the same command again**: finished problems are skipped. `collect.sh` refuses to start if the settings or code differ from KAIST's (`collection.json` must match exactly).
+
+Check progress at any time:
+
+```bash
+bash research/bandit_router/vm2/status.sh research/bandit_router/<RUN> 8 "4 5 6 7"
+```
+
+**Send back:** the status output now and then (it is a few lines of text).
+
+## 5. Package the results
+
+When `status.sh` shows every worker finished:
+
+```bash
+bash research/bandit_router/vm2/pack.sh research/bandit_router/<RUN> 8 "4 5 6 7"
+```
+
+It writes `research/bandit_router/<RUN>/vm2_shards.tar` and `vm2_shards.sha256`. Upload both to the agreed shared storage. Do not delete anything on VM2 until the KAIST side confirms the files arrived intact.
+
+## Notes
+
+- Nothing here sends data anywhere by itself; all transfers are the files you choose to send.
+- The GPU is used fully during collection; avoid running other GPU jobs at the same time.
+- If something fails, send the last 50 lines of the relevant log in `research/bandit_router/<RUN>/logs/` or of the setup output.

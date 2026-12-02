@@ -23,7 +23,7 @@ import time
 
 import torch
 
-from .core import BanditRouter, calibrate_budget, problem_split
+from .core import BanditRouter, calibrate_budget, problem_split, row_table
 from .run import metrics
 
 
@@ -78,6 +78,34 @@ def select_rows(variant, rate, seed, losses, imitation, top_fraction, problem_in
     weights = torch.where(important[index], 1.0, 1.0 / p).float()
     return index, weights, {"kept_fraction": float(keep.float().mean()), "important_fraction": base,
                             "gap_cutoff": cutoff, "rest_probability": p, "rest_weight": 1.0 / p}
+
+
+def quantize_rows(states, fmt, layers=3):
+    """Simulate 8-bit storage of training features: quantize, then dequantize to float16.
+
+    Each row's hidden-state block of each layer gets its own absmax scale; the last
+    two scalar features (entropy, max probability) stay float16.
+    """
+    out = torch.empty_like(states)
+    width = (states.shape[1] - 2) // layers
+    err_num = err_den = 0.0
+    for start in range(0, len(states), 65536):
+        x = states[start:start + 65536].float()
+        hidden = x[:, :-2].reshape(len(x), layers, width)
+        scale = hidden.abs().amax(-1, keepdim=True).clamp_min(1e-8)
+        if fmt == "int8":
+            scale = scale / 127
+            q = (hidden / scale).round().clamp(-127, 127) * scale
+        elif fmt == "fp8":
+            scale = scale / 448
+            q = (hidden / scale).to(torch.float8_e4m3fn).float() * scale
+        else:
+            raise ValueError(fmt)
+        y = torch.cat((q.reshape(len(x), -1), x[:, -2:]), 1).half()
+        out[start:start + len(x)] = y
+        err_num += float(((y.float() - x) ** 2).sum())
+        err_den += float((x ** 2).sum())
+    return out, (err_num / err_den) ** 0.5
 
 
 def train_one(train_states, train_losses, weights, val_states, val_losses, target, penalty, args, seed):
@@ -137,6 +165,8 @@ def main():
     p.add_argument("--validation-fraction", type=float, default=0.1)
     p.add_argument("--training-seed", type=int, default=42, help="training seed for sampled variants")
     p.add_argument("--threads", type=int, default=4)
+    p.add_argument("--quantize", choices=["none", "int8", "fp8"], default="none",
+                   help="simulate 8-bit storage of training features (validation stays float16)")
     args = p.parse_args()
     torch.set_num_threads(args.threads)
     args.output_dir.mkdir(parents=True, exist_ok=True)
@@ -147,15 +177,18 @@ def main():
         raise ValueError("Expected float16 features")
     train_problems, _ = problem_split(cache["problems"], args.split_seed, args.validation_fraction)
     train_ids = {q["id"] for q, keep in zip(cache["problems"], train_problems) if keep}
-    train_mask = torch.tensor([r["problem_id"] in train_ids for r in cache["rows"]])
-    imitation_all = torch.tensor([r["imitation_depth"] == 2 for r in cache["rows"]])
-    problem_number = {q["id"]: i for i, q in enumerate(cache["problems"])}
-    problem_all = torch.tensor([problem_number[r["problem_id"]] for r in cache["rows"]])
+    table = row_table(cache)
+    problem_all = table["problem"].long()
+    train_mask = train_problems[problem_all]
+    imitation_all = table["imitation_depth"] == 2
     train_states, val_states = states[train_mask], states[~train_mask]
     train_losses, val_losses = losses[train_mask], losses[~train_mask]
     train_imitation, val_imitation = imitation_all[train_mask], imitation_all[~train_mask]
     _, train_problem = torch.unique(problem_all[train_mask], return_inverse=True)
     del cache, states
+    quant_error = None
+    if args.quantize != "none":
+        train_states, quant_error = quantize_rows(train_states, args.quantize)
     target = float(val_imitation.float().mean())
     imitation_nll = metrics(val_imitation.float(), val_losses, val_imitation, 0.)["token_nll"]
     _, entropy_chosen = calibrate_budget(val_states[:, -2].float(), val_losses, target, 0.)
@@ -163,7 +196,7 @@ def main():
 
     for rate in args.rates:
         for seed in args.seeds:
-            name = f"{args.variant}_r{rate:g}_s{seed}"
+            name = f"{args.variant}_r{rate:g}_s{seed}" + ("" if args.quantize == "none" else f"_q{args.quantize}")
             out = args.output_dir / f"{name}.json"
             if out.exists():
                 print(f"skip {name}", flush=True)
@@ -177,6 +210,7 @@ def main():
                      for penalty in args.penalties]
             best = min(sweep, key=lambda r: r["validation_nll"])
             result = {"variant": args.variant, "rate": rate, "seed": seed, "train_seed": train_seed,
+                      "quantize": args.quantize, "quantization_relative_rms_error": quant_error,
                       "train_rows_total": len(train_states), "train_rows_used": len(index), **info,
                       "top_fraction": args.top_fraction if args.variant == "smart" else None,
                       "validation_rows": len(val_states), "target_continue_fraction": target,

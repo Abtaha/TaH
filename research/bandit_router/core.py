@@ -203,3 +203,133 @@ def calibrate_budget(scores, losses, fraction, penalty=0.0):
     chosen = scores > threshold
     assert int(chosen.sum()) == k
     return threshold, chosen
+
+
+def quantize_features(features, layers=3):
+    """float16 feature rows -> int8 hidden states, float32 per-row/per-layer scales, float16 tail.
+
+    The tail (entropy, max probability) is kept as is. Deterministic on CPU: the same
+    float16 rows always give the same bytes, so replay can check stored rows exactly.
+    """
+    x = features.float()
+    hidden = x[:, :-2].reshape(len(x), layers, (x.shape[1] - 2) // layers)
+    scales = hidden.abs().amax(-1).clamp_min(1e-8) / 127
+    q = (hidden / scales[..., None]).round().clamp(-127, 127).to(torch.int8)
+    return q.reshape(len(x), x.shape[1] - 2), scales, features[:, -2:].clone()
+
+
+def dequantize_features(q, scales, tail):
+    layers = scales.shape[1]
+    hidden = q.float().reshape(len(q), layers, q.shape[1] // layers) * scales[..., None]
+    return torch.cat((hidden.reshape(len(q), q.shape[1]), tail.float()), 1).half()
+
+
+class FeatureStore:
+    """Row access to cached features: all float16 (schema 2), or float16 plus int8 rows (schema 3).
+
+    store[index] returns float16 rows (int8 rows are dequantized); store[index, column]
+    returns one column. BanditRouter casts rows to float32 itself.
+    """
+
+    def __init__(self, cache):
+        self.fp16 = cache["features"]
+        self.plain = "features_q" not in cache
+        if self.plain:
+            self.shape = tuple(self.fp16.shape)
+        else:
+            self.q, self.scales, self.tail = cache["features_q"], cache["feature_scales"], cache["features_tail"]
+            self.quantized, self.slot = cache["row_quantized"], cache["row_slot"]
+            self.shape = (len(self.quantized), self.q.shape[1] + 2)
+
+    def __len__(self):
+        return self.shape[0]
+
+    def _index(self, key):
+        if isinstance(key, slice):
+            return torch.arange(len(self))[key]
+        key = torch.as_tensor(key)
+        return key.nonzero().squeeze(1) if key.dtype == torch.bool else key
+
+    def _rows(self, index):
+        if self.plain:
+            return self.fp16[index]
+        quantized, slot = self.quantized[index], self.slot[index]
+        out = torch.empty(len(index), self.shape[1], dtype=torch.float16)
+        plain = ~quantized
+        if plain.any():
+            out[plain] = self.fp16[slot[plain]]
+        if quantized.any():
+            s = slot[quantized]
+            out[quantized] = dequantize_features(self.q[s], self.scales[s], self.tail[s])
+        return out
+
+    def __getitem__(self, key):
+        if isinstance(key, tuple):
+            index, column = key
+            index = self._index(index)
+            if self.plain:
+                return self.fp16[index, column]
+            if not len(index):
+                return torch.empty(0, dtype=torch.float16)
+            return torch.cat([self._rows(chunk)[:, column] for chunk in index.split(65536)])
+        return self._rows(self._index(key))
+
+    def split(self, size):
+        for start in range(0, len(self), size):
+            yield self._rows(torch.arange(start, min(start + size, len(self))))
+
+    def raw(self, start, end):
+        """One problem's stored rows: ('float16', rows) or ('int8', q, scales)."""
+        if self.plain:
+            return ("float16", self.fp16[start:end])
+        quantized, slot = self.quantized[start:end], self.slot[start:end]
+        if quantized.all() and len(slot):
+            return ("int8", self.q[slot], self.scales[slot])
+        if quantized.any():
+            raise ValueError("A problem mixes float16 and int8 rows")
+        return ("float16", self.fp16[slot])
+
+
+ROW_INT_COLUMNS = ("reference_index", "position", "input_id", "target_id")
+
+
+def rows_to_columns(rows, problem_index):
+    """One problem's per-row dicts -> column tensors (history hashes as 32 raw bytes)."""
+    n = len(rows)
+    columns = {"problem": torch.full((n,), problem_index, dtype=torch.int32)}
+    for name in ROW_INT_COLUMNS:
+        columns[name] = torch.tensor([r[name] for r in rows], dtype=torch.int32)
+    columns["imitation_depth"] = torch.tensor([r["imitation_depth"] for r in rows], dtype=torch.int8)
+    hashes = b"".join(bytes.fromhex(r["history_sha256"]) for r in rows)
+    columns["history_sha256"] = (torch.frombuffer(bytearray(hashes), dtype=torch.uint8).reshape(n, 32)
+                                 if n else torch.empty(0, 32, dtype=torch.uint8))
+    return columns
+
+
+def row_table(cache):
+    """Column view of a cache's rows: new caches store columns, old ones a list of dicts."""
+    if "row_columns" in cache:
+        return cache["row_columns"]
+    number = {p["id"]: i for i, p in enumerate(cache["problems"])}
+    parts = []
+    for p in cache["problems"]:
+        start, end = p.get("row_start"), p.get("row_end")
+        parts.append(rows_to_columns(cache["rows"][start:end], number[p["id"]]))
+    return {k: torch.cat([part[k] for part in parts]) for k in parts[0]} if parts else {}
+
+
+def row_dicts(cache, start=0, end=None):
+    """Rows as the original per-row dicts (for replay checks and tests)."""
+    if "row_columns" not in cache:
+        return cache["rows"][start:end]
+    table, ids = cache["row_columns"], [p["id"] for p in cache["problems"]]
+    end = len(table["problem"]) if end is None else end
+    out = []
+    for i in range(start, end):
+        row = {"problem_id": ids[int(table["problem"][i])]}
+        for name in ROW_INT_COLUMNS:
+            row[name] = int(table[name][i])
+        row["history_sha256"] = bytes(table["history_sha256"][i].tolist()).hex()
+        row["imitation_depth"] = int(table["imitation_depth"][i])
+        out.append(row)
+    return out
