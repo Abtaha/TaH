@@ -1,0 +1,71 @@
+{
+ "check": "G3: B=8 with CUDA graphs vs B=8 eager, same 12 problems in the same lanes; all shard keys compared exactly except seconds, metadata.collection_cuda_graphs and step_path (graph/eager label)",
+ "gpu": "NVIDIA GeForce RTX 3090",
+ "date": "2026-12-02",
+ "verdict": "passed",
+ "capture_seconds": 0.71,
+ "graph_private_reserved_bytes": 2097152,
+ "throughput_note": "same 12 problems, one process: graphs 21.5 s (about 355 lane-tokens/s while all 8 lanes are busy), eager 70 s; the 3-minute throughput check is part of the Stage 5 grid",
+ "problems": {
+  "mot_cd307d8b2826ee6a": {
+   "index": 0,
+   "tokens": 835,
+   "identical_except_step_path": true
+  },
+  "mot_d329f1bc9c99eb8a": {
+   "index": 1,
+   "tokens": 905,
+   "identical_except_step_path": true
+  },
+  "mot_9d8e4d38355cbe6a": {
+   "index": 2,
+   "tokens": 967,
+   "identical_except_step_path": true
+  },
+  "mot_75a7987c9ea1fcc1": {
+   "index": 3,
+   "tokens": 352,
+   "identical_except_step_path": true
+  },
+  "mot_ae459c96c8a6d80b": {
+   "index": 5,
+   "tokens": 960,
+   "identical_except_step_path": true
+  },
+  "mot_89a6136542343b66": {
+   "index": 11,
+   "tokens": 120,
+   "identical_except_step_path": true
+  },
+  "mot_4edda481ef2fe32a": {
+   "index": 22,
+   "tokens": 979,
+   "identical_except_step_path": true
+  },
+  "mot_dbef33d3b69a52ad": {
+   "index": 25,
+   "tokens": 378,
+   "identical_except_step_path": true
+  },
+  "mot_e40a3355d9745ec4": {
+   "index": 26,
+   "tokens": 633,
+   "identical_except_step_path": true
+  },
+  "mot_8022a8d4933545b3": {
+   "index": 42,
+   "tokens": 64,
+   "identical_except_step_path": true
+  },
+  "mot_56b88e42deb90efd": {
+   "index": 44,
+   "tokens": 159,
+   "identical_except_step_path": true
+  },
+  "mot_8c1e07e83b50bcc8": {
+   "index": 52,
+   "tokens": 97,
+   "identical_except_step_path": true
+  }
+ }
+}

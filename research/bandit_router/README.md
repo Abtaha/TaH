@@ -138,3 +138,16 @@ prefill too, unlike the legacy reference smoke script.
 
 The [November 10 engine experiment record](ENGINE_EXPERIMENT_20261110.md) lists
 the source snapshot, launch command, checks and saved engineering outputs.
+
+## Batched collection
+
+`engine_run collect` can run several problems at once in one process:
+`--batch-size B` keeps B problems in flight (lanes), `--cuda-graphs` replays the
+whole paired step as one CUDA graph, and `--kv-pool-gb G` lets the lanes share
+one KV pool of G GiB instead of each reserving room for the longest possible
+problem. Each lane's results depend only on its own problem; they differ from
+batch-1 results only by bf16 rounding, so one collection must use one batch size
+(`collection.json` enforces it). `verify` replays batched collections through the
+same step and checks them bit for bit. Design, checks and measured speed:
+[PLAN_BATCHING.md](PLAN_BATCHING.md); recommended options for the 10K run:
+[vm2/README.md](vm2/README.md).

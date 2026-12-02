@@ -15,6 +15,7 @@ Branch: `bandit-10k` (based on `bandit-500`). Previous result: [math500_engine_2
 | 2c. KAIST cleanup | Command list prepared; waiting for approval. |
 | 2d. VM2 kit (no shared access needed) | Done: [vm2/](vm2/), rehearsed on KAIST. Waiting for the VM2 operator to run `setup.sh`. |
 | 3. Speed test | KAIST done: 6 workers, 54.9 tokens/s. VM2: `vm2/speedtest.sh`. |
+| 3b. Batched collection | Done: [PLAN_BATCHING.md](PLAN_BATCHING.md). RTX 3090, cap 4096: one process, `--batch-size 32 --cuda-graphs --kv-pool-gb 20`, 857 tokens/s (13.6x the best batch-1 setting). L40S not yet measured. |
 | 4. Collection on two VMs | – |
 | 5. Merge and training on VM2 | – |
 | 6. Benchmark on VM2 | – |
@@ -39,6 +40,8 @@ Use **6 workers** per L40S: 5.2x one worker; 8 adds nothing. Collection time wit
 | KAIST + VM2, if the 3090 reaches 45–55 tok/s | ~1.6–1.8 days | ~2.7–3.0 days |
 
 VM2's own rate comes from `vm2/speedtest.sh`.
+
+Batched collection (December 2, [PLAN_BATCHING.md](PLAN_BATCHING.md)) replaces the table above: on the RTX 3090 at cap 4096 one process with B=32, CUDA graphs and a 20 GiB shared KV pool computes 857 tokens/s, so cap 4096 (25.6M tokens) takes about **8.3 hours** on the 3090 alone. The L40S rate with batching still needs `vm2/speedtest_batch.sh`.
 
 ## Working with VM2 without shared access
 

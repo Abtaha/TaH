@@ -1,0 +1,26 @@
+{
+ "gpu": "NVIDIA GeForce RTX 3090",
+ "model": "TaH-plus-0.6B",
+ "references": "research/bandit_router/vm2/speedtest_references.jsonl",
+ "settings": "int8, uniform keep 0.5, validation keep 0.25, cap 1024, imitation threshold 0.9, seed 42",
+ "old_reference": "batch-1 shards of vm2/out/speedtest/w8/run (old engine_run.collect, same GPU), used from a scratch copy",
+ "date": "2026-12-02",
+ "check": "refactor: new collect at --batch-size 1 vs old shards; all shard keys compared exactly except seconds and metadata.source_sha256",
+ "verdict": "passed",
+ "problems": {
+  "mot_8022a8d4933545b3": {
+   "index": 42,
+   "storage": "int8",
+   "tokens": 64,
+   "identical": true,
+   "differing": []
+  },
+  "mot_8c1e07e83b50bcc8": {
+   "index": 52,
+   "storage": "float16",
+   "tokens": 97,
+   "identical": true,
+   "differing": []
+  }
+ }
+}

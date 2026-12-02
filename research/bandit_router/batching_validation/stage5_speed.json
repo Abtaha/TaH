@@ -1,0 +1,204 @@
+{
+ "gpu": "NVIDIA GeForce RTX 3090",
+ "date": "2026-12-02",
+ "script": "research/bandit_router/vm2/speedtest_batch.sh (+ speed_summary_batch.py)",
+ "measurement": "one process unless noted, MPS for 2 processes; tokens/s = reference tokens computed per second at the last completion while every lane still had work (steady state); speedtest_references.jsonl for cap 1024, the first 100 problems with solutions up to the cap (mean 1,575 / 2,558 tokens) for caps 2048 / 4096",
+ "batch1_baseline_tokens_per_second": {
+  "one_worker": 13.9,
+  "four_workers_mps": 62.8,
+  "note": "research/bandit_router/vm2/out/speedtest*.jsonl, cap 1024"
+ },
+ "kv_bytes_per_slot": 114688,
+ "without_shared_pool": "each lane reserves 2 x (512 + cap) slots: about 1.03 GiB per lane at cap 4096; largest B that fits on 24 GB: 20 (B=18 measured)",
+ "with_shared_pool": "admission reserves 2 x (prompt + reference) slots of the actual problem; B=32 with a 20 GiB pool keeps 98% of lanes busy, B=40 with 19.5 GiB only 78% (pool-limited, no faster)",
+ "recommended": {
+  "batch_size": 32,
+  "processes": 1,
+  "cuda_graphs": true,
+  "kv_pool_gb": 20,
+  "max_reference_tokens": 4096,
+  "tokens_per_second": 856.6
+ },
+ "rows": [
+  {
+   "batch_size": 4,
+   "processes": 1,
+   "cuda_graphs": true,
+   "max_reference_tokens": 1024,
+   "kv_pool_gb": null,
+   "references": "speedtest_references.jsonl",
+   "problems_finished": 56,
+   "tokens_per_second_total": 190.6,
+   "all_lanes_busy": null,
+   "lane_occupancy": null,
+   "gpu_util_mean": 92.0,
+   "gpu_mem_max_mib": 3808.0,
+   "gpu_power_mean_w": null,
+   "gpu_power_max_w": null,
+   "step_paths": [
+    "graph"
+   ],
+   "errors": []
+  },
+  {
+   "batch_size": 8,
+   "processes": 1,
+   "cuda_graphs": true,
+   "max_reference_tokens": 1024,
+   "kv_pool_gb": null,
+   "references": "speedtest_references.jsonl",
+   "problems_finished": 78,
+   "tokens_per_second_total": 360.5,
+   "all_lanes_busy": null,
+   "lane_occupancy": null,
+   "gpu_util_mean": 89.7,
+   "gpu_mem_max_mib": 5176.0,
+   "gpu_power_mean_w": null,
+   "gpu_power_max_w": null,
+   "step_paths": [
+    "graph"
+   ],
+   "errors": []
+  },
+  {
+   "batch_size": 16,
+   "processes": 1,
+   "cuda_graphs": true,
+   "max_reference_tokens": 1024,
+   "kv_pool_gb": null,
+   "references": "speedtest_references.jsonl",
+   "problems_finished": 100,
+   "tokens_per_second_total": 609.5,
+   "all_lanes_busy": null,
+   "lane_occupancy": null,
+   "gpu_util_mean": 79.6,
+   "gpu_mem_max_mib": 7935.0,
+   "gpu_power_mean_w": null,
+   "gpu_power_max_w": null,
+   "step_paths": [
+    "graph"
+   ],
+   "errors": []
+  },
+  {
+   "batch_size": 32,
+   "processes": 1,
+   "cuda_graphs": true,
+   "max_reference_tokens": 1024,
+   "kv_pool_gb": null,
+   "references": "speedtest_references.jsonl",
+   "problems_finished": 100,
+   "tokens_per_second_total": 1032.0,
+   "all_lanes_busy": true,
+   "lane_occupancy": null,
+   "gpu_util_mean": 45.6,
+   "gpu_mem_max_mib": 13451.0,
+   "gpu_power_mean_w": null,
+   "gpu_power_max_w": null,
+   "step_paths": [
+    "graph"
+   ],
+   "errors": []
+  },
+  {
+   "batch_size": 16,
+   "processes": 2,
+   "cuda_graphs": true,
+   "max_reference_tokens": 1024,
+   "kv_pool_gb": null,
+   "references": "speedtest_references.jsonl",
+   "problems_finished": 100,
+   "tokens_per_second_total": 997.0,
+   "all_lanes_busy": true,
+   "lane_occupancy": null,
+   "gpu_util_mean": 56.1,
+   "gpu_mem_max_mib": 15612.0,
+   "gpu_power_mean_w": null,
+   "gpu_power_max_w": null,
+   "step_paths": [
+    "graph"
+   ],
+   "errors": []
+  },
+  {
+   "batch_size": 32,
+   "processes": 1,
+   "cuda_graphs": true,
+   "max_reference_tokens": 2048,
+   "kv_pool_gb": null,
+   "references": "refs_cap2048.jsonl",
+   "problems_finished": 73,
+   "tokens_per_second_total": 969.8,
+   "all_lanes_busy": true,
+   "lane_occupancy": null,
+   "gpu_util_mean": 88.2,
+   "gpu_mem_max_mib": 20724.0,
+   "gpu_power_mean_w": 225.3,
+   "gpu_power_max_w": 272.16,
+   "step_paths": [
+    "graph"
+   ],
+   "errors": []
+  },
+  {
+   "batch_size": 18,
+   "processes": 1,
+   "cuda_graphs": true,
+   "max_reference_tokens": 4096,
+   "kv_pool_gb": null,
+   "references": "refs_cap4096.jsonl",
+   "problems_finished": 25,
+   "tokens_per_second_total": 592.4,
+   "all_lanes_busy": true,
+   "lane_occupancy": null,
+   "gpu_util_mean": 86.8,
+   "gpu_mem_max_mib": 21082.0,
+   "gpu_power_mean_w": 242.8,
+   "gpu_power_max_w": 258.37,
+   "step_paths": [
+    "graph"
+   ],
+   "errors": []
+  },
+  {
+   "batch_size": 32,
+   "processes": 1,
+   "cuda_graphs": true,
+   "max_reference_tokens": 4096,
+   "kv_pool_gb": 20.0,
+   "references": "refs_cap4096.jsonl",
+   "problems_finished": 35,
+   "tokens_per_second_total": 856.6,
+   "all_lanes_busy": true,
+   "lane_occupancy": 0.979,
+   "gpu_util_mean": 67.8,
+   "gpu_mem_max_mib": 23786.0,
+   "gpu_power_mean_w": 244.9,
+   "gpu_power_max_w": 290.47,
+   "step_paths": [
+    "graph"
+   ],
+   "errors": []
+  },
+  {
+   "batch_size": 40,
+   "processes": 1,
+   "cuda_graphs": true,
+   "max_reference_tokens": 4096,
+   "kv_pool_gb": 19.5,
+   "references": "refs_cap4096.jsonl",
+   "problems_finished": 34,
+   "tokens_per_second_total": 845.5,
+   "all_lanes_busy": true,
+   "lane_occupancy": 0.784,
+   "gpu_util_mean": 87.9,
+   "gpu_mem_max_mib": 23492.0,
+   "gpu_power_mean_w": 251.4,
+   "gpu_power_max_w": 294.14,
+   "step_paths": [
+    "graph"
+   ],
+   "errors": []
+  }
+ ]
+}

@@ -1,0 +1,89 @@
+{
+ "gpu": "NVIDIA GeForce RTX 3090",
+ "model": "TaH-plus-0.6B",
+ "references": "research/bandit_router/vm2/speedtest_references.jsonl",
+ "settings": "int8, uniform keep 0.5, validation keep 0.25, cap 1024, imitation threshold 0.9, seed 42",
+ "old_reference": "batch-1 shards of vm2/out/speedtest/w8/run (old engine_run.collect, same GPU), used from a scratch copy",
+ "date": "2026-12-02",
+ "check": "Noise-floor diagnostic on problems 3,11,42,44,52: batched module with ONE lane (static unsplit FlashInfer plan; GEMM shapes as batch-1) vs old batch-1 (dynamic plan) and vs B=8. Names: old_run = old batch-1, diag_b1_static = one-lane batched, g2_b8 = B=8 eager.",
+ "comparisons": {
+  "old_run_vs_diag_b1_static": {
+   "problems": 5,
+   "tokens": 792,
+   "decision_flips": 0,
+   "flip_fraction": 0.0,
+   "problems_with_flips": 0,
+   "loss1_abs_diff": {
+    "max": 0.37410879135131836,
+    "mean": 0.008626424707472324
+   },
+   "loss2_abs_diff": {
+    "max": 7.2487382888793945,
+    "mean": 0.05600745603442192
+   },
+   "max_problem_mean_loss_diff": 0.012964725494384766,
+   "feature_abs_diff": {
+    "max": 2.0,
+    "mean": 0.02092263102531433,
+    "rows": 288
+   },
+   "stop_criteria": {
+    "flip_fraction_limit": 0.001,
+    "problem_mean_loss_limit": 0.001,
+    "exceeded": true
+   }
+  },
+  "diag_b1_static_vs_g2_b8": {
+   "problems": 5,
+   "tokens": 792,
+   "decision_flips": 0,
+   "flip_fraction": 0.0,
+   "problems_with_flips": 0,
+   "loss1_abs_diff": {
+    "max": 0.4081016778945923,
+    "mean": 0.013473228551447392
+   },
+   "loss2_abs_diff": {
+    "max": 6.757207870483398,
+    "mean": 0.08356012403964996
+   },
+   "max_problem_mean_loss_diff": 0.023656606674194336,
+   "feature_abs_diff": {
+    "max": 2.5,
+    "mean": 0.03126833587884903,
+    "rows": 288
+   },
+   "stop_criteria": {
+    "flip_fraction_limit": 0.001,
+    "problem_mean_loss_limit": 0.001,
+    "exceeded": true
+   }
+  },
+  "old_run_vs_g2_b8": {
+   "problems": 5,
+   "tokens": 792,
+   "decision_flips": 0,
+   "flip_fraction": 0.0,
+   "problems_with_flips": 0,
+   "loss1_abs_diff": {
+    "max": 0.36358165740966797,
+    "mean": 0.012753058224916458
+   },
+   "loss2_abs_diff": {
+    "max": 1.2499923706054688,
+    "mean": 0.07852660119533539
+   },
+   "max_problem_mean_loss_diff": 0.023923039436340332,
+   "feature_abs_diff": {
+    "max": 2.25,
+    "mean": 0.03157873451709747,
+    "rows": 288
+   },
+   "stop_criteria": {
+    "flip_fraction_limit": 0.001,
+    "problem_mean_loss_limit": 0.001,
+    "exceeded": true
+   }
+  }
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "check": "G4 with the shared KV pool: engine_run verify --run-dir (B=32 graphs, cap 4096, --kv-pool-gb 4 collection) --max-problems 3 (reference indices 0,1,2)",
+ "date": "2026-12-02",
+ "verdict": "passed",
+ "report": {
+  "backend": "tah_engine",
+  "shard": "0/1",
+  "device": "NVIDIA GeForce RTX 3090",
+  "verified_rows": 2707,
+  "verified_feature_rows": 1346,
+  "verified_problems": 3,
+  "fixed_history_replay": "passed",
+  "all_action_losses": "bit_exact",
+  "features": "bit_exact_at_storage_dtype",
+  "batch_size": 32,
+  "step_path": "graph",
+  "graph_error": null,
+  "note": "Batched replay: each problem alone in lane 0 of the collection batch size, other lanes idle."
+ }
+}

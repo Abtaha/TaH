@@ -1,0 +1,32 @@
+{
+ "gpu": "NVIDIA GeForce RTX 3090",
+ "model": "TaH-plus-0.6B",
+ "references": "research/bandit_router/vm2/speedtest_references.jsonl",
+ "settings": "int8, uniform keep 0.5, validation keep 0.25, cap 4096, imitation threshold 0.9, seed 42, B=32, CUDA graphs",
+ "date": "2026-12-02",
+ "check": "G1 with the shared KV pool (--kv-pool-gb): targets 3,11,42 collected with neighbours {0,1,2,25,33,36,44,52} and a 4 GiB pool (37,449 slots, mean 4.8 of 32 lanes busy) vs neighbours {4,8,26,28} and a 0.4 GiB pool (3,744 slots: admission waits for free slots, mean 1.9 lanes busy); shards compared exactly except seconds",
+ "verdict": "passed",
+ "problems": {
+  "mot_75a7987c9ea1fcc1": {
+   "index": 3,
+   "storage": "float16",
+   "tokens": 352,
+   "identical": true,
+   "differing": []
+  },
+  "mot_89a6136542343b66": {
+   "index": 11,
+   "storage": "int8",
+   "tokens": 120,
+   "identical": true,
+   "differing": []
+  },
+  "mot_8022a8d4933545b3": {
+   "index": 42,
+   "storage": "int8",
+   "tokens": 64,
+   "identical": true,
+   "differing": []
+  }
+ }
+}

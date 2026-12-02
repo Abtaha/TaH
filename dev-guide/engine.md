@@ -616,7 +616,38 @@ CUDA_VISIBLE_DEVICES='' python -m pytest -q research/bandit_router/test_engine.p
 CUDA_VISIBLE_DEVICES=0 python -m research.bandit_router.engine_run verify --cache RUN/cache.pt --max-problems 3
 ```
 
-Collection is eager; generation uses the production scheduler and CUDA graphs.
+Batch-1 collection is eager. Batched collection (`engine_run collect --batch-size B
+[--cuda-graphs]`, `research/bandit_router/engine_batch.py`) advances B problems by
+one reference token per step on one KV pool. Every step runs exactly B rows: idle
+lanes run a fixed dummy row, so a lane's result depends only on its own problem.
+The step's host part (slot allocation for both streams, decode-bucket preparation
+with static FlashInfer plans, one asynchronous input upload) stays outside the
+graph. The device part (both passes, features, losses, per-lane storage) runs eagerly
+or as one captured CUDA graph, with the same kernels. If capture fails, the eager
+step runs, and `step_path` in each shard records which one did. One host
+synchronization per step reads the B imitation decisions. Batched results differ
+from batch 1 by bf16 rounding (different GEMM shapes), so one collection uses one
+batch size; `collection.json` records `collection_batch_size` and
+`collection_cuda_graphs`. Lanes share one KV pool. By default it is sized so that
+every lane can hold a worst-case problem (prompt 512, reference at the cap).
+`--kv-pool-gb` sets a smaller pool: a problem is admitted only when
+2 × (prompt + reference) slots are free, its upper bound over both streams, so a
+running problem never runs out of slots. Admission keeps the queue order and waits
+for a running problem to finish. The pool size does not change results, so it is
+not part of the settings. `verify` replays a batched collection through the same
+step, each problem alone in lane 0, and requires exact equality. Validate a change
+to the batched step on CPU, then on the target GPU with lane independence (the same
+problems collected with different neighbours give bit-identical shards), graphs
+versus eager (bit-identical), and `verify`:
+
+```bash
+CUDA_VISIBLE_DEVICES='' python -m pytest -q research/bandit_router/test_batching.py
+CUDA_VISIBLE_DEVICES=0 python -m research.bandit_router.engine_run collect --batch-size 8 --cuda-graphs \
+  --references REFS --output-dir RUN --max-reference-tokens 1024
+CUDA_VISIBLE_DEVICES=0 python -m research.bandit_router.engine_run verify --run-dir RUN --references REFS --max-problems 3
+```
+
+Generation uses the production scheduler and CUDA graphs.
 Engine generation applies the selected policy to prompt and generated positions;
 the legacy reference smoke script used imitation for the prompt prefix. These
 are different workloads and their timings must not be compared directly.

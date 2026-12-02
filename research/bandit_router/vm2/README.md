@@ -44,6 +44,19 @@ Runs 1, 2, 4, 6 and 8 collector workers for 10 minutes each and measures tokens 
 
 **Send back:** `research/bandit_router/vm2/out/speedtest.jsonl`.
 
+### Batched speed test (optional, minutes per setting)
+
+Collection can run many problems at once in one process (`--batch-size`, `--cuda-graphs`, `--kv-pool-gb`; see below). To measure it:
+
+```bash
+MAX_REF=4096 KV_POOL_GB=20 CONFIGS="32:1" DURATION=300 REFS=<references with solutions near the cap> \
+  bash research/bandit_router/vm2/speedtest_batch.sh
+```
+
+`CONFIGS` lists `batch:processes` pairs; the defaults and all options are in the script header. Each setting appends one line to `research/bandit_router/vm2/out/speedtest_batch.jsonl` (tokens/s while every lane is busy, lane occupancy, GPU memory, utilization and power). Measured on an RTX 3090 at cap 4,096: B=32 with a 20 GiB pool, 857 tokens/s, against about 63 tokens/s for the best one-problem-per-worker setting.
+
+**Send back:** `research/bandit_router/vm2/out/speedtest_batch.jsonl`.
+
 ## 4. Collection (about 2–3 days, runs in the background)
 
 You will receive a run folder name, two files and a worker range, for example:
@@ -56,6 +69,14 @@ Put both files into `research/bandit_router/<RUN>/`, then start:
 ```bash
 bash research/bandit_router/vm2/collect.sh research/bandit_router/<RUN> 8 "4 5 6 7" <options line you received>
 ```
+
+With batched collection the options line contains, for example, `--batch-size 32 --cuda-graphs --kv-pool-gb 20` and you run **one worker per GPU**:
+
+- `--batch-size B`: problems computed together in one process.
+- `--cuda-graphs`: replays each step as one CUDA graph (several times faster).
+- `--kv-pool-gb G`: one shared KV cache of G GiB for all B problems. A problem starts only when its full length fits, so it never runs out mid-way. Use about 20 on a 24 GB card with nothing else on the GPU. If a single problem does not fit, the worker stops with an error saying `--kv-pool-gb is too small`.
+
+`--batch-size` and `--cuda-graphs` are part of `collection.json`, so they must match KAIST's. `--kv-pool-gb` only affects speed and memory and may differ between machines.
 
 Workers run in the background (closing the terminal or SSH session is fine). If the machine restarts or a worker stops, run **the same command again**: finished problems are skipped. `collect.sh` refuses to start if the settings or code differ from KAIST's (`collection.json` must match exactly).
 

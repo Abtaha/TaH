@@ -17,7 +17,8 @@ from .run import load_references
 
 
 def source_hashes():
-    paths = sorted(Path('tah/engine').glob('*.py')) + [Path(__file__), Path(__file__).with_name('engine.py'), Path(__file__).with_name('core.py')]
+    paths = sorted(Path('tah/engine').glob('*.py')) + [Path(__file__), Path(__file__).with_name('engine.py'), Path(__file__).with_name('core.py'),
+                                                       Path(__file__).with_name('engine_batch.py')]
     return {str(p.relative_to(Path.cwd()) if p.is_absolute() else p):
             hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
 
@@ -106,8 +107,75 @@ def keep_rows(record, depths, losses, settings, validation):
     return keep, weights
 
 
+def encode_problem(tokenizer, record, max_reference_tokens, max_context):
+    prompt = tokenizer.apply_chat_template([dict(role='user', content=record['question'])],
+                                            tokenize=True, add_generation_prompt=True)
+    reference = tokenizer.encode(record['reference'], add_special_tokens=False)
+    if not prompt or len(prompt) > 512 or not 1 <= len(reference) <= max_reference_tokens:
+        raise ValueError('Invalid prompt/reference length; refusing truncation')
+    if len(prompt) + len(reference) > max_context:
+        raise ValueError('Problem exceeds checkpoint context')
+    return prompt, reference
+
+
+def engine_metadata(settings, layers, model):
+    return dict(settings, hidden_layers=list(layers), hidden_size=model.config['hidden_size'],
+                feature_order='shallow,middle,final,entropy,max_probability', torch_version=str(torch.__version__))
+
+
+def progress_path(root, shard_k, shard_n):
+    return root / ('progress.json' if shard_n == 1 else f'progress.shard{shard_k}of{shard_n}.json')
+
+
+def finished_rows(path, record, metadata):
+    """Row count of an already collected problem, or None if it is not collected yet."""
+    if not path.exists():
+        return None
+    shard = torch.load(path, map_location='cpu', weights_only=True)
+    if shard['problem']['id'] != record['id'] or shard['metadata'] != metadata:
+        raise ValueError('Mismatched engine shard')
+    return len(shard['rows'])
+
+
+def save_problem(path, record, prompt, reference, prefill, depths, features_all, losses_all,
+                 settings, validation, metadata, device_name, problem_started, extra=None):
+    """Write one problem's shard; returns the number of saved rows. extra: additional shard keys."""
+    tokens = prompt + reference
+    first = len(prompt) - 1
+    keep, weights = keep_rows(record, depths, losses_all, settings, validation)
+    rows = []
+    for index in keep.nonzero().squeeze(1).tolist():
+        p = first + index
+        rows.append(dict(problem_id=record['id'], reference_index=index, position=p,
+            input_id=tokens[p], target_id=tokens[p + 1],
+            history_sha256=digest(dict(tokens=tokens[:p], depths=prefill + depths[:index])),
+            imitation_depth=depths[index]))
+    problem = dict(record, prompt_token_ids=prompt, reference_token_ids=reference,
+                   imitation_history_depths=prefill + depths, all_action_losses=losses_all)
+    saved = dict(action_losses=losses_all[keep], weights=weights[keep], rows=rows, problem=problem,
+                 metadata=metadata, collected_on=device_name, seconds=time.perf_counter() - problem_started)
+    if settings['feature_storage'] != 'float16' and record['id'] not in validation:
+        saved['features_q'], saved['feature_scales'], saved['features_tail'] = quantize_features(features_all[keep])
+    else:
+        saved['features'] = features_all[keep]
+    saved.update(extra or {})
+    atomic_save(saved, path)
+    return len(rows)
+
+
+def report_progress(path, shard_k, shard_n, device_name, done, total_problems, rows, tokens_this_run, elapsed,
+                    **extra):
+    progress = dict(stage='collecting_engine', shard=f'{shard_k}/{shard_n}', device=device_name,
+                    completed_problems=done, total_problems=total_problems, rows=rows,
+                    tokens_this_run=tokens_this_run, seconds_this_run=elapsed,
+                    tokens_per_second=tokens_this_run / elapsed, **extra)
+    write_json(path, progress)
+    print(json.dumps(progress), flush=True)
+
+
 COLLECT_DEFAULTS = dict(shard='0/1', keep_mode='all', keep_rate=1.0, smart_gap_cutoff=None,
-                        validation_fraction=0.1, validation_keep_rate=1.0, feature_storage='float16')
+                        validation_fraction=0.1, validation_keep_rate=1.0, feature_storage='float16',
+                        batch_size=1, cuda_graphs=False, kv_pool_gb=None)
 VERIFY_DEFAULTS = dict(cache=None, run_dir=None, references=None, shard='0/1', max_problems=3)
 
 
@@ -121,6 +189,11 @@ def collect(args):
         raise ValueError('--smart-gap-cutoff is required for --keep-mode smart')
     if not 0 < args.validation_keep_rate <= 1:
         raise ValueError('--validation-keep-rate must be in (0, 1]')
+    if not isinstance(args.batch_size, int) or args.batch_size < 1:
+        raise ValueError('--batch-size must be a positive integer')
+    batched = args.batch_size != 1 or args.cuda_graphs
+    if args.kv_pool_gb is not None and (not batched or args.kv_pool_gb <= 0):
+        raise ValueError('--kv-pool-gb must be positive and applies to batched collection only')
     root = args.output_dir
     (root / 'shards').mkdir(parents=True, exist_ok=True)
     sampling = args.keep_mode != 'all'
@@ -135,6 +208,10 @@ def collect(args):
         smart_gap_cutoff=args.smart_gap_cutoff if args.keep_mode == 'smart' else None,
         validation_fraction=args.validation_fraction if sampling or args.feature_storage != 'float16' else None,
         validation_keep_rate=args.validation_keep_rate if sampling else 1.0)
+    if batched:
+        from .engine_batch import HOST_SYNC
+        settings.update(collection_batch_size=args.batch_size, collection_cuda_graphs=args.cuda_graphs,
+                        host_sync=HOST_SYNC)
     manifest = root / 'collection.json'
     if manifest.exists() and json.loads(manifest.read_text()) != settings:
         raise ValueError('Collection settings changed; use a new directory')
@@ -142,32 +219,30 @@ def collect(args):
     validation = validation_ids(records, settings)
     model, tokenizer = load_engine_model(args)
     device_name = torch.cuda.get_device_name(model.device) if model.device.type == 'cuda' else 'cpu'
+    mine = [(i, r) for i, r in enumerate(records) if i % shard_n == shard_k]
+    if batched:
+        from .engine_batch import collect_batched
+        done = collect_batched(args, root=root, mine=mine, settings=settings, validation=validation, model=model,
+                               tokenizer=tokenizer, device_name=device_name, shard_k=shard_k, shard_n=shard_n)
+        finish_collection(args, root, shard_k, shard_n, done)
+        return
     # Prompt <=512 plus complete reference <=cap; validate actual lengths below.
     pairs = EnginePairs(model, 2 * (512 + args.max_reference_tokens))
-    metadata = dict(settings, hidden_layers=list(pairs.layers), hidden_size=model.config['hidden_size'],
-                    feature_order='shallow,middle,final,entropy,max_probability', torch_version=str(torch.__version__))
-    progress_path = root / ('progress.json' if shard_n == 1 else f'progress.shard{shard_k}of{shard_n}.json')
-    mine = [(i, r) for i, r in enumerate(records) if i % shard_n == shard_k]
+    metadata = engine_metadata(settings, pairs.layers, model)
+    progress = progress_path(root, shard_k, shard_n)
     started = time.perf_counter()
     total = done = tokens_this_run = 0
     with torch.inference_mode():
         for _, record in mine:
             path = shard_path(root, record['id'])
-            if path.exists():
-                shard = torch.load(path, map_location='cpu', weights_only=True)
-                if shard['problem']['id'] != record['id'] or shard['metadata'] != metadata:
-                    raise ValueError('Mismatched engine shard')
-                total += len(shard['rows'])
+            rows = finished_rows(path, record, metadata)
+            if rows is not None:
+                total += rows
                 done += 1
                 continue
-            prompt = tokenizer.apply_chat_template([dict(role='user', content=record['question'])],
-                                                    tokenize=True, add_generation_prompt=True)
-            reference = tokenizer.encode(record['reference'], add_special_tokens=False)
-            if not prompt or len(prompt) > 512 or not 1 <= len(reference) <= args.max_reference_tokens:
-                raise ValueError('Invalid prompt/reference length; refusing truncation')
+            prompt, reference = encode_problem(tokenizer, record, args.max_reference_tokens,
+                                               model.config['max_position_embeddings'])
             limit = len(prompt) + len(reference)
-            if limit > model.config['max_position_embeddings']:
-                raise ValueError('Problem exceeds checkpoint context')
             tokens = prompt + reference
             sequence = torch.tensor(tokens, device=model.device)
             positions = torch.arange(len(tokens), device=model.device)
@@ -186,33 +261,16 @@ def collect(args):
                 losses_all = torch.stack(losses).cpu()
             finally:
                 pairs.release()
-            keep, weights = keep_rows(record, depths, losses_all, settings, validation)
-            rows = []
-            for index in keep.nonzero().squeeze(1).tolist():
-                p = first + index
-                rows.append(dict(problem_id=record['id'], reference_index=index, position=p,
-                    input_id=tokens[p], target_id=tokens[p + 1],
-                    history_sha256=digest(dict(tokens=tokens[:p], depths=prefill + depths[:index])),
-                    imitation_depth=depths[index]))
-            problem = dict(record, prompt_token_ids=prompt, reference_token_ids=reference,
-                           imitation_history_depths=prefill + depths, all_action_losses=losses_all)
-            saved = dict(action_losses=losses_all[keep], weights=weights[keep], rows=rows, problem=problem,
-                         metadata=metadata, collected_on=device_name, seconds=time.perf_counter() - problem_started)
-            if settings['feature_storage'] != 'float16' and record['id'] not in validation:
-                saved['features_q'], saved['feature_scales'], saved['features_tail'] = quantize_features(features_all[keep])
-            else:
-                saved['features'] = features_all[keep]
-            atomic_save(saved, path)
-            total += len(rows)
+            total += save_problem(path, record, prompt, reference, prefill, depths, features_all, losses_all,
+                                  settings, validation, metadata, device_name, problem_started)
             done += 1
             tokens_this_run += len(reference)
-            elapsed = time.perf_counter() - started
-            progress = dict(stage='collecting_engine', shard=f'{shard_k}/{shard_n}', device=device_name,
-                            completed_problems=done, total_problems=len(mine), rows=total,
-                            tokens_this_run=tokens_this_run, seconds_this_run=elapsed,
-                            tokens_per_second=tokens_this_run / elapsed)
-            write_json(progress_path, progress)
-            print(json.dumps(progress), flush=True)
+            report_progress(progress, shard_k, shard_n, device_name, done, len(mine), total,
+                            tokens_this_run, time.perf_counter() - started)
+    finish_collection(args, root, shard_k, shard_n, done)
+
+
+def finish_collection(args, root, shard_k, shard_n, done):
     if shard_n == 1:
         merge(SimpleNamespace(references=args.references, output_dir=root))
     else:
@@ -341,6 +399,14 @@ def verify(args):
         raise ValueError('--model is not the checkpoint used for collection (name or file hashes differ)')
     model, _ = load_engine_model(SimpleNamespace(model=args.model, device=args.device,
                                                  imitation_threshold=meta['imitation_threshold']))
+    device_name = torch.cuda.get_device_name(model.device) if model.device.type == 'cuda' else 'cpu'
+    if meta.get('collection_batch_size', 1) != 1 or meta.get('collection_cuda_graphs'):
+        from .engine_batch import verify_batched
+        report = dict(backend='tah_engine', shard=f'{shard_k}/{shard_n}', device=device_name,
+                      **verify_batched(model, meta, items))
+        report_path.write_text(json.dumps(report, indent=2))
+        print(json.dumps(report), flush=True)
+        return
     native = model.eval_iter_decider or model.iter_decider
     model.iter_decider = model.eval_iter_decider = EngineRoutingDecider(
         native, meta['hidden_layers'], policy='imitation')
@@ -448,6 +514,12 @@ def main():
     c.add_argument('--validation-keep-rate', type=float, default=1.0)
     c.add_argument('--feature-storage', choices=['float16', 'int8'], default='float16',
                    help='int8: training rows stored as int8 with per-row, per-layer scales; validation stays float16')
+    c.add_argument('--batch-size', type=int, default=1,
+                   help='problems computed per step in one process (1: the original per-problem path)')
+    c.add_argument('--cuda-graphs', action='store_true', help='replay each batched step as one CUDA graph')
+    c.add_argument('--kv-pool-gb', type=float, default=None,
+                   help='batched: KV pool size in GiB; a problem is admitted when 2 x (prompt + reference) '
+                        'slots are free (default: every lane sized for the cap). Not part of the settings.')
     m = commands.add_parser('merge')
     m.add_argument('--references', type=Path, required=True)
     m.add_argument('--output-dir', type=Path, required=True)

@@ -1,0 +1,34 @@
+{
+ "gpu": "NVIDIA GeForce RTX 3090",
+ "model": "TaH-plus-0.6B",
+ "references": "research/bandit_router/vm2/speedtest_references.jsonl",
+ "settings": "int8, uniform keep 0.5, validation keep 0.25, cap 1024, imitation threshold 0.9, seed 42",
+ "old_reference": "batch-1 shards of vm2/out/speedtest/w8/run (old engine_run.collect, same GPU), used from a scratch copy",
+ "date": "2026-12-02",
+ "check": "G1 lane independence: B=8 eager, targets 3,26,42 (reference indices) collected with neighbours {0,5,11,22,25, then refill 44,52} vs {4,8,28,33,36}; target lanes 1/6/7 vs 0/3/7; shards compared exactly except seconds",
+ "verdict": "passed",
+ "problems": {
+  "mot_75a7987c9ea1fcc1": {
+   "index": 3,
+   "storage": "float16",
+   "tokens": 352,
+   "identical": true,
+   "differing": []
+  },
+  "mot_e40a3355d9745ec4": {
+   "index": 26,
+   "storage": "int8",
+   "tokens": 633,
+   "identical": true,
+   "differing": []
+  },
+  "mot_8022a8d4933545b3": {
+   "index": 42,
+   "storage": "int8",
+   "tokens": 64,
+   "identical": true,
+   "differing": []
+  }
+ },
+ "throughput_b8_eager_one_process_tokens_per_second": 82.5
+}
