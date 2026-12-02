@@ -191,6 +191,8 @@ References: `prepare_math.py` streams the MoT math split (`open-r1/Mixture-of-Th
 
 ## Example commands (single machine, cap 4096)
 
+**Pipeline script (recommended):** `bash research/bandit_router/vm2/run_10k.sh start <run>` runs steps 1, 2 and 4 below in order, in the background, with the options of this section as its defaults; `run_10k.sh status <run>` shows progress and the time left. Add `--shards-dir /other/disk/shards` to keep the shards on another disk. It checks disk, RAM and the GPU first, and resumes when started again. Tested end to end on KAIST (24 problems, cap 1,024, B=8, shards on a linked folder): problem list, batched collection (336 tokens/s on the L40S at B=8), merge, bit-exact replay of 3 problems, training, audit and generation checks. Details: [vm2/README.md](vm2/README.md), section 4. The individual commands follow.
+
 All commands run from the repository root on VM2 after `bash research/bandit_router/vm2/setup.sh` (environment, checkpoint in `models/TaH-plus-0.6B`, tests). The run directory below is `research/bandit_router/math10k_engine_20261202`; any new name works. **Both `experiment.py` commands must carry exactly the same options** (everything except `--prepare-only`), because `experiment.json` is written by the first and checked by the second.
 
 GPU environment (FlashInfer compiles kernels on first use), in every new shell:

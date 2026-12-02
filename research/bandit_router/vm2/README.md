@@ -59,7 +59,22 @@ MAX_REF=4096 KV_POOL_GB=20 CONFIGS="32:1" DURATION=300 REFS=<references with sol
 
 ## 4. Collection (runs in the background)
 
-**Single machine (main path):** VM2 collects all 10K problems alone in one batched process (about 9 hours at cap 4,096), then trains. The full command sequence is in [PLAN_10K.md, Example commands](../PLAN_10K.md#example-commands-single-machine-cap-4096). The rest of this section covers the optional two-machine split.
+**Single machine (main path):** VM2 collects all 10K problems alone in one batched process (about 9 hours at cap 4,096), then trains. One script runs everything in order, in the background (full guide: [PIPELINE.md](PIPELINE.md)):
+
+```bash
+bash research/bandit_router/vm2/run_10k.sh start research/bandit_router/math10k_engine_20261202
+bash research/bandit_router/vm2/run_10k.sh status research/bandit_router/math10k_engine_20261202
+```
+
+1. **Problem list** (`experiment.py --prepare-only`; reused if `references.jsonl` is already in the run folder, e.g. copied from KAIST).
+2. **Collection**: one batched process (`--batch-size 32 --cuda-graphs --kv-pool-gb 20`), merged into `cache.pt` at the end.
+3. **History replay check, training sweep, audit, generation checks** (`experiment.py`).
+
+Before collecting it checks free disk (shards and `cache.pt`, ~22 GB each with the defaults), RAM, and that no other job uses the GPU. If it stops, run the same `start` command again: nothing finished is redone. Settings are environment variables at the top of `run_10k.sh` (defaults: cap 4,096, 10,000 problems, float16, 1 in 8 training tokens, 1 in 4 validation tokens); keep them the same for every restart of one run. `STAGES=collect` stops after `cache.pt`; `STAGES=train` runs only step 3.
+
+**Not enough space on this disk?** Keep the shards on another disk: `start RUN_DIR --shards-dir /other/disk/shards`. The run folder then links `shards` to that folder; `cache.pt`, training and logs stay in the run folder. The run folder itself may also be on another disk (give its full path). `run_10k.sh check RUN_DIR [--shards-dir DIR]` runs only the checks.
+
+Step by step, the same commands are in [PLAN_10K.md, Example commands](../PLAN_10K.md#example-commands-single-machine-cap-4096). The rest of this section covers the optional two-machine split.
 
 
 You will receive a run folder name, two files and a worker range, for example:
