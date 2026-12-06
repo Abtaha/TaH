@@ -1,0 +1,130 @@
+{
+  "thr085": {
+    "chosen": {
+      "threshold": 0.38671875,
+      "tokens": 888906,
+      "truncated": 173,
+      "two_pass_fraction": 0.04841231806287729
+    },
+    "chosen_threshold": 0.38671875,
+    "decider": {
+      "tokens": 884365,
+      "truncated": 176,
+      "two_pass_fraction": 0.048433621864275495
+    },
+    "questions": {
+      "count": 256,
+      "sha256_of_ids": "55df74e851ce692168cddb6b0d145cc63aaba05742c1206cfdf0164e0ff630d2"
+    },
+    "router_tried": [
+      {
+        "threshold": 0.392578125,
+        "tokens": 874122,
+        "truncated": 159,
+        "two_pass_fraction": 0.047000304305348684
+      },
+      {
+        "threshold": 0.345703125,
+        "tokens": 900393,
+        "truncated": 171,
+        "two_pass_fraction": 0.06636879673653616
+      },
+      {
+        "threshold": 0.369140625,
+        "tokens": 895687,
+        "truncated": 174,
+        "two_pass_fraction": 0.0542131347222858
+      },
+      {
+        "threshold": 0.380859375,
+        "tokens": 895118,
+        "truncated": 170,
+        "two_pass_fraction": 0.05063354775571489
+      },
+      {
+        "threshold": 0.38671875,
+        "tokens": 888906,
+        "truncated": 173,
+        "two_pass_fraction": 0.04841231806287729
+      }
+    ],
+    "settings": {
+      "base_config": "research/bandit_router/eval/paper085/eval_tah_085.yaml",
+      "batch_size": 64,
+      "high": 0.484375,
+      "low": 0.3,
+      "max_new_tokens": 4096,
+      "problems": 256,
+      "router_config": "research/bandit_router/eval/paper085/eval_tah_bandit_v2_085.yaml",
+      "seed": 42,
+      "steps": 5
+    }
+  },
+  "thr090": {
+    "chosen": {
+      "threshold": 0.546875,
+      "tokens": 877090,
+      "truncated": 165,
+      "two_pass_fraction": 0.012593918526034956
+    },
+    "chosen_threshold": 0.546875,
+    "decider": {
+      "tokens": 869910,
+      "truncated": 162,
+      "two_pass_fraction": 0.012211608097389385
+    },
+    "questions": {
+      "count": 256,
+      "sha256_of_ids": "55df74e851ce692168cddb6b0d145cc63aaba05742c1206cfdf0164e0ff630d2"
+    },
+    "router_tried": [
+      {
+        "threshold": 0.73828125,
+        "tokens": 860766,
+        "truncated": 160,
+        "two_pass_fraction": 0.0013383428248792354
+      },
+      {
+        "threshold": 0.609375,
+        "tokens": 865595,
+        "truncated": 166,
+        "two_pass_fraction": 0.006600084335052767
+      },
+      {
+        "threshold": 0.546875,
+        "tokens": 877090,
+        "truncated": 165,
+        "two_pass_fraction": 0.012593918526034956
+      },
+      {
+        "threshold": 0.578125,
+        "tokens": 871851,
+        "truncated": 156,
+        "two_pass_fraction": 0.009803280606433897
+      },
+      {
+        "threshold": 0.5625,
+        "tokens": 865826,
+        "truncated": 165,
+        "two_pass_fraction": 0.010831275568070259
+      },
+      {
+        "threshold": 0.5546875,
+        "tokens": 875229,
+        "truncated": 172,
+        "two_pass_fraction": 0.011727216534187053
+      }
+    ],
+    "settings": {
+      "base_config": "script/tah/recipes/qwen3_0.6/eval_tah.yaml",
+      "batch_size": 64,
+      "high": 0.99,
+      "low": 0.484375,
+      "max_new_tokens": 4096,
+      "problems": 256,
+      "router_config": "research/bandit_router/eval/eval_tah_bandit_v2.yaml",
+      "seed": 42,
+      "steps": 6
+    }
+  }
+}

@@ -10,6 +10,8 @@ import torch
 from .core import BanditRouter, FeatureStore, bandit_loss, calibrate_budget, problem_split, row_table
 from .run import metrics
 
+LATER_DEFAULTS = {"depth": 1, "dropout": 0.0, "expansion": 1}
+
 
 @torch.no_grad()
 def scores_for(router, states, batch_size):
@@ -68,6 +70,9 @@ def main():
     p.add_argument("--patience", type=int, default=15)
     p.add_argument("--batch-size", type=int, default=512)
     p.add_argument("--width", type=int, default=64)
+    p.add_argument("--depth", type=int, default=1, help="hidden layers; >1 adds pre-norm residual blocks")
+    p.add_argument("--dropout", type=float, default=0.0, help="dropout in the residual blocks (depth > 1)")
+    p.add_argument("--expansion", type=int, default=1, help="residual block inner width factor (depth > 1)")
     p.add_argument("--lr", type=float, default=0.0003)
     p.add_argument("--weight-decay", type=float, default=0.001)
     p.add_argument("--validation-fraction", type=float, default=0.1)
@@ -112,7 +117,9 @@ def main():
               "validation_problem_ids": [p["id"] for p, v in zip(cache["problems"], val_problems) if v],
               "train_rows": len(train_states), "validation_rows": len(val_states),
               "imitation_continue_fraction": target,
-              "training": {k: v for k, v in vars(args).items() if k not in ("cache", "output_dir")}}
+              # Options added later are recorded only when not at their default (older configs stay valid).
+              "training": {k: v for k, v in vars(args).items() if k not in ("cache", "output_dir")
+                           and not (k in LATER_DEFAULTS and v == LATER_DEFAULTS[k])}}
     config_path = args.output_dir / "config.json"
     if config_path.exists() and json.loads(config_path.read_text()) != config:
         raise ValueError("Sweep settings changed; choose a new directory")
@@ -126,7 +133,8 @@ def main():
             sweep_results.append(json.loads(report_path.read_text()))
             continue
         torch.manual_seed(args.seed)
-        router = BanditRouter(states.shape[1], args.width)
+        router = BanditRouter(states.shape[1], args.width, depth=args.depth, dropout=args.dropout,
+                              expansion=args.expansion)
         if args.low_memory:
             mean, scale = normalization(train_states)
             router.mean.copy_(mean)
@@ -193,7 +201,8 @@ def main():
                   "checkpoint_selection": "lowest validation token NLL at imitation's continuation budget",
                   "note": "Validation is used for checkpoint and threshold selection; these are local surrogate diagnostics, not unbiased test scores or answer accuracy."}
         checkpoint = {"schema_version": 2, "state_dict": router.state_dict(), "feature_dim": states.shape[1],
-                      "width": args.width, "threshold": report["threshold"], "logit_threshold": threshold,
+                      "width": args.width, "depth": args.depth, "dropout": args.dropout, "expansion": args.expansion,
+                      "threshold": report["threshold"], "logit_threshold": threshold,
                       "penalty": penalty, "cache_metadata": cache["metadata"], "report": report}
         torch.save(checkpoint, args.output_dir / f"{name}.pt")
         report_path.write_text(json.dumps(report, indent=2))

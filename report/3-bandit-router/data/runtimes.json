@@ -1,0 +1,10 @@
+{
+  "calibration_minutes": 50,
+  "collection_hours": 10.1,
+  "held_out_evaluation_minutes": 5,
+  "note": "Durations read from the logs of the original run (RESULTS.md of math10k_v2_20261203, run_v2.log, calibrate.log); one RTX 3090. Recorded by hand; the benchmark durations are computed from runs.json.",
+  "pack_minutes": 9,
+  "teacher_pass_hours": 2.1,
+  "training_decider_warm_minutes": 54.91810334261972,
+  "training_sweep_hours": 6.4
+}

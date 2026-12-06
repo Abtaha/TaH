@@ -1,0 +1,16 @@
+{
+  "row": "TaH+",
+  "scores": {
+    "aime25": 4.6,
+    "amc23": 24.7,
+    "gpqa": 31.3,
+    "gsm8k": 67.6,
+    "humaneval": 22.0,
+    "math500": 51.8,
+    "mbpp": 35.1,
+    "mmlu_stem": 59.0,
+    "olympiadbench": 20.6
+  },
+  "source": "https://arxiv.org/html/2511.08577v4#S6.T2",
+  "table": 2
+}

@@ -151,3 +151,54 @@ batch-1 results only by bf16 rounding, so one collection must use one batch size
 same step and checks them bit for bit. Design, checks and measured speed:
 [PLAN_BATCHING.md](PLAN_BATCHING.md); recommended options for the 10K run:
 [vm2/README.md](vm2/README.md).
+
+## Collection v2, packed data and streaming training
+
+Plan and reasons: [PLAN_FEATURES.md](PLAN_FEATURES.md). The pipeline, in order:
+
+1. `teacher.py --references R --output-dir T`: the TaH-plus-1.7B teacher's top-20 next
+   tokens and probabilities for every reference token (same tokenizer, checked).
+2. `engine_run collect ... --batch-size 32 --cuda-graphs --teacher-dir T`
+   (`engine_batch_v2.py`): the batched collection, plus hidden layers 0,1,7,13,14,20,26,28
+   per sampled row and, for every token, the top-100 depth-1 logits and the scalars in
+   `engine_batch_v2.SCALARS` (first- and second-pass statistics, the checkpoint decider's
+   output, teacher-expected losses of both actions). v1 values are unchanged; no cache.pt.
+   `engine_run verify --run-dir D --references R --teacher-dir T` replays it bit for bit.
+3. `pack_v2.py --run-dir D --references R --output-dir P [--split none]`: one raw column
+   file per field (memory-mapped), train rows in one seeded random order (external
+   bucket shuffle; RAM about two buckets).
+4. `train_v2.py --data P --output-dir O`: streams the train rows from disk in blocks.
+   `--inputs v1|decider|all|scalars` (`data_v2.PRESETS`; only values known before the
+   second pass can be inputs), `--reward reference|teacher`, `--router bandit|decider`,
+   `--init decider` (start from the checkpoint decider's weights; the run logs how far
+   the float32 copy is from the stored bf16 decisions). Selection always uses the
+   reference-token NLL; reports add teacher-expected NLL and two ceilings (reference
+   oracle, teacher oracle).
+5. `evaluate_v2.py --data P_heldout --training-dirs O... --output F`: as
+   `evaluate_test.py`, with teacher-expected NLL, both oracles and all-token ceilings.
+
+Tests: `test_collection_v2.py`, `test_train_v2.py` (tiny CPU model; the decider-shaped
+router is checked against the engine's `MLPIterDecider` when the checkpoint is present).
+
+## Export, matched-rate calibration and benchmarks
+
+A decider-shaped router (`train_v2.py --router decider`) runs in generation as the
+checkpoint's own decider, with no new engine code:
+
+1. `export_decider.py --router CKPT --data P --held-out P_heldout --output-dir M`: a TaH
+   checkpoint directory (links to the base files, new `iter_decider.bin`, new threshold in
+   `tah_config.json`). The threshold is set on a bfloat16 replica of the decider (as the
+   engine computes it) to imitation's continuation rate on the validation rows;
+   `export.json` records rates, NLL and bf16-vs-float32 agreement.
+2. `parity_engine.py subset|compare`: runs (`engine_run collect --model M`) a few held-out
+   problems through the engine and compares its decisions with the offline router and the
+   bf16 replica, token by token.
+3. `calibrate_generation.py --router-model M --router-config Y [--base-config B]`:
+   teacher-forced rates do not hold in free generation, so this generates answers to held-out
+   MoT questions with both checkpoints (eval recipe's chat template and sampling) and bisects
+   the router's bf16 threshold until its share of two-pass tokens matches the decider's.
+4. Benchmarks: `eval/paper085/` (decider threshold 0.85, as in the authors' published 0.6B
+   eval configs; one protocol per benchmark so decider and router results arrive pairwise),
+   run with `script/tah/evaluation/run_protocol.py run` + `merge`.
+
+Results: [report chapter 3](../../report/3-bandit-router/README.md).

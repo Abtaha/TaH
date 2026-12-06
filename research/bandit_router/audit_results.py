@@ -5,7 +5,7 @@ from pathlib import Path
 
 import torch
 
-from .core import BanditRouter, FeatureStore, row_table
+from .core import FeatureStore, router_from_checkpoint, row_table
 
 
 def main():
@@ -25,9 +25,7 @@ def main():
     valid = torch.tensor([pid in ids for pid in problem_ids])[table["problem"].long()]
     # BanditRouter casts each batch to float32, so float16 rows give identical scores.
     states, losses = FeatureStore(cache)[valid], cache["action_losses"][valid]
-    router = BanditRouter(checkpoint["feature_dim"], checkpoint["width"])
-    router.load_state_dict(checkpoint["state_dict"])
-    router.eval()
+    router = router_from_checkpoint(checkpoint)
     with torch.inference_mode():
         scores = torch.cat([router(x) for x in states.split(config["training"]["batch_size"])])
     bandit = scores > checkpoint["logit_threshold"]

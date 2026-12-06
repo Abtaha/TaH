@@ -10,8 +10,8 @@ import torch
 from torch.nn import functional as F
 
 from .collect_large import atomic_save
-from .core import (BanditRouter, FeatureStore, digest, problem_split, quantize_features, row_dicts,
-                   rows_to_columns)
+from .core import (FeatureStore, digest, problem_split, quantize_features, row_dicts,
+                   rows_to_columns, router_from_checkpoint)
 from .engine import EnginePairs, EngineRoutingDecider
 from .run import load_references
 
@@ -175,8 +175,8 @@ def report_progress(path, shard_k, shard_n, device_name, done, total_problems, r
 
 COLLECT_DEFAULTS = dict(shard='0/1', keep_mode='all', keep_rate=1.0, smart_gap_cutoff=None,
                         validation_fraction=0.1, validation_keep_rate=1.0, feature_storage='float16',
-                        batch_size=1, cuda_graphs=False, kv_pool_gb=None)
-VERIFY_DEFAULTS = dict(cache=None, run_dir=None, references=None, shard='0/1', max_problems=3)
+                        batch_size=1, cuda_graphs=False, kv_pool_gb=None, teacher_dir=None, feature_layers=None)
+VERIFY_DEFAULTS = dict(cache=None, run_dir=None, references=None, shard='0/1', max_problems=3, teacher_dir=None)
 
 
 def collect(args):
@@ -212,6 +212,13 @@ def collect(args):
         from .engine_batch import HOST_SYNC
         settings.update(collection_batch_size=args.batch_size, collection_cuda_graphs=args.cuda_graphs,
                         host_sync=HOST_SYNC)
+    v2 = args.teacher_dir is not None or args.feature_layers is not None
+    if v2:
+        # Collection v2 (engine_batch_v2): per-token extras and teacher-expected losses; keys absent from v1.
+        if args.teacher_dir is None or not batched or args.feature_storage != 'float16':
+            raise ValueError('collection v2 needs --teacher-dir, the batched path and float16 features')
+        from .engine_batch_v2 import v2_settings
+        settings.update(v2_settings(args))
     manifest = root / 'collection.json'
     if manifest.exists() and json.loads(manifest.read_text()) != settings:
         raise ValueError('Collection settings changed; use a new directory')
@@ -222,8 +229,10 @@ def collect(args):
     mine = [(i, r) for i, r in enumerate(records) if i % shard_n == shard_k]
     if batched:
         from .engine_batch import collect_batched
-        done = collect_batched(args, root=root, mine=mine, settings=settings, validation=validation, model=model,
-                               tokenizer=tokenizer, device_name=device_name, shard_k=shard_k, shard_n=shard_n)
+        from .engine_batch_v2 import collect_batched_v2
+        done = (collect_batched_v2 if v2 else collect_batched)(
+            args, root=root, mine=mine, settings=settings, validation=validation, model=model,
+            tokenizer=tokenizer, device_name=device_name, shard_k=shard_k, shard_n=shard_n)
         finish_collection(args, root, shard_k, shard_n, done)
         return
     # Prompt <=512 plus complete reference <=cap; validate actual lengths below.
@@ -271,7 +280,11 @@ def collect(args):
 
 
 def finish_collection(args, root, shard_k, shard_n, done):
-    if shard_n == 1:
+    if getattr(args, 'teacher_dir', None) is not None:
+        # v2 rows are too large for merge's in-RAM matrix; the shards are the dataset.
+        print(json.dumps(dict(stage='shard_complete', shard=f'{shard_k}/{shard_n}', problems=done,
+                              note='collection v2: no cache.pt; shards are the dataset')), flush=True)
+    elif shard_n == 1:
         merge(SimpleNamespace(references=args.references, output_dir=root))
     else:
         print(json.dumps(dict(stage='shard_complete', shard=f'{shard_k}/{shard_n}', problems=done)), flush=True)
@@ -383,11 +396,13 @@ def verify(args):
         records = load_references(args.references)
         selected = [r for i, r in enumerate(records) if i % shard_n == shard_k][:args.max_problems or None]
         items, meta = [], None
+        shards = []
         for record in selected:
             shard = torch.load(shard_path(args.run_dir, record['id']), map_location='cpu', weights_only=True)
             meta = meta or shard['metadata']
             if shard['metadata'] != meta:
                 raise ValueError('Mixed shard metadata')
+            shards.append((shard['problem'], shard))
             stored = (('int8', shard['features_q'], shard['feature_scales']) if 'features_q' in shard
                       else ('float16', shard['features']))
             items.append((shard['problem'], stored, shard['action_losses'], shard['rows']))
@@ -400,6 +415,15 @@ def verify(args):
     model, _ = load_engine_model(SimpleNamespace(model=args.model, device=args.device,
                                                  imitation_threshold=meta['imitation_threshold']))
     device_name = torch.cuda.get_device_name(model.device) if model.device.type == 'cuda' else 'cpu'
+    if 'token_scalars' in meta:
+        if args.cache is not None or args.teacher_dir is None:
+            raise ValueError('collection v2 is verified from --run-dir shards with --teacher-dir')
+        from .engine_batch_v2 import verify_batched_v2
+        report = dict(backend='tah_engine', shard=f'{shard_k}/{shard_n}', device=device_name,
+                      **verify_batched_v2(model, meta, shards, args.teacher_dir))
+        report_path.write_text(json.dumps(report, indent=2))
+        print(json.dumps(report), flush=True)
+        return
     if meta.get('collection_batch_size', 1) != 1 or meta.get('collection_cuda_graphs'):
         from .engine_batch import verify_batched
         report = dict(backend='tah_engine', shard=f'{shard_k}/{shard_n}', device=device_name,
@@ -469,8 +493,7 @@ def generate(args):
     if Path(meta['model']).name != Path(args.model).name or \
             meta.get('checkpoint_sha256', model_hashes(args.model)) != model_hashes(args.model):
         raise ValueError('Router/checkpoint model mismatch')
-    router = BanditRouter(checkpoint['feature_dim'], checkpoint['width'])
-    router.load_state_dict(checkpoint['state_dict'])
+    router = router_from_checkpoint(checkpoint)
     router = router.to(args.device).eval().requires_grad_(False)
     threshold = float(checkpoint['report']['entropy_threshold']) if args.policy == 'entropy' else checkpoint['threshold']
 
@@ -540,6 +563,11 @@ def main():
         command.add_argument('--model', default='models/TaH-plus-0.6B')
         command.add_argument('--seed', type=int, default=42)
         command.add_argument('--imitation-threshold', type=float, default=0.9)
+    c.add_argument('--teacher-dir', type=Path, default=None,
+                   help='collection v2 (engine_batch_v2): teacher.py output for these references')
+    c.add_argument('--feature-layers', type=int, nargs='+', default=None,
+                   help='collection v2: hidden-state indices stored per sampled row (0 = embeddings)')
+    v.add_argument('--teacher-dir', type=Path, default=None, help='needed to verify a collection v2')
     args = p.parse_args()
     if getattr(args, 'max_reference_tokens', 1) < 1 or getattr(args, 'max_tokens', 1) < 1:
         p.error('Token limits must be positive')

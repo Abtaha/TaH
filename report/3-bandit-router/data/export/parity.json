@@ -1,0 +1,9 @@
+{
+  "disagreement_vs_bf16_replica_percent": 0.002361832775932271,
+  "disagreement_vs_float32_percent": 0.0070854985096957535,
+  "engine_continue_fraction": 0.020760510116815567,
+  "engine_decision_matches_own_logit": 0.999811053276062,
+  "problems": 16,
+  "threshold": 0.484375,
+  "tokens": 42340
+}

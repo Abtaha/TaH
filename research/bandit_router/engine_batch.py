@@ -40,7 +40,7 @@ class BatchedEnginePairs:
     """
 
     def __init__(self, model, batch_size, max_reference_tokens, *, max_prompt_tokens=MAX_PROMPT_TOKENS,
-                 static_plan=True, cuda_graphs=False, kv_slots=None):
+                 static_plan=True, cuda_graphs=False, kv_slots=None, layers=None):
         if model.max_iter != 2:
             raise ValueError('Bandit training requires a depth-2 checkpoint')
         if not isinstance(batch_size, int) or batch_size < 1:
@@ -53,7 +53,8 @@ class BatchedEnginePairs:
         self.max_prompt_tokens, self.max_reference_tokens = max_prompt_tokens, max_reference_tokens
         cfg = model.config
         n = cfg['num_hidden_layers']
-        self.layers = (1, max(1, n // 2), n)
+        # layers: hidden-state indices stored as features (0 is the embedding output); default shallow/middle/final.
+        self.layers = (1, max(1, n // 2), n) if layers is None else tuple(layers)
         device = model.device
         # A problem holds at most 2 x (prompt + reference) - 2 slots (stream 0 and the
         # depth-2 stream 1, each below its context length); start() reserves 2 x
@@ -96,8 +97,12 @@ class BatchedEnginePairs:
         self.graph, self.graph_outputs = None, None
         self.graph_info = dict(requested=cuda_graphs, path='eager', error=None)
         self.steps = dict(eager=0, graph=0)
+        self._allocate_extra()
         if cuda_graphs:
             self.capture()
+
+    def _allocate_extra(self):
+        """Hook for subclasses: fixed-address buffers that `_compute` needs, allocated before capture."""
 
     def fits(self, context_limit):
         """Whether a problem of prompt + reference = context_limit tokens can be admitted now."""
@@ -291,16 +296,20 @@ class Problem:
 
 
 def collect_batched(args, *, root, mine, settings, validation, model, tokenizer, device_name,
-                    shard_k, shard_n):
-    """Lane scheduler for `engine_run collect --batch-size B`; shards as the batch-1 path."""
+                    shard_k, shard_n, make_pairs=None, problem_inputs=None):
+    """Lane scheduler for `engine_run collect --batch-size B`; shards as the batch-1 path.
+
+    make_pairs(kv_slots): a BatchedEnginePairs subclass instead of the default; problem_inputs(record):
+    extra keyword arguments for its start(); a `finish_extra(lane)` method adds shard keys.
+    """
     from . import engine_run
     kv_slots = None
     if getattr(args, 'kv_pool_gb', None) is not None:
         cfg = model.config
         kv_slots = SlotPool.capacity_from_bytes(args.kv_pool_gb * 2**30, cfg['num_hidden_layers'],
                                                 cfg['num_key_value_heads'], cfg['head_dim'], model.dtype)
-    pairs = BatchedEnginePairs(model, args.batch_size, args.max_reference_tokens, cuda_graphs=args.cuda_graphs,
-                               kv_slots=kv_slots)
+    pairs = (BatchedEnginePairs(model, args.batch_size, args.max_reference_tokens, cuda_graphs=args.cuda_graphs,
+                                kv_slots=kv_slots) if make_pairs is None else make_pairs(kv_slots))
     print(json.dumps(dict(stage='batched_step', batch_size=pairs.batch_size, kv_pool_slots=pairs.pool.capacity,
                           **pairs.graph_info)), flush=True)
     metadata = engine_run.engine_metadata(settings, pairs.layers, model)
@@ -334,7 +343,8 @@ def collect_batched(args, *, root, mine, settings, validation, model, tokenizer,
                         pending.popleft()
                         head = None
                         problem_started = time.perf_counter()
-                        prefill = pairs.start(lane, record['id'], prompt, len(prompt) + len(reference))
+                        prefill = pairs.start(lane, record['id'], prompt, len(prompt) + len(reference),
+                                              **(problem_inputs(record) if problem_inputs else {}))
                         active[lane] = Problem(record, prompt, reference, prefill, problem_started)
                 depths = pairs.step([None if p is None else p.next_input() for p in active])
                 tokens_computed += sum(p is not None for p in active)
@@ -345,13 +355,14 @@ def collect_batched(args, *, root, mine, settings, validation, model, tokenizer,
                     problem.depths.append(depth)
                     if len(problem.depths) < len(problem.reference):
                         continue
+                    shard_extra = pairs.finish_extra(lane) if hasattr(pairs, 'finish_extra') else {}
                     features_all, losses_all = pairs.finish(lane)
                     active[lane] = None
                     total += engine_run.save_problem(
                         engine_run.shard_path(root, problem.record['id']), problem.record, problem.prompt,
                         problem.reference, problem.prefill, problem.depths, features_all, losses_all,
                         settings, validation, metadata, device_name, problem.started,
-                        extra=dict(step_path=pairs.graph_info['path']))
+                        extra=dict(step_path=pairs.graph_info['path'], **shard_extra))
                     done += 1
                     tokens_this_run += len(problem.reference)
                     elapsed = time.perf_counter() - started

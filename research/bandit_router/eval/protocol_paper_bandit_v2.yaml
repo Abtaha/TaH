@@ -1,0 +1,43 @@
+name: paper_r2_bandit_v2
+description: >-
+  R2 protocol (report/PROTOCOL.md) applied to TaH+ 0.6B: the checkpoint decider and later deciders of the same checkpoint. Run once per seed with the
+  tah_engine backend, then aggregate the three canonical runs.
+eval_config: eval_tah_bandit_v2.yaml
+backends: [tah_engine]
+groups:
+  - name: aime25
+    datasets: [aime25]
+    repeat_size: 8
+    max_new_tokens: 8192
+  - name: amc23
+    datasets: [amc23]
+    repeat_size: 8
+    max_new_tokens: 8192
+  - name: olympiadbench
+    datasets: [olympiadbench]
+    repeat_size: 1
+    max_new_tokens: 8192
+  - name: math500
+    datasets: [math500]
+    repeat_size: 1
+    max_new_tokens: 8192
+  - name: gpqa
+    datasets: [gpqa]
+    repeat_size: 1
+    max_new_tokens: 8192
+  - name: humaneval_plus
+    datasets: [humaneval]
+    repeat_size: 1
+    max_new_tokens: 8192
+  - name: mbpp_plus
+    datasets: [mbpp]
+    repeat_size: 1
+    max_new_tokens: 8192
+  - name: gsm8k
+    datasets: [gsm8k]
+    repeat_size: 1
+    max_new_tokens: 4096
+  - name: mmlu_stem
+    datasets: [mmlu_stem]
+    repeat_size: 1
+    max_new_tokens: 4096

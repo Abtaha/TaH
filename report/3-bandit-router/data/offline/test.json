@@ -1,0 +1,212 @@
+{
+  "baselines": {
+    "always_1": {
+      "continue_fraction": 0.0,
+      "teacher_nll": 0.44568943977355957,
+      "token_nll": 0.6760938763618469
+    },
+    "always_2": {
+      "continue_fraction": 1.0,
+      "teacher_nll": 2.2020390033721924,
+      "token_nll": 2.094449996948242
+    },
+    "imitation": {
+      "continue_fraction": 0.02081710658967495,
+      "teacher_nll": 0.43684178590774536,
+      "token_nll": 0.6675518155097961
+    },
+    "oracle_reference_unconstrained": {
+      "continue_fraction": 0.15012992918491364,
+      "teacher_nll": 0.5517454147338867,
+      "token_nll": 0.25540006160736084
+    },
+    "oracle_teacher_unconstrained": {
+      "continue_fraction": 0.12240078300237656,
+      "teacher_nll": 0.27291902899742126,
+      "token_nll": 0.6062444448471069
+    }
+  },
+  "comparisons": {
+    "decider_warm_teacher_logistic/lambda_0.2_vs_entropy_matched": {
+      "baseline_nll": 0.6709639430046082,
+      "candidate_nll": 0.6644618511199951,
+      "nll_gain": 0.006502182222902775,
+      "problem_bootstrap_nll_gain_95_interval": [
+        0.005753336360772012,
+        0.007248235937363396
+      ],
+      "problems_improved": 696,
+      "problems_tied": 0,
+      "problems_worsened": 304,
+      "relative_nll_reduction_percent": 0.9690672159194946
+    },
+    "primary:all_teacher_logistic/lambda_0.2_vs_imitation_matched": {
+      "baseline_nll": 0.6675518155097961,
+      "candidate_nll": 0.664729118347168,
+      "nll_gain": 0.0028227500151842833,
+      "problem_bootstrap_nll_gain_95_interval": [
+        0.002194138043568484,
+        0.0034584644497366764
+      ],
+      "problems_improved": 610,
+      "problems_tied": 6,
+      "problems_worsened": 384,
+      "relative_nll_reduction_percent": 0.42284315824508667
+    },
+    "primary:decider_warm_teacher_logistic/lambda_0.2_vs_imitation_matched": {
+      "baseline_nll": 0.6675518155097961,
+      "candidate_nll": 0.6644618511199951,
+      "nll_gain": 0.003090019105002284,
+      "problem_bootstrap_nll_gain_95_interval": [
+        0.0024116491010777318,
+        0.0037572007415839753
+      ],
+      "problems_improved": 600,
+      "problems_tied": 3,
+      "problems_worsened": 397,
+      "relative_nll_reduction_percent": 0.46288007497787476
+    },
+    "secondary:all_teacher/lambda_0.2_vs_imitation_matched": {
+      "baseline_nll": 0.6675518155097961,
+      "candidate_nll": 0.689363956451416,
+      "nll_gain": -0.021812064573168755,
+      "problem_bootstrap_nll_gain_95_interval": [
+        -0.023146570449929578,
+        -0.020544315939748335
+      ],
+      "problems_improved": 110,
+      "problems_tied": 0,
+      "problems_worsened": 890,
+      "relative_nll_reduction_percent": -3.2674827575683594
+    }
+  },
+  "matched": {
+    "0.05": {
+      "budget": 0.05,
+      "decider_warm_teacher_logistic/lambda_0.2": {
+        "continue_fraction": 0.04999968782067299,
+        "teacher_nll": 0.4290950298309326,
+        "token_nll": 0.655825674533844
+      },
+      "entropy": {
+        "continue_fraction": 0.04999968782067299,
+        "teacher_nll": 0.43800321221351624,
+        "token_nll": 0.6645139455795288
+      },
+      "oracle_reference": {
+        "continue_fraction": 0.04999968782067299,
+        "teacher_nll": 0.5591744184494019,
+        "token_nll": 0.39578911662101746
+      },
+      "oracle_teacher": {
+        "continue_fraction": 0.04999968782067299,
+        "teacher_nll": 0.31204915046691895,
+        "token_nll": 0.6276344656944275
+      }
+    },
+    "0.1": {
+      "budget": 0.1,
+      "decider_warm_teacher_logistic/lambda_0.2": {
+        "continue_fraction": 0.09999937564134598,
+        "teacher_nll": 0.43478769063949585,
+        "token_nll": 0.6482574343681335
+      },
+      "entropy": {
+        "continue_fraction": 0.09999937564134598,
+        "teacher_nll": 0.43880370259284973,
+        "token_nll": 0.6560418605804443
+      },
+      "oracle_reference": {
+        "continue_fraction": 0.09999937564134598,
+        "teacher_nll": 0.5589582324028015,
+        "token_nll": 0.28401899337768555
+      },
+      "oracle_teacher": {
+        "continue_fraction": 0.09999937564134598,
+        "teacher_nll": 0.2752738893032074,
+        "token_nll": 0.6086372137069702
+      }
+    },
+    "0.2": {
+      "budget": 0.2,
+      "decider_warm_teacher_logistic/lambda_0.2": {
+        "continue_fraction": 0.2000003159046173,
+        "teacher_nll": 0.5034259557723999,
+        "token_nll": 0.6734533309936523
+      },
+      "entropy": {
+        "continue_fraction": 0.2000003159046173,
+        "teacher_nll": 0.4963452219963074,
+        "token_nll": 0.6723756194114685
+      },
+      "oracle_reference": {
+        "continue_fraction": 0.2000003159046173,
+        "teacher_nll": 0.5517717003822327,
+        "token_nll": 0.2554537355899811
+      },
+      "oracle_teacher": {
+        "continue_fraction": 0.2000003159046173,
+        "teacher_nll": 0.27320611476898193,
+        "token_nll": 0.606381356716156
+      }
+    },
+    "imitation_budget": {
+      "budget": 0.02081710658967495,
+      "decider_warm_teacher_logistic/lambda_0.2": {
+        "continue_fraction": 0.02081710658967495,
+        "teacher_nll": 0.4337655305862427,
+        "token_nll": 0.6644618511199951
+      },
+      "entropy": {
+        "continue_fraction": 0.02081710658967495,
+        "teacher_nll": 0.4418509900569916,
+        "token_nll": 0.6709639430046082
+      },
+      "oracle_reference": {
+        "continue_fraction": 0.02081710658967495,
+        "teacher_nll": 0.5188763737678528,
+        "token_nll": 0.5189031362533569
+      },
+      "oracle_teacher": {
+        "continue_fraction": 0.02081710658967495,
+        "teacher_nll": 0.3645761013031006,
+        "token_nll": 0.6495895981788635
+      }
+    }
+  },
+  "split_problems": {
+    "train": 9000,
+    "validation": 1000
+  },
+  "test": {
+    "imitation_continue_fraction": 0.02081710658967495,
+    "problems": 1000,
+    "rows": 641924,
+    "selected": "decider_warm_teacher_logistic/lambda_0.2",
+    "tokens": 2562490
+  },
+  "training": {
+    "init": "decider",
+    "objective": "logistic",
+    "parameters": 4899586,
+    "reward": "teacher",
+    "seconds": 3295.0862005571835,
+    "selected_epoch": 14,
+    "selected_penalty": 0.2,
+    "train_rows": 2885928,
+    "validation_imitation": {
+      "continue_fraction": 0.020277436822652817,
+      "teacher_nll": 0.4373219311237335,
+      "token_nll": 0.6669886708259583
+    },
+    "validation_router": {
+      "average_depth": 1.0202774368226528,
+      "continue_fraction": 0.020277436822652817,
+      "expected_reward": -0.03757729008793831,
+      "local_reward": 0.006834622472524643,
+      "teacher_nll": 0.433666855096817,
+      "token_nll": 0.6643497943878174
+    },
+    "validation_rows": 636323
+  }
+}

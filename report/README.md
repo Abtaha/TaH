@@ -8,14 +8,17 @@ analysis. Chapters curate the results used in the research report; the
 | --- | --- | --- |
 | [Engine](1-engine/README.md) | Design, reference self-noise, mechanism checks, performance, robustness, confirmatory accuracy (R1) and negative results | R1-O numerical validation complete (PASS within the registered 10% margin); independent R1 accuracy equivalence not shown (underpowered); coupled ±1 pp accuracy test withdrawn before data |
 | [Baseline](2-baseline/README.md) | Reproduction of the published TaH+ 1.7B results on nine benchmarks (R2, three seeds), code-prompt analysis, run telemetry at 8192 tokens | Curated summary; R2 complete (8 of 9 benchmarks and the average reproduced with the TaH2 code prompt; GPQA-Diamond below the paper) |
+| [Bandit router](3-bandit-router/README.md) | A learned second-pass decider for TaH+ 0.6B: training and offline result, export and parity, the decider threshold of the published configs (0.85), matched second-pass share in free generation, nine-benchmark comparison against the checkpoint decider (three seeds) | Curated summary; offline token-loss gain (+0.46%) does not transfer to accuracy (nine-benchmark average -0.19 pp, no benchmark significant after Holm correction); one robust loss on MBPP+ with the harness prompt |
 
 Regenerate the chapters on CPU:
 
 ```bash
 python report/1-engine/analyze.py
 python report/2-baseline/analyze.py
+python report/3-bandit-router/analyze.py
 ```
 
 GPU reproduction commands and runtime estimates are listed by
-`bash report/1-engine/reproduce.sh` and `bash report/2-baseline/reproduce.sh`;
+`bash report/1-engine/reproduce.sh`, `bash report/2-baseline/reproduce.sh` and
+`bash report/3-bandit-router/reproduce.sh`;
 printing the plan runs no experiments.

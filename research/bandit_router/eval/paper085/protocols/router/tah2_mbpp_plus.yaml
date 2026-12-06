@@ -1,0 +1,15 @@
+name: paper085_router_tah2_mbpp_plus
+description: One group of protocol_paper_code_tah2.yaml (qwen3_0.6) with decider threshold
+  0.85 (bandit v2 router, matched rate); split per benchmark so paired results arrive
+  benchmark by benchmark.
+eval_config: ../../eval_tah_bandit_v2_085.yaml
+backends:
+- tah_engine
+groups:
+- name: mbpp_plus
+  datasets:
+  - mbpp
+  repeat_size: 1
+  max_new_tokens: 8192
+  overrides:
+    code_prompt: tah2

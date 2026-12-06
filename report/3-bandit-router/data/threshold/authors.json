@@ -1,0 +1,71 @@
+{
+  "math500": {
+    "answers_at_cap": 189,
+    "cap": 8192,
+    "correct_by_authors": 259,
+    "correct_by_authors_per_sample_flag": 259,
+    "correct_regraded_with_our_grader": 259,
+    "problems": 500,
+    "samples": 500,
+    "single_pass_tokens": 2431959,
+    "source_run": "models/TaH-plus-0.6B/eval_results/math500_tah/20260118_194442",
+    "tokens": 2546073,
+    "two_pass_tokens": 114114
+  },
+  "thresholds": {
+    "aime25": {
+      "config": "models/TaH-plus-0.6B/eval_results/aime25_tah/20260121_071749/eval_tah.yaml",
+      "max_new_tokens": 8192,
+      "repeat_size": 8,
+      "threshold": 0.85
+    },
+    "amc23": {
+      "config": "models/TaH-plus-0.6B/eval_results/amc23_tah/20260119_001241/eval_tah_re8.yaml",
+      "max_new_tokens": 8192,
+      "repeat_size": 8,
+      "threshold": 0.85
+    },
+    "gpqa": {
+      "config": "models/TaH-plus-0.6B/eval_results/gpqa_tah/20260119_011020/eval_tah_re2.yaml",
+      "max_new_tokens": 8192,
+      "repeat_size": 2,
+      "threshold": 0.85
+    },
+    "gsm8k": {
+      "config": "models/TaH-plus-0.6B/eval_results/gsm8k_tah/20260121_080455/eval_tah.yaml",
+      "max_new_tokens": 4096,
+      "repeat_size": 1,
+      "threshold": 0.85
+    },
+    "humaneval": {
+      "config": "models/TaH-plus-0.6B/eval_results/humaneval_tah/20260124_021708/eval_tah.yaml",
+      "max_new_tokens": 8192,
+      "repeat_size": 2,
+      "threshold": 0.85
+    },
+    "math500": {
+      "config": "models/TaH-plus-0.6B/eval_results/math500_tah/20260118_194442/eval_tah_re1.yaml",
+      "max_new_tokens": 8192,
+      "repeat_size": 1,
+      "threshold": 0.85
+    },
+    "mbpp": {
+      "config": "models/TaH-plus-0.6B/eval_results/mbpp_tah/20260124_002349/eval_tah.yaml",
+      "max_new_tokens": 8192,
+      "repeat_size": 2,
+      "threshold": 0.85
+    },
+    "mmlu_stem": {
+      "config": "models/TaH-plus-0.6B/eval_results/mmlu_stem_tah/20260119_024422/eval_tah_4k_re1.yaml",
+      "max_new_tokens": 4096,
+      "repeat_size": 1,
+      "threshold": 0.85
+    },
+    "olympiadbench": {
+      "config": "models/TaH-plus-0.6B/eval_results/olympiadbench_tah/20260121_051616/eval_tah.yaml",
+      "max_new_tokens": 8192,
+      "repeat_size": 1,
+      "threshold": 0.85
+    }
+  }
+}

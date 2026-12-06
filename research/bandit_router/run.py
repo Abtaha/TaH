@@ -8,7 +8,7 @@ import torch
 from torch.nn import functional as F
 
 from .core import (BanditRouter, RoutingDecider, bandit_loss, digest, override_decider,
-                   paired_step, problem_split)
+                   paired_step, problem_split, router_from_checkpoint)
 
 
 def load_model(args):
@@ -177,8 +177,7 @@ def generate(args):
     checkpoint = torch.load(args.router, map_location="cpu", weights_only=True)
     if checkpoint["cache_metadata"]["model"] != args.model:
         raise ValueError("Router checkpoint was trained for a different model path")
-    router = BanditRouter(checkpoint["feature_dim"], checkpoint["width"])
-    router.load_state_dict(checkpoint["state_dict"])
+    router = router_from_checkpoint(checkpoint)
     router.to(model.device).eval().requires_grad_(False)
     threshold = args.threshold if args.threshold is not None else checkpoint["threshold"]
     if args.policy == "entropy" and args.threshold is None:

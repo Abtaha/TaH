@@ -152,15 +152,57 @@ def paired_step_fast(model, decider, cache, input_id, target_id):
         decider.policy = "imitation"
 
 
-class BanditRouter(nn.Module):
-    def __init__(self, feature_dim, width=64):
+class ResidualRouterNet(nn.Module):
+    """depth hidden layers: an input layer, then depth - 1 pre-norm residual blocks, then a norm and the output.
+
+    expansion 1: a block is LayerNorm, Linear(width, width), SiLU, Dropout. expansion e > 1: LayerNorm,
+    Linear(width, e x width), SiLU, Dropout, Linear(e x width, width), Dropout (the checkpoint decider's
+    block shape; it uses GELU).
+    """
+
+    def __init__(self, feature_dim, width, depth, dropout, expansion=1):
         super().__init__()
+        self.input = nn.Linear(feature_dim, width)
+
+        def block():
+            if expansion == 1:
+                return nn.Sequential(nn.LayerNorm(width), nn.Linear(width, width), nn.SiLU(), nn.Dropout(dropout))
+            return nn.Sequential(nn.LayerNorm(width), nn.Linear(width, expansion * width), nn.SiLU(),
+                                 nn.Dropout(dropout), nn.Linear(expansion * width, width), nn.Dropout(dropout))
+        self.blocks = nn.ModuleList(block() for _ in range(depth - 1))
+        self.output = nn.Sequential(nn.LayerNorm(width), nn.Linear(width, 1))
+
+    def forward(self, x):
+        x = F.silu(self.input(x))
+        for block in self.blocks:
+            x = x + block(x)
+        return self.output(x)
+
+
+class BanditRouter(nn.Module):
+    """depth 1 is the original one-hidden-layer MLP (same parameters and state_dict keys)."""
+
+    def __init__(self, feature_dim, width=64, depth=1, dropout=0.0, expansion=1):
+        super().__init__()
+        if depth < 1 or not 0 <= dropout < 1 or expansion < 1 or (depth == 1 and (dropout or expansion != 1)):
+            raise ValueError("depth must be >= 1; dropout in [0, 1) and expansion >= 1, both only with depth > 1")
         self.register_buffer("mean", torch.zeros(feature_dim))
         self.register_buffer("scale", torch.ones(feature_dim))
-        self.net = nn.Sequential(nn.Linear(feature_dim, width), nn.SiLU(), nn.Linear(width, 1))
+        if depth == 1:
+            self.net = nn.Sequential(nn.Linear(feature_dim, width), nn.SiLU(), nn.Linear(width, 1))
+        else:
+            self.net = ResidualRouterNet(feature_dim, width, depth, dropout, expansion)
 
     def forward(self, state):
         return self.net((state.float() - self.mean) / self.scale).squeeze(-1)
+
+
+def router_from_checkpoint(checkpoint):
+    """Rebuild a saved router (checkpoints without depth/dropout are depth 1)."""
+    router = BanditRouter(checkpoint["feature_dim"], checkpoint["width"], depth=checkpoint.get("depth", 1),
+                          dropout=checkpoint.get("dropout", 0.0), expansion=checkpoint.get("expansion", 1))
+    router.load_state_dict(checkpoint["state_dict"])
+    return router.eval()
 
 
 def bandit_loss(logits, action_losses, penalty):

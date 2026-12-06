@@ -1,0 +1,13 @@
+name: paper085_base_gsm8k
+description: One group of protocol_paper.yaml (qwen3_0.6) with decider threshold 0.85
+  (checkpoint decider); split per benchmark so paired results arrive benchmark by
+  benchmark.
+eval_config: ../../eval_tah_085.yaml
+backends:
+- tah_engine
+groups:
+- name: gsm8k
+  datasets:
+  - gsm8k
+  repeat_size: 1
+  max_new_tokens: 4096

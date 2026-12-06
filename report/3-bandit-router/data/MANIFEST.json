@@ -1,0 +1,1329 @@
+{
+  "archive_git_commit": "e14c8cfa8618587e4059828215a40616139f3460",
+  "archived_utc": "2026-12-06T09:41:29Z",
+  "benchmark_dates_utc": {
+    "first_run_created": "2026-12-04T14:19:58+00:00",
+    "last_run_merged": "2026-12-05T22:40:10+00:00"
+  },
+  "checkpoint_sha256": {
+    "models/TaH-plus-0.6B-bandit-v2/iter_decider.bin": "ba3a722a3185392b94b94fc579c0e49101431a6164d4bb639709165f1662e6a5",
+    "models/TaH-plus-0.6B/iter_decider.bin": "f676280912d60d8cb6d5a2c0b97d708e79025fbaf4d37ea19640615ea05a6ed7",
+    "models/TaH-plus-0.6B/model.safetensors": "dd95b5f8850dbbe7b6092bdbd2546ebd0120d391654e552d8a7816252b51f89e"
+  },
+  "environment": {
+    "PyYAML": "6.0.3",
+    "evalplus": "0.4.0.dev44",
+    "flashinfer-python": "0.2.5",
+    "numpy": "2.2.6",
+    "python": "3.10.21",
+    "torch": "2.6.0+cu126",
+    "transformers": "4.52.4"
+  },
+  "files": {
+    "benchmarks/paper.json": {
+      "bytes": 296,
+      "purpose": "Published TaH+ 0.6B pass@1 (percent), Table 2 of the paper.",
+      "sha256": "99c3f04006804bd894c019ce7e5527b3b4d02f265c69650ff6ebac29a9a691f7",
+      "sources": [
+        {
+          "path": "research/paper_baselines/published_0.6b.json",
+          "sha256": "3c16bcd828a99c7d7d39fa995310675df53b29d7c465576ceb94133f01c178e4"
+        }
+      ]
+    },
+    "benchmarks/runs.json": {
+      "bytes": 83464,
+      "purpose": "Per-run settings, config hashes, dates and wall time.",
+      "sha256": "06a2c8777b15efefed57424a025a56797282d1965fa289c895983f12fe2955e2",
+      "sources": [
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed42/protocol_state.json",
+          "sha256": "6da4044fb1130ad5f497b8a774b544dba9f013a15ae52333375fb8b26a910276"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed1234/protocol_state.json",
+          "sha256": "aa6001010ab3c5ce42414051e804bdbce098f53d9c623eb03d1b85a9287a3695"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed2024/protocol_state.json",
+          "sha256": "f3b30a12eac72e4a58b29272537745317e677381897f11be9c00453ae1bd57a3"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_math500_seed42/protocol_state.json",
+          "sha256": "c628dea491843f06c2c06e331ca859b842de42be193a307305a8c191710957e3"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_math500_seed1234/protocol_state.json",
+          "sha256": "5aabd6e3a592eaa9298f81e409a07ef0465499caf1d789f84c7baf23bc30357b"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_math500_seed2024/protocol_state.json",
+          "sha256": "170f9ead717d2e6a1bb179b19aeab228e03d5df450be5ff99583cc05ce0dfc89"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_amc23_seed42/protocol_state.json",
+          "sha256": "2735edebe883e35b00db8acd9d996e4dca954773c2b3a02c9cf76709e23ded70"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_amc23_seed1234/protocol_state.json",
+          "sha256": "5ad517c9cb96e561cc3cf1f7ac6afc6628fcb5f0700f202f1a61ddfad0a32f37"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_amc23_seed2024/protocol_state.json",
+          "sha256": "c9011b3606636af7751bfb06e216ca7fc0037cf516e3cce89ee046fd0df4e3b3"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_olympiadbench_seed42/protocol_state.json",
+          "sha256": "0829b4746602da41bd8a799665609159fc8281e13b947471d68f9c6175bab09c"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_olympiadbench_seed1234/protocol_state.json",
+          "sha256": "3dd9b6a1a1da57e3c5edf3a73307c2f0300d44facec539ce24c868bb5cb998cf"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_olympiadbench_seed2024/protocol_state.json",
+          "sha256": "abf4df596d6b4c9098a08a79d4a0325ee99b309d3c53a3860204478451a4699d"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_aime25_seed42/protocol_state.json",
+          "sha256": "c37959b960fd486541ec808ae1e13f4329591ff5987e6565aeeedc443cd60f88"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_aime25_seed1234/protocol_state.json",
+          "sha256": "dcc401d1292987d72e87d536568aa7348840faeac84ba7458e74a569b929ae6c"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_aime25_seed2024/protocol_state.json",
+          "sha256": "5e3d76d341c69684882b5a7e4b1a88fee195107809eba9f932e64df5b564e828"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gpqa_seed42/protocol_state.json",
+          "sha256": "ec095733debedc599ba53d9ba24bfcac872f3eb48f1d4d5c25b883c53719635a"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gpqa_seed1234/protocol_state.json",
+          "sha256": "68579500c28227fd9b7d71904845f998e3ca087ea99b9c9449ce62715bcefd02"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gpqa_seed2024/protocol_state.json",
+          "sha256": "358d3d66bf4591b73eed8ef2d0fe69b5520893148cb7e7ed8f83e5e6d2ca9ba6"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_mmlu_stem_seed42/protocol_state.json",
+          "sha256": "cfdeaf1b1a533f8c785500fa30352722b396979ac8dfc95d3ffead235cf2594c"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_mmlu_stem_seed1234/protocol_state.json",
+          "sha256": "65e3376999ccaa27ce4823e125b0ade308b36f1f7adc7e3a975bb9d879445e7b"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_mmlu_stem_seed2024/protocol_state.json",
+          "sha256": "5583d0876a2c71cd85bf86a2aca7dc4727612a53b958d843d0242b424e937c7c"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_tah2_humaneval_plus_seed42/protocol_state.json",
+          "sha256": "d34a60d18d2796e864c29a340aaa8bfc1359a3f9524fbf160efcb70dadb27d10"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_tah2_humaneval_plus_seed1234/protocol_state.json",
+          "sha256": "85053137e243d60787c2844b12a3851d85c2a4eb752e0ff1feab677815e8512c"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_tah2_humaneval_plus_seed2024/protocol_state.json",
+          "sha256": "140ccf52d4d65400fddcfe2a0f94b3d89b80b759d824f386bb90adbd81db9d3c"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_tah2_mbpp_plus_seed42/protocol_state.json",
+          "sha256": "2c12523386f9f7d4feb5e959bdca0781852635f09449021e4653350ba931c08d"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_tah2_mbpp_plus_seed1234/protocol_state.json",
+          "sha256": "ed6afcb45667b58730d40288cb749491b0fa11ca0402c9aeb9d05ffe054d0d73"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_tah2_mbpp_plus_seed2024/protocol_state.json",
+          "sha256": "9edd7e86112d5f592711faaf4014bae9f6c0037c42e048969ebb4389916631e4"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_humaneval_plus_seed42/protocol_state.json",
+          "sha256": "834ab27ac21eb6d7c384f75b8062e675f318fb93512ea3d4f48eab0931fb586d"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_humaneval_plus_seed1234/protocol_state.json",
+          "sha256": "68aabc9eb6cb61fe841b4c9c8bb781f1dfd528f437501dc9191fcc081807ae6e"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_humaneval_plus_seed2024/protocol_state.json",
+          "sha256": "726ccb59cd75eeaaa61cb48aee6d45b598cc4f3b7882cac7f32cc076ed53336a"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_mbpp_plus_seed42/protocol_state.json",
+          "sha256": "c1da9ffac2ee5a0f1ac30e4717f3e2ad33a4b91c0fa4e83f1f793e37544ace1d"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_mbpp_plus_seed1234/protocol_state.json",
+          "sha256": "0c8cb08c95b302d65c7d33d19c04ba06583d71a048d6a863f3a93368a52686b0"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_mbpp_plus_seed2024/protocol_state.json",
+          "sha256": "59a20a1f470e612bcb3b3eed087228760a5b26d1bbfdef684d1f9b19d04fff8f"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed42/protocol_state.json",
+          "sha256": "9990e02254322d3c4c671450f9d3352af0293f4652c2b5fc77db93947d60a9e2"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed1234/protocol_state.json",
+          "sha256": "e03f529f0bb7e578ad36e279bcf26d23ba733f63498c59496ab4079210a5a256"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed2024/protocol_state.json",
+          "sha256": "34d9ca6f05c61fa5baad52f2fa61f008382e8ba81883e2c095b97a2ea3ceee9e"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_math500_seed42/protocol_state.json",
+          "sha256": "30ba52ab03b18d1a394bbdfc9613c49f349f83646402d6e23a78d3a4b9173e0c"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_math500_seed1234/protocol_state.json",
+          "sha256": "d8b0166d6bb4e13738453e1c6a09c0caeec57b92ab61b7af3c5093faa423d378"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_math500_seed2024/protocol_state.json",
+          "sha256": "7816009232b35cb4cc691f12ffa9ca06a8ae83154560d8df60e593a20536fe16"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_amc23_seed42/protocol_state.json",
+          "sha256": "2147b6a685d6206400b40677ec645fc7fd6e351c3a8e58b05772d3305b6dd602"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_amc23_seed1234/protocol_state.json",
+          "sha256": "fb32674bfe2cedd07315a3fa9e9154cc37c7b1748ca3e442dd37c64e980955bb"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_amc23_seed2024/protocol_state.json",
+          "sha256": "31e41d0ed4d7e74c7ee4f411b622e787e29193f9daba4c44c83b5add31d91779"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_olympiadbench_seed42/protocol_state.json",
+          "sha256": "7ed73a0876e7410da44da02ac2fceab2eb9b9dd271322caf6d73a81c72e62674"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_olympiadbench_seed1234/protocol_state.json",
+          "sha256": "2ade215fe6502328b4ef1a170f2556ff29b45c59b00c2b76ab5fd81ee09a25e7"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_olympiadbench_seed2024/protocol_state.json",
+          "sha256": "6edb28593deaba2980588da0ab9481f40a39413e51409eaff6fefff1a2be6d1d"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_aime25_seed42/protocol_state.json",
+          "sha256": "04e101920eee001e7efc0a66ee5f3c16309fa99ce43a8524b74f4a8261358929"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_aime25_seed1234/protocol_state.json",
+          "sha256": "9dc8d0f060844ed2a5f85d71da3f61ca1472d2a32c14e83c29ebf772fbfa1190"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_aime25_seed2024/protocol_state.json",
+          "sha256": "0ee19dd4b7c3c3163cfebfac96dea71d576bd32265c58f546a72041b1c597f04"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gpqa_seed42/protocol_state.json",
+          "sha256": "7483aea5599f60aa1ca852455f47fc2aa7e2d2f71fad07e2a0db6a3df09ef5b6"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gpqa_seed1234/protocol_state.json",
+          "sha256": "f183638794c654419bfe5280d8953d3bf9456bc2db7552c441e1e693d2b534ac"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gpqa_seed2024/protocol_state.json",
+          "sha256": "18bfb99415e4a9f3ac33eac0c460935c31b6af470f06a4e66bc08dcbf05473c9"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_mmlu_stem_seed42/protocol_state.json",
+          "sha256": "f3b228bfb6a54369b8879dfa5297fb9dd69ab6705b605122ba6a138da5b6478d"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_mmlu_stem_seed1234/protocol_state.json",
+          "sha256": "ae76fc2b7051bd2e5db093f455d48c793d581969c6cfe7d5b5271f5ea672fc45"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_mmlu_stem_seed2024/protocol_state.json",
+          "sha256": "e4726c03a7519a547b16a80e476a1582b352258ac1b20508cdd866fc5cdec094"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_tah2_humaneval_plus_seed42/protocol_state.json",
+          "sha256": "8b4a099320ddc1b17cb212cf6cfa386de145e7a5b52828c64660217e3f587b52"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_tah2_humaneval_plus_seed1234/protocol_state.json",
+          "sha256": "636653500b71101a65d6af228d7231e877f5083857fa75ef8fd13e6bca0ff525"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_tah2_humaneval_plus_seed2024/protocol_state.json",
+          "sha256": "99d727bc4371cf6e895ffac20aa28c18d7fcabc488917c9aed0905f034ed95ed"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_tah2_mbpp_plus_seed42/protocol_state.json",
+          "sha256": "f17aba47bdfcd63917a2cd7f110c9e81539b983f8215fea5874cb13d97943abe"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_tah2_mbpp_plus_seed1234/protocol_state.json",
+          "sha256": "e91e7f5e459a861101797b34437bd3508304ad586ad7e1134b0f03a6b89b27f1"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_tah2_mbpp_plus_seed2024/protocol_state.json",
+          "sha256": "88a12fc756b3d8023f7aad12102f8b1b952ec2f314c37024c537f1e1999451f3"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_humaneval_plus_seed42/protocol_state.json",
+          "sha256": "f364aa54af838dd3363deec75f4c6e8632f6e2280e589f5b09f6ed688ad1816a"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_humaneval_plus_seed1234/protocol_state.json",
+          "sha256": "0339af40f64f7a7773a05bb9598c6cdd0304c592bbf87fd7e727d318ebc4f968"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_humaneval_plus_seed2024/protocol_state.json",
+          "sha256": "7bbfbfb3fd9d88bdd5a11f12a093b0af21756437910b8e74381a9f8bf0c435c8"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_mbpp_plus_seed42/protocol_state.json",
+          "sha256": "d59d0446572c188414fa7c50807348f1d9e1d5522cc54d2073c82f10007ba05a"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_mbpp_plus_seed1234/protocol_state.json",
+          "sha256": "1db63422b2cf0debb9cf1b16e3714a8b8135fef3a40861d8d5cfcec0194a6421"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_mbpp_plus_seed2024/protocol_state.json",
+          "sha256": "e3d28bf5239314c57ccb00b6629a7acf685c90d84fc8cb2a4c36c8615552a291"
+        }
+      ]
+    },
+    "benchmarks/samples.csv.xz": {
+      "bytes": 254280,
+      "purpose": "One row per answer: who (base = checkpoint decider, router), seed, group, problem_id, sample, correct (0/1), output_tokens, pass_tokens (generated tokens with pass statistics), two_pass_tokens (of those, tokens that took a second pass), capped (1 if generation stopped at the token limit, finish reason length).",
+      "sha256": "f1d81f5281438d5c81159d36ee909d583245e5193ef37fc6abd70386c502b853",
+      "sources": [
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed42/canonical/gsm8k_tah_engine/20261204T153317+0000/detailed_results.csv",
+          "sha256": "7ee27f9fff3c2e9a2b1eab2596869f40e9c5846f4037dd9a2f3b87b7996f2f33"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed42/canonical/gsm8k_tah_engine/20261204T153317+0000/evaluation_stats.csv",
+          "sha256": "9ad8ef81564b6a6440d92d6750064d7d46ccb19d74fb91a7720f29206853a361"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed42/canonical/gsm8k_tah_engine/20261204T153317+0000/samples.jsonl",
+          "sha256": "73c6fca146356ce599c021352f893cd3bff0a02aab4e18a40055b3389622608b"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed1234/canonical/gsm8k_tah_engine/20261205T022714+0000/detailed_results.csv",
+          "sha256": "ed0f8fe94e4ae2927948c8aa38855db5927d0c9740099d18d0bf38d431cf84a4"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed1234/canonical/gsm8k_tah_engine/20261205T022714+0000/evaluation_stats.csv",
+          "sha256": "1de1d9684fccccd8114d1cb71a0ae3b7db816d82301ab9c35b9a37f151907800"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed1234/canonical/gsm8k_tah_engine/20261205T022714+0000/samples.jsonl",
+          "sha256": "c517c772948d333e0ff57c196ca2383eea1bac5df49eb54c7ce9a3d3b18b2359"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed2024/canonical/gsm8k_tah_engine/20261205T131213+0000/detailed_results.csv",
+          "sha256": "3e3e15a537e28382e884e5bc329bfd7ac0d1d6a185a4a12c99000e7051456592"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed2024/canonical/gsm8k_tah_engine/20261205T131213+0000/evaluation_stats.csv",
+          "sha256": "554622884598a9eda60a21ad7b0e6543a2091295e265e51a6d0de87890d73d88"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed2024/canonical/gsm8k_tah_engine/20261205T131213+0000/samples.jsonl",
+          "sha256": "eb38aa62260cdb35a3460ceb92799c738b655a7decf2f39890d0e01104ffceaa"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_math500_seed42/canonical/math500_tah_engine/20261204T141958+0000/detailed_results.csv",
+          "sha256": "b19e557ba3ef8c54acffa1ef61a5bdd8eb37ca59719d12b04fbd940b186d6a59"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_math500_seed42/canonical/math500_tah_engine/20261204T141958+0000/evaluation_stats.csv",
+          "sha256": "667f5eb19b7c3378e214570db6066d645f698d1badc2622fe8a998e600ff9a4d"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_math500_seed42/canonical/math500_tah_engine/20261204T141958+0000/samples.jsonl",
+          "sha256": "3132c1aa47860605276d3e4c4a9b1e55701926b3f62aeb3361f08f976d34a453"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_math500_seed1234/canonical/math500_tah_engine/20261205T011012+0000/detailed_results.csv",
+          "sha256": "f075692404a3e28267feda8db5eb4056ad953b4197303a89c25f646f897f105e"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_math500_seed1234/canonical/math500_tah_engine/20261205T011012+0000/evaluation_stats.csv",
+          "sha256": "18d8c2510465bc516ae67d1872e12d0fd5608a9a39ef91387d96150a7078c420"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_math500_seed1234/canonical/math500_tah_engine/20261205T011012+0000/samples.jsonl",
+          "sha256": "fb09129eaaf73fe2c6453c37fabe0d538f64466a43130410666e4b438dbda73c"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_math500_seed2024/canonical/math500_tah_engine/20261205T115603+0000/detailed_results.csv",
+          "sha256": "0d4cdbd7639aa8be879fecb2eed67f9835a26a267ff29789cc88e76ef82e0ca9"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_math500_seed2024/canonical/math500_tah_engine/20261205T115603+0000/evaluation_stats.csv",
+          "sha256": "1e8f95d925bfbd71e7b650576972afadf0acf9470d2a23c9e77f1c72931c6c47"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_math500_seed2024/canonical/math500_tah_engine/20261205T115603+0000/samples.jsonl",
+          "sha256": "b8ec42ce43ea18b232ba326114db8f19d86e372605fb45a219bcdf64cd7c39c7"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_amc23_seed42/canonical/amc23_tah_engine/20261204T165503+0000/detailed_results.csv",
+          "sha256": "91c341fc37b915e79a9ee1913ea33446ee3706163745869a78b66b5e8085aeb5"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_amc23_seed42/canonical/amc23_tah_engine/20261204T165503+0000/evaluation_stats.csv",
+          "sha256": "fd2c008bca6bea4cdee6283af8ef114ebd114b5fc04f3de934dab539ec4eaef4"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_amc23_seed42/canonical/amc23_tah_engine/20261204T165503+0000/samples.jsonl",
+          "sha256": "75aad6b1e546eb5ef84c2659cfbd1b08237522eb1caa1b4e98efcf03b1ef6f71"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_amc23_seed1234/canonical/amc23_tah_engine/20261205T034941+0000/detailed_results.csv",
+          "sha256": "271d746013929c36a4a6030152fa33bd863007f097470bd62e2a42eec7cff941"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_amc23_seed1234/canonical/amc23_tah_engine/20261205T034941+0000/evaluation_stats.csv",
+          "sha256": "f79516acb01d24e75c4e555caa6e370a7d6804184de3a2bae8eb53a42d1de68c"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_amc23_seed1234/canonical/amc23_tah_engine/20261205T034941+0000/samples.jsonl",
+          "sha256": "60b11cdaa6448a0175a099a503be72a1744b144c99e9121453bf74ff1447a75c"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_amc23_seed2024/canonical/amc23_tah_engine/20261205T143548+0000/detailed_results.csv",
+          "sha256": "17279474c2f44a4b0cb66ce6c2981fb6c9eb5d9b2191df5fdec3a0fc13c4aa40"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_amc23_seed2024/canonical/amc23_tah_engine/20261205T143548+0000/evaluation_stats.csv",
+          "sha256": "0277445fcc40ee14359a1a787ae75e14c5e247f602fd8db4966b2d76b60149eb"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_amc23_seed2024/canonical/amc23_tah_engine/20261205T143548+0000/samples.jsonl",
+          "sha256": "8cf04a83bd2077180908c0973e0a8df5558f2b07f9921b1abb037d92a2ca7fe0"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_olympiadbench_seed42/canonical/olympiadbench_tah_engine/20261204T202744+0000/detailed_results.csv",
+          "sha256": "c72415f2aea58408ae6f67ec40d9f0644ec25799917592c5fc6e7acbdc48fbc0"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_olympiadbench_seed42/canonical/olympiadbench_tah_engine/20261204T202744+0000/evaluation_stats.csv",
+          "sha256": "153588b0f3ca2f5ef500657180699d1ef7a50b6dc8acd88a1d2a1fee69b9345d"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_olympiadbench_seed42/canonical/olympiadbench_tah_engine/20261204T202744+0000/samples.jsonl",
+          "sha256": "9049fb42327f23bf1e4966049aedb87b087a23cef9e6e8ddd82d9b5dbeb69e24"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_olympiadbench_seed1234/canonical/olympiadbench_tah_engine/20261205T071533+0000/detailed_results.csv",
+          "sha256": "40564fb40d08424a01b5e9b90738816cd6068b72e26b75d2dab4a709fea737a4"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_olympiadbench_seed1234/canonical/olympiadbench_tah_engine/20261205T071533+0000/evaluation_stats.csv",
+          "sha256": "5d741a7b730009a13dc29724668abd92ae6e4259b7df2f139347d09c4d50e9bb"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_olympiadbench_seed1234/canonical/olympiadbench_tah_engine/20261205T071533+0000/samples.jsonl",
+          "sha256": "f87c7545f9820814736a4d95114fb9e4a23b57c0dbed40858967e01068e9d8a5"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_olympiadbench_seed2024/canonical/olympiadbench_tah_engine/20261205T175924+0000/detailed_results.csv",
+          "sha256": "381751d344a9c86be3ee5ebc55403959e566fcb6e2c0ac81fcc0727f8c6b1baf"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_olympiadbench_seed2024/canonical/olympiadbench_tah_engine/20261205T175924+0000/evaluation_stats.csv",
+          "sha256": "989cba3c718983a4f6ce6448dfecf372c921ff7b967cda6f184d80e5f4e8badb"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_olympiadbench_seed2024/canonical/olympiadbench_tah_engine/20261205T175924+0000/samples.jsonl",
+          "sha256": "a47cf3933bd16e129ca3be72252ddd07c482af5c6e45c1f753565a52ca455828"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_aime25_seed42/canonical/aime25_tah_engine/20261204T180534+0000/detailed_results.csv",
+          "sha256": "fc661b0bdae8f71b89b30b07cfa316b1f16a53c8e911978ad8cd951308d781ba"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_aime25_seed42/canonical/aime25_tah_engine/20261204T180534+0000/evaluation_stats.csv",
+          "sha256": "af4ffe45f3398d85ebfacefb9473e8afc37403ca6e369c1546d5c550472ebb76"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_aime25_seed42/canonical/aime25_tah_engine/20261204T180534+0000/samples.jsonl",
+          "sha256": "365778ab8f4f4873b9e6b59c6f6f77055cfb6d59a1b597f726b847d81cac7099"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_aime25_seed1234/canonical/aime25_tah_engine/20261205T045525+0000/detailed_results.csv",
+          "sha256": "703e6e42b9867995e8f456bc54587d26938a2452b1147298110772915d43360b"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_aime25_seed1234/canonical/aime25_tah_engine/20261205T045525+0000/evaluation_stats.csv",
+          "sha256": "0039f999bc27d1c1e4c0826c294174562850c8e75cb2deb480347a40ee2ca95e"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_aime25_seed1234/canonical/aime25_tah_engine/20261205T045525+0000/samples.jsonl",
+          "sha256": "de44939c9d7c305cd4ce835f58f3a759b61dd33234b099594e916b38d96f040a"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_aime25_seed2024/canonical/aime25_tah_engine/20261205T154457+0000/detailed_results.csv",
+          "sha256": "ae28358cd6ec5abef8d3cdc26e453f67cd95410cb8720bf0c38a36cb6953d7cf"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_aime25_seed2024/canonical/aime25_tah_engine/20261205T154457+0000/evaluation_stats.csv",
+          "sha256": "f5533b5da18c520d9fc47f020c758551848f24baa1a89ecf794e5199eb7677e3"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_aime25_seed2024/canonical/aime25_tah_engine/20261205T154457+0000/samples.jsonl",
+          "sha256": "8d80828bff4028904d71fe69935f20b3a3a5bbe190e8970bd1a44f1de0fa4d47"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gpqa_seed42/canonical/gpqa_tah_engine/20261204T161157+0000/detailed_results.csv",
+          "sha256": "0003cefd183e5ab6b4dfba459a5b21cb0cbcfb5804152316dd9279238f49a8b5"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gpqa_seed42/canonical/gpqa_tah_engine/20261204T161157+0000/evaluation_stats.csv",
+          "sha256": "54146d2f19ab93e324513f77f3efb4deb1514f8272121c6b2914bfca41eee1e8"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gpqa_seed42/canonical/gpqa_tah_engine/20261204T161157+0000/samples.jsonl",
+          "sha256": "25a93c5a4dc2dcca2b0fcd06a4905274169d02cfd3026cdc86d23d6fec39a8f1"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gpqa_seed1234/canonical/gpqa_tah_engine/20261205T030629+0000/detailed_results.csv",
+          "sha256": "516cbfffd05be3193ca874d0bfc5c92dd8aa0fe5468d1dcef888b16cff674fe2"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gpqa_seed1234/canonical/gpqa_tah_engine/20261205T030629+0000/evaluation_stats.csv",
+          "sha256": "9b553b0142d3a815de81c423d9a625563b5e697b6f054359068fd8fe3563169b"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gpqa_seed1234/canonical/gpqa_tah_engine/20261205T030629+0000/samples.jsonl",
+          "sha256": "4e632301e8daa4ea544c252af2f777c2a144e5de09fc7399869c9ac109d758e7"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gpqa_seed2024/canonical/gpqa_tah_engine/20261205T135043+0000/detailed_results.csv",
+          "sha256": "93b54ec9f4b63a0c143a97b54ca65b6243042d51cc4aa27de24fda696ba6165e"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gpqa_seed2024/canonical/gpqa_tah_engine/20261205T135043+0000/evaluation_stats.csv",
+          "sha256": "5ef01ec398c3b9c0e1fdb3b5244c381e12706b1f8e3cbcb27d1ee26ad080f644"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gpqa_seed2024/canonical/gpqa_tah_engine/20261205T135043+0000/samples.jsonl",
+          "sha256": "1d590237612528fceddc6efc05c4eeb96c415abdec6afbf43507a26b0eb51d9e"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_mmlu_stem_seed42/canonical/mmlu_stem_tah_engine/20261204T225212+0000/detailed_results.csv",
+          "sha256": "0e7bb04370b20f811226dbda754360f4d0d7fad1c8a05408caa348207e6098b1"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_mmlu_stem_seed42/canonical/mmlu_stem_tah_engine/20261204T225212+0000/evaluation_stats.csv",
+          "sha256": "735545fe9112ff096593c0e6d95e77cd46112cdd21ef16ad50369673bbcdd31f"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_mmlu_stem_seed42/canonical/mmlu_stem_tah_engine/20261204T225212+0000/samples.jsonl",
+          "sha256": "7c3aa661f0568d08e5f8ed85b6d1b3eb3bf51d151949041a6f740f0f06af2c95"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_mmlu_stem_seed1234/canonical/mmlu_stem_tah_engine/20261205T094019+0000/detailed_results.csv",
+          "sha256": "76a5c5d2adf623b6000f2f152171605da24d2da3135421b741c49a4260b2b4aa"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_mmlu_stem_seed1234/canonical/mmlu_stem_tah_engine/20261205T094019+0000/evaluation_stats.csv",
+          "sha256": "59dff68dd730f4f4e30f1aff053a1e3b544e772abc6dd0fa7a83a97f1b722d12"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_mmlu_stem_seed1234/canonical/mmlu_stem_tah_engine/20261205T094019+0000/samples.jsonl",
+          "sha256": "8794f7a96067dd48b42107f40de65b8f0a31186325d24dfa0358baa1f04e3080"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_mmlu_stem_seed2024/canonical/mmlu_stem_tah_engine/20261205T202326+0000/detailed_results.csv",
+          "sha256": "e6ac7e0446021fb538431a9c4ad74b03580c14354e3551109de83af0d6f43808"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_mmlu_stem_seed2024/canonical/mmlu_stem_tah_engine/20261205T202326+0000/evaluation_stats.csv",
+          "sha256": "ad5658f1583385dcd7daee28aaae30ebf17bd8f1a587cb052dc1fd7cda3eb802"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_mmlu_stem_seed2024/canonical/mmlu_stem_tah_engine/20261205T202326+0000/samples.jsonl",
+          "sha256": "0e07f5ef47595e1042f56a811ae4028ebfa869ebd172c12bfad573ed66d33b8b"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_tah2_humaneval_plus_seed42/canonical/humaneval_tah_engine/20261204T191718+0000/detailed_results.csv",
+          "sha256": "30d4dbe5bb1ea6a1e514fc673567f20f52bacce57f7fbeb6c65a09f7078e3bf4"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_tah2_humaneval_plus_seed42/canonical/humaneval_tah_engine/20261204T191718+0000/evaluation_stats.csv",
+          "sha256": "16f4e5fe2f46a204815ea1526947d1cc8d20a1a6094abdb4281cef93057178f1"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_tah2_humaneval_plus_seed42/canonical/humaneval_tah_engine/20261204T191718+0000/code_solutions.eval_results.json",
+          "sha256": "6c9ef756705347a43a1e630bda428dd3d000aebb1f82cfe1963c440f18ece23e"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_tah2_humaneval_plus_seed42/canonical/humaneval_tah_engine/20261204T191718+0000/samples.jsonl",
+          "sha256": "e512bb7fdbd1d89c3ffc71735c218412aec7cb56863df905f84d4f4bd2d3a00b"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_tah2_humaneval_plus_seed1234/canonical/humaneval_tah_engine/20261205T060353+0000/detailed_results.csv",
+          "sha256": "afe3a3276af6744ee43f9f6295bb5f642c3c0c35439441213cd594ac80c8c331"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_tah2_humaneval_plus_seed1234/canonical/humaneval_tah_engine/20261205T060353+0000/evaluation_stats.csv",
+          "sha256": "b334f4c8e7069a4b866522b10836097f14a4a679f93a069e06c988d34dccfe6f"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_tah2_humaneval_plus_seed1234/canonical/humaneval_tah_engine/20261205T060353+0000/code_solutions.eval_results.json",
+          "sha256": "cd29e3f2a876f286367955aa07816e72b3457f3fa935ae0c4ed0ae682a2436c7"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_tah2_humaneval_plus_seed1234/canonical/humaneval_tah_engine/20261205T060353+0000/samples.jsonl",
+          "sha256": "84ce130eb1f7f348950d6e92cda584892ae9051e79941ff81673e70701448e1a"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_tah2_humaneval_plus_seed2024/canonical/humaneval_tah_engine/20261205T165020+0000/detailed_results.csv",
+          "sha256": "8c156d5ef664fc23ceddbdbdb60c1da2946f617e57839407c5167d1f3f4b5d7b"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_tah2_humaneval_plus_seed2024/canonical/humaneval_tah_engine/20261205T165020+0000/evaluation_stats.csv",
+          "sha256": "4b05aeaf8f8a01846690d2a64c9c1bed8c7fb363bef07a557545b647be5931c1"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_tah2_humaneval_plus_seed2024/canonical/humaneval_tah_engine/20261205T165020+0000/code_solutions.eval_results.json",
+          "sha256": "cee83daa303f672ff68f293b9c19ecf1ddcab5bf4567573b81b6c194b4c3f6be"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_tah2_humaneval_plus_seed2024/canonical/humaneval_tah_engine/20261205T165020+0000/samples.jsonl",
+          "sha256": "9a1f9a95b242a48f5b0fb2637e0a8c011cb82d79b797b89f6f4f1b32592ed939"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_tah2_mbpp_plus_seed42/canonical/mbpp_tah_engine/20261204T194118+0000/detailed_results.csv",
+          "sha256": "6f4781d40d86effbf6f6bd31223eea12516771f90a1ff307beacf0a3382ac070"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_tah2_mbpp_plus_seed42/canonical/mbpp_tah_engine/20261204T194118+0000/evaluation_stats.csv",
+          "sha256": "4055f4dd6085a38cff40f53d014e52cf3f7109401e936a537f2c4832c46b474e"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_tah2_mbpp_plus_seed42/canonical/mbpp_tah_engine/20261204T194118+0000/code_solutions.eval_results.json",
+          "sha256": "be164b9eed9a3696f2d03cdbc5c0653c9ca6ccb6fa9c3f009ecb8e0671a37069"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_tah2_mbpp_plus_seed42/canonical/mbpp_tah_engine/20261204T194118+0000/samples.jsonl",
+          "sha256": "cfaf24fa809188f3ec74c0682c4eab3e27bfed168b02d556510558ad899df326"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_tah2_mbpp_plus_seed1234/canonical/mbpp_tah_engine/20261205T062839+0000/detailed_results.csv",
+          "sha256": "4997816d994a54be0c6f20f794364dbc90fc7df033f64f830a260ec9c3edc2a9"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_tah2_mbpp_plus_seed1234/canonical/mbpp_tah_engine/20261205T062839+0000/evaluation_stats.csv",
+          "sha256": "692bdf3a0694efd0981c13e2c1d7432a063ef3c54e53c2871a6c24023fd6abde"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_tah2_mbpp_plus_seed1234/canonical/mbpp_tah_engine/20261205T062839+0000/code_solutions.eval_results.json",
+          "sha256": "8f85a19ffe8e0f49eabddc740a11e5420812eac94f55a0186136ee720aab8ff2"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_tah2_mbpp_plus_seed1234/canonical/mbpp_tah_engine/20261205T062839+0000/samples.jsonl",
+          "sha256": "b124fd074879dae8adbd868d627844cca9f6bfae3034488ec43b8a270e12cfc7"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_tah2_mbpp_plus_seed2024/canonical/mbpp_tah_engine/20261205T171431+0000/detailed_results.csv",
+          "sha256": "d81af96223a05e87a57bf1dcbe81cfd28df4102d0e10afa6c81b4a07b360ad3b"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_tah2_mbpp_plus_seed2024/canonical/mbpp_tah_engine/20261205T171431+0000/evaluation_stats.csv",
+          "sha256": "1ee85af632fbaa841232643b2fa206565a96ffea078f11697bd71c06a60a3c00"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_tah2_mbpp_plus_seed2024/canonical/mbpp_tah_engine/20261205T171431+0000/code_solutions.eval_results.json",
+          "sha256": "2c22c40da907fcce720b548164b99bf33f9128478f62d07c1e1b86afabacac7b"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_tah2_mbpp_plus_seed2024/canonical/mbpp_tah_engine/20261205T171431+0000/samples.jsonl",
+          "sha256": "565730d705836c66244d9e35ec6f4ecd3d2f53364ba558efcfae140f226a7991"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_humaneval_plus_seed42/canonical/humaneval_tah_engine/20261205T004231+0000/detailed_results.csv",
+          "sha256": "df505f07cca855078d2f709e79869fa4bb5bfa706568d282f9328e6d5dcc694d"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_humaneval_plus_seed42/canonical/humaneval_tah_engine/20261205T004231+0000/evaluation_stats.csv",
+          "sha256": "bcc7563e86a5131d9509e947c6b57231da6f392e0755fbd22c88b01c53b2e3fd"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_humaneval_plus_seed42/canonical/humaneval_tah_engine/20261205T004231+0000/code_solutions.eval_results.json",
+          "sha256": "ffb5e1a95e705a553c244af0a6204ab6fb5e291abaec822a243e074f2ec67af3"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_humaneval_plus_seed42/canonical/humaneval_tah_engine/20261205T004231+0000/samples.jsonl",
+          "sha256": "8b132ed51bbc859e330adb7f95bfbf829c10236d9974c2bb259b41cd3152c373"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_humaneval_plus_seed1234/canonical/humaneval_tah_engine/20261205T113037+0000/detailed_results.csv",
+          "sha256": "77b2f883d13236e128802fe2ea294c81177f4c361f10389a674e7b49a60f33a0"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_humaneval_plus_seed1234/canonical/humaneval_tah_engine/20261205T113037+0000/evaluation_stats.csv",
+          "sha256": "1781c60e0e53838d61beba06adc69807ca71ade2233d547fa2acedc788ddc095"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_humaneval_plus_seed1234/canonical/humaneval_tah_engine/20261205T113037+0000/code_solutions.eval_results.json",
+          "sha256": "faed79029bc99f98470d418ac4917590464a62caaf4bed5e208f549394b76e98"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_humaneval_plus_seed1234/canonical/humaneval_tah_engine/20261205T113037+0000/samples.jsonl",
+          "sha256": "1069a45ec98621b3f4200e1a82c7640bc655f65ab3baaf971d631e270bd4e210"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_humaneval_plus_seed2024/canonical/humaneval_tah_engine/20261205T221459+0000/detailed_results.csv",
+          "sha256": "165f3c09da38ce48db2777d013c7c1d3479c1b45cd6a781b8207a63c99a91ed2"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_humaneval_plus_seed2024/canonical/humaneval_tah_engine/20261205T221459+0000/evaluation_stats.csv",
+          "sha256": "1ec8fc7c86b50afe2b4b05487b09cc152d4065f7051b670992c589b8d991880d"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_humaneval_plus_seed2024/canonical/humaneval_tah_engine/20261205T221459+0000/code_solutions.eval_results.json",
+          "sha256": "34b274f99b030aca5f89734a46c2a1bd4d3ced0c60824785d7f676bfe237d48b"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_humaneval_plus_seed2024/canonical/humaneval_tah_engine/20261205T221459+0000/samples.jsonl",
+          "sha256": "e2ffd39b85e92f08ffc841de7129ca25efc6d30a5418e8dbe28a19c6a0226251"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_mbpp_plus_seed42/canonical/mbpp_tah_engine/20261205T005157+0000/detailed_results.csv",
+          "sha256": "b121cdaf73ae79f6a5072648272c52683ba818a21dadd6c60d6c436d50858e2b"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_mbpp_plus_seed42/canonical/mbpp_tah_engine/20261205T005157+0000/evaluation_stats.csv",
+          "sha256": "632f445fdc76cefa2412fa3310f9c549a03c73927f8096f110970d2b5b5609aa"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_mbpp_plus_seed42/canonical/mbpp_tah_engine/20261205T005157+0000/code_solutions.eval_results.json",
+          "sha256": "5c2f8f17a3dbde7822e5fdf98e1f99d14efab61fbc78605cc0cfe70aca579930"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_mbpp_plus_seed42/canonical/mbpp_tah_engine/20261205T005157+0000/samples.jsonl",
+          "sha256": "29d6219d90ceea8f9ec346696d3dd10e5829306d1943f62d8d49713edd9aa62a"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_mbpp_plus_seed1234/canonical/mbpp_tah_engine/20261205T114045+0000/detailed_results.csv",
+          "sha256": "382a92c00b3a20b18cff7db910367d4feab6bf2de40ff5bf74f1aa08a13b23be"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_mbpp_plus_seed1234/canonical/mbpp_tah_engine/20261205T114045+0000/evaluation_stats.csv",
+          "sha256": "88e124db4ae8614c1cd84b7a9d6bbf3c046dd62b7890e6bc1ed37e9975b391f5"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_mbpp_plus_seed1234/canonical/mbpp_tah_engine/20261205T114045+0000/code_solutions.eval_results.json",
+          "sha256": "a87cb8787f04a881eff4796d726cd081cc250b3291ceed2398dc85353db50dce"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_mbpp_plus_seed1234/canonical/mbpp_tah_engine/20261205T114045+0000/samples.jsonl",
+          "sha256": "4d0aa253e882de4cd15030db1de3faf89052ba5bd8e6cc4c341f25e83d428461"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_mbpp_plus_seed2024/canonical/mbpp_tah_engine/20261205T222316+0000/detailed_results.csv",
+          "sha256": "0e614a01a567cbb83d36d333b9d377cb150bee18a5e9f2a877a2e9d9b225ad73"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_mbpp_plus_seed2024/canonical/mbpp_tah_engine/20261205T222316+0000/evaluation_stats.csv",
+          "sha256": "fb91a5a56b42853684f1f8287700658087c3123f394eca15613d86a33e6f5200"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_mbpp_plus_seed2024/canonical/mbpp_tah_engine/20261205T222316+0000/code_solutions.eval_results.json",
+          "sha256": "1be3d3188d7a9545d23bdee879adfde1763318fb313dfddcfa758f407e046ed8"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_mbpp_plus_seed2024/canonical/mbpp_tah_engine/20261205T222316+0000/samples.jsonl",
+          "sha256": "6c722698e6b2f38563717ee5101fe8941a732a5646c8fd6643bc1dd707d5c948"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed42/canonical/gsm8k_tah_engine/20261204T155250+0000/detailed_results.csv",
+          "sha256": "d8cfa8e84a27378b32e7254fa0ccd35624aa91fe384d66857c27df2f147d5d94"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed42/canonical/gsm8k_tah_engine/20261204T155250+0000/evaluation_stats.csv",
+          "sha256": "c3452c79f0323fde05cef05d487ea2644f325f0bc64bfa74be2cba1458ba3044"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed42/canonical/gsm8k_tah_engine/20261204T155250+0000/samples.jsonl",
+          "sha256": "5037fbd15d8555a294b4a47aa79b05f23f55b66b336018947f0204623509b1d9"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed1234/canonical/gsm8k_tah_engine/20261205T024704+0000/detailed_results.csv",
+          "sha256": "1d418fd1d9e5b181243157e3d1467f28bf458c7610bcd77179199e6e1314fac3"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed1234/canonical/gsm8k_tah_engine/20261205T024704+0000/evaluation_stats.csv",
+          "sha256": "bf00045834b6fd529cb8425b83e633f2515c5c75da4a4875e9d083c00d4083b8"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed1234/canonical/gsm8k_tah_engine/20261205T024704+0000/samples.jsonl",
+          "sha256": "8e65f94cd8279dff8e89c65488adb125b7fd805d82223f49718f71ac220357d0"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed2024/canonical/gsm8k_tah_engine/20261205T133125+0000/detailed_results.csv",
+          "sha256": "2c09e1dadc2881d7c15826ab4510b55925f83c13b641349a8e779a78e8121852"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed2024/canonical/gsm8k_tah_engine/20261205T133125+0000/evaluation_stats.csv",
+          "sha256": "61dc13503b01e45fb735ced5db319d9f51d73d1874f8b811ee5dc5bd3c476de7"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed2024/canonical/gsm8k_tah_engine/20261205T133125+0000/samples.jsonl",
+          "sha256": "016af105bc4bfd0e93dd240233459be4b05b35d80cb0d161679de5fc5812c1cb"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_math500_seed42/canonical/math500_tah_engine/20261204T145626+0000/detailed_results.csv",
+          "sha256": "07791541fe5b65062477cef7d74d5b64ea719432763822134eb983a9093eeabf"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_math500_seed42/canonical/math500_tah_engine/20261204T145626+0000/evaluation_stats.csv",
+          "sha256": "84b4f8bdf845940d6bf8def7509cdef847746a4df2d0118187e943a55fe83027"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_math500_seed42/canonical/math500_tah_engine/20261204T145626+0000/samples.jsonl",
+          "sha256": "672140db2a9a6b8549a46a8e057e39920eef475f43807eaa32b72ff90e40f8db"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_math500_seed1234/canonical/math500_tah_engine/20261205T014938+0000/detailed_results.csv",
+          "sha256": "36e57968b41d859b4effafb4b2175a73cd81ca16667b926ec815567b4dd4ef11"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_math500_seed1234/canonical/math500_tah_engine/20261205T014938+0000/evaluation_stats.csv",
+          "sha256": "0e161c176f77bfc2d8281a2c4fa0d7ca8dbbed8e696e70f55d440530e893375c"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_math500_seed1234/canonical/math500_tah_engine/20261205T014938+0000/samples.jsonl",
+          "sha256": "f46f64d993d46d170a05a111dc167885dd9ac8631ba0c6803dd4841139e54b3b"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_math500_seed2024/canonical/math500_tah_engine/20261205T123423+0000/detailed_results.csv",
+          "sha256": "6d031fe12d742f61223d14a2d1d2d6b7ad91e059e596e77a6b346b2e0ccd5475"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_math500_seed2024/canonical/math500_tah_engine/20261205T123423+0000/evaluation_stats.csv",
+          "sha256": "b3f7b659005c29db4f3c72d379ba45a8c5df0187e6059f516618855638ae5f01"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_math500_seed2024/canonical/math500_tah_engine/20261205T123423+0000/samples.jsonl",
+          "sha256": "bc28a1490a62f7631d379f01eb00ee3300591e38e190e49753f03ce88a40e578"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_amc23_seed42/canonical/amc23_tah_engine/20261204T173012+0000/detailed_results.csv",
+          "sha256": "7591485fd4be7aa2e5d4015b7e9de7a4f35f6df1a30d99f8d11fc8cf9413fb0c"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_amc23_seed42/canonical/amc23_tah_engine/20261204T173012+0000/evaluation_stats.csv",
+          "sha256": "a87c8102cfb1c948aa89dc8cdedf5122e9008fed5c32d941518455b37cfb4649"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_amc23_seed42/canonical/amc23_tah_engine/20261204T173012+0000/samples.jsonl",
+          "sha256": "85f71d9ec7935bef5f99f34ad34694a47030bdb45c5cc96b08d6c7d8d364f770"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_amc23_seed1234/canonical/amc23_tah_engine/20261205T042217+0000/detailed_results.csv",
+          "sha256": "3ac00f0b1442287a5f99c6c27f16a59a23f6393027430b64754155286a7790ad"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_amc23_seed1234/canonical/amc23_tah_engine/20261205T042217+0000/evaluation_stats.csv",
+          "sha256": "2767be5c8dcd620cd29ae67197f656d4d29f30f5c330fa8ba2ef73834c793439"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_amc23_seed1234/canonical/amc23_tah_engine/20261205T042217+0000/samples.jsonl",
+          "sha256": "acffb20fde71e1ec9d3c819c8b647bdf06d9c8cc6e9d7ff02c76c8aeba89e4d4"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_amc23_seed2024/canonical/amc23_tah_engine/20261205T150920+0000/detailed_results.csv",
+          "sha256": "b6513746d8f74bd372a6b83d398e72e063b08978ab14abe6d00e3dfd73736b65"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_amc23_seed2024/canonical/amc23_tah_engine/20261205T150920+0000/evaluation_stats.csv",
+          "sha256": "365ed5c424c4c32ace175d9f20c0f14cd3e08968c5b7b7dc64b03829dfe584d0"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_amc23_seed2024/canonical/amc23_tah_engine/20261205T150920+0000/samples.jsonl",
+          "sha256": "e548fe94eab9c0ee57fb28156bfad73df63840f14dff600b52f6ac66bff32944"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_olympiadbench_seed42/canonical/olympiadbench_tah_engine/20261204T214056+0000/detailed_results.csv",
+          "sha256": "0ee0e2f279f3a4f4672cf6eb41f2307108c1771f5ffb079ebe618f1b06051a28"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_olympiadbench_seed42/canonical/olympiadbench_tah_engine/20261204T214056+0000/evaluation_stats.csv",
+          "sha256": "3eacfedab16372b9bbbaf688237928361907684ab12c00c8de92f9a14f10ede6"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_olympiadbench_seed42/canonical/olympiadbench_tah_engine/20261204T214056+0000/samples.jsonl",
+          "sha256": "2baec85c36f03f0bd6154eb918d437b13775dbaa35a0b389e985e51f64137cfa"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_olympiadbench_seed1234/canonical/olympiadbench_tah_engine/20261205T082846+0000/detailed_results.csv",
+          "sha256": "287ee78a50f2b1cd50a2df4664a8b8dc19a0594284a749f519400168c458b0d8"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_olympiadbench_seed1234/canonical/olympiadbench_tah_engine/20261205T082846+0000/evaluation_stats.csv",
+          "sha256": "ce6eaa2e1b212b9b9d9f3ab5783dfd6aa3555dfafc8753ba35195bd9922742ac"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_olympiadbench_seed1234/canonical/olympiadbench_tah_engine/20261205T082846+0000/samples.jsonl",
+          "sha256": "695893c1e45d6a4fc615ecb4e37e9023e3d6d3a20a23ef94ef754df805555c83"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_olympiadbench_seed2024/canonical/olympiadbench_tah_engine/20261205T191010+0000/detailed_results.csv",
+          "sha256": "ed9b1091d8360db241c88b77b76a301ebf31bda6fdfc6262d92f372c3da1add3"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_olympiadbench_seed2024/canonical/olympiadbench_tah_engine/20261205T191010+0000/evaluation_stats.csv",
+          "sha256": "cb0cba6bcc91b2828612227fbbd7403d81e0f5eda86fc09a6cf88cd5cbded62c"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_olympiadbench_seed2024/canonical/olympiadbench_tah_engine/20261205T191010+0000/samples.jsonl",
+          "sha256": "acb2d3197fb5b3461c849775a143e0ae2c34594b7f7539a26c012ef0a83c6512"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_aime25_seed42/canonical/aime25_tah_engine/20261204T184106+0000/detailed_results.csv",
+          "sha256": "096abe44fa8c0fe16df5b5a34dcaf4bd7e400b06ee974dcaa81275d8eb047cf9"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_aime25_seed42/canonical/aime25_tah_engine/20261204T184106+0000/evaluation_stats.csv",
+          "sha256": "43c7b6bf5d5b7e1edb6dca98db8d33c2eea37ea01be475c242e80cfaff63cd51"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_aime25_seed42/canonical/aime25_tah_engine/20261204T184106+0000/samples.jsonl",
+          "sha256": "02b30bd80d4593dc4d88bcb40fa6c8eb5c2de5d76edda37aa4bf30a1f9b04cd6"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_aime25_seed1234/canonical/aime25_tah_engine/20261205T052817+0000/detailed_results.csv",
+          "sha256": "e14735d5cf88e90c4a36c71818900b6a5e5c400c433f9d4b300ad6cf423a7e62"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_aime25_seed1234/canonical/aime25_tah_engine/20261205T052817+0000/evaluation_stats.csv",
+          "sha256": "cfc1a9a6879bea70c9c80401a1a7829f0b6e2d03d407da3f9e4043a2a2356a21"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_aime25_seed1234/canonical/aime25_tah_engine/20261205T052817+0000/samples.jsonl",
+          "sha256": "27386f15d0ae544433b8abc24d7d5c63515722d7fafc5c5263cdf5f4cefe0655"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_aime25_seed2024/canonical/aime25_tah_engine/20261205T161739+0000/detailed_results.csv",
+          "sha256": "670d8c80929bfb7d021c9cfd84b1b32f4c9c2c24168decc87c8d11b9636d0d8e"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_aime25_seed2024/canonical/aime25_tah_engine/20261205T161739+0000/evaluation_stats.csv",
+          "sha256": "9283e53ca5425b7e8374ade8632b63fa970efdfce0e1dc50c5471b487d32fd18"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_aime25_seed2024/canonical/aime25_tah_engine/20261205T161739+0000/samples.jsonl",
+          "sha256": "d2c136812af38b2ca71ae7da52f2060f590728dbc5b968a459bce41ccf72b9fe"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gpqa_seed42/canonical/gpqa_tah_engine/20261204T163314+0000/detailed_results.csv",
+          "sha256": "2b322f9172b3cccf182de4f93743ef04ede7e5eb40e4fec6be9ec32a9161c4a8"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gpqa_seed42/canonical/gpqa_tah_engine/20261204T163314+0000/evaluation_stats.csv",
+          "sha256": "f61c748575a800b39e2d13565c9399aed723ca63fb631543eeaa7bffa4128b9a"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gpqa_seed42/canonical/gpqa_tah_engine/20261204T163314+0000/samples.jsonl",
+          "sha256": "f00e57b94342e4c5f260c7eeb6261f5876c80f719a86b6d9b3a87cb00d63e24f"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gpqa_seed1234/canonical/gpqa_tah_engine/20261205T032754+0000/detailed_results.csv",
+          "sha256": "d8fdf66bfc3da40690c924f0a16805af8176d1442b39c24824597f0841639ef5"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gpqa_seed1234/canonical/gpqa_tah_engine/20261205T032754+0000/evaluation_stats.csv",
+          "sha256": "c43789f2dde8bc0ee29ab7dd5fdeceeb42d4e19ff8f36abd6577fff496dec3e9"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gpqa_seed1234/canonical/gpqa_tah_engine/20261205T032754+0000/samples.jsonl",
+          "sha256": "b6f0a23bbb0e4fad4f51d1b7ea1010136b7551a8261bed71678b258904c0e712"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gpqa_seed2024/canonical/gpqa_tah_engine/20261205T141344+0000/detailed_results.csv",
+          "sha256": "c7df920a9e1c40ace1c3ec1965e9c9def71554c6596433320e2be65e858039c7"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gpqa_seed2024/canonical/gpqa_tah_engine/20261205T141344+0000/evaluation_stats.csv",
+          "sha256": "f103de2be0213ad25dcbdf039b92ef9ffcf7251b2b3e01534a6ffb3f5b6045e4"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gpqa_seed2024/canonical/gpqa_tah_engine/20261205T141344+0000/samples.jsonl",
+          "sha256": "9695bbcd07fdaafb4addc6dbc6e40f00fcf4200c4f191adfe447d44f327963fa"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_mmlu_stem_seed42/canonical/mmlu_stem_tah_engine/20261204T234726+0000/detailed_results.csv",
+          "sha256": "ac4566060ed980bcc35a2e61ec2071eec79706856e9393f87b2209b7ab4c83be"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_mmlu_stem_seed42/canonical/mmlu_stem_tah_engine/20261204T234726+0000/evaluation_stats.csv",
+          "sha256": "179e199e335897a78875565c0c0f00ddc456633356e0acbd374b6823eb12d1ab"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_mmlu_stem_seed42/canonical/mmlu_stem_tah_engine/20261204T234726+0000/samples.jsonl",
+          "sha256": "d8724c81d69b105e9fbf9ae08883a10722a84fd87f3751a5aeb5c34ad502668b"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_mmlu_stem_seed1234/canonical/mmlu_stem_tah_engine/20261205T103431+0000/detailed_results.csv",
+          "sha256": "b17010732a2dc578d7b92f678afe7bedd3d8e70cd7438fc5c83658bf61315296"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_mmlu_stem_seed1234/canonical/mmlu_stem_tah_engine/20261205T103431+0000/evaluation_stats.csv",
+          "sha256": "4047c14434ed95659daaaaa735dfd3dd731fcd7c5a76958f558444c829c86481"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_mmlu_stem_seed1234/canonical/mmlu_stem_tah_engine/20261205T103431+0000/samples.jsonl",
+          "sha256": "9ad063791d1a5eff9be6c3a8620fcc6c326ff629a9bfd3de5a6da5ff4b1ae408"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_mmlu_stem_seed2024/canonical/mmlu_stem_tah_engine/20261205T211851+0000/detailed_results.csv",
+          "sha256": "9b6b6effcaef403b5cb033fb5aa7f9ab47f752621415d08a296884336ffc23ef"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_mmlu_stem_seed2024/canonical/mmlu_stem_tah_engine/20261205T211851+0000/evaluation_stats.csv",
+          "sha256": "934a68bde977f8829370ae3f90d44a76ccc6633e4689218bc3ee509fca6708f1"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_mmlu_stem_seed2024/canonical/mmlu_stem_tah_engine/20261205T211851+0000/samples.jsonl",
+          "sha256": "5c7979da897e914f8bec9dcd5366d23e57f1346c4d629d4640f9ba4e20ed0ef1"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_tah2_humaneval_plus_seed42/canonical/humaneval_tah_engine/20261204T192847+0000/detailed_results.csv",
+          "sha256": "43940e40edb666ff2b3ace17428dce100f6a19d3ceb72a81b79ebde5845d4e1a"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_tah2_humaneval_plus_seed42/canonical/humaneval_tah_engine/20261204T192847+0000/evaluation_stats.csv",
+          "sha256": "8f6b1f3775c5cf00c5c1c13f36c06f2a602f47925b214639722eedd44a33b181"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_tah2_humaneval_plus_seed42/canonical/humaneval_tah_engine/20261204T192847+0000/code_solutions.eval_results.json",
+          "sha256": "dd7ae4f35b096a3d825454c37842892f6271ed803d3681b4738af01232ff71d0"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_tah2_humaneval_plus_seed42/canonical/humaneval_tah_engine/20261204T192847+0000/samples.jsonl",
+          "sha256": "f9e28756c02badb586151e478fef39e54bb37875a26725a7d35ba527a35e86f6"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_tah2_humaneval_plus_seed1234/canonical/humaneval_tah_engine/20261205T061544+0000/detailed_results.csv",
+          "sha256": "b42b9353b5955611221bc673dde06e90356ad3a1889945af466cd46fed8c996d"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_tah2_humaneval_plus_seed1234/canonical/humaneval_tah_engine/20261205T061544+0000/evaluation_stats.csv",
+          "sha256": "2d9992e7b6f753f124d5f0afb121b859853c901f6d7b0d517df40f6d2511b652"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_tah2_humaneval_plus_seed1234/canonical/humaneval_tah_engine/20261205T061544+0000/code_solutions.eval_results.json",
+          "sha256": "0d0b36715f30c7e43ccb02a08f3ddfcf249eb419e8ffe92559c4133e5fc0c8a5"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_tah2_humaneval_plus_seed1234/canonical/humaneval_tah_engine/20261205T061544+0000/samples.jsonl",
+          "sha256": "504b94b4e9925a535e542fca85b6ed1d32a56adf736fee28c4a319e881b5a8ba"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_tah2_humaneval_plus_seed2024/canonical/humaneval_tah_engine/20261205T170129+0000/detailed_results.csv",
+          "sha256": "85c56dee3b0efe16ccbefcd65b6262eed6528a0516e5f4d810b41f697ac2dd95"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_tah2_humaneval_plus_seed2024/canonical/humaneval_tah_engine/20261205T170129+0000/evaluation_stats.csv",
+          "sha256": "57b9172e5b92161f82e60231795af199104e050a7520e767105af6c7877be523"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_tah2_humaneval_plus_seed2024/canonical/humaneval_tah_engine/20261205T170129+0000/code_solutions.eval_results.json",
+          "sha256": "4761f4830f0bba97bbdf1aa7c2a254473b92638f776d4c3f4fc12be2e85e0ebe"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_tah2_humaneval_plus_seed2024/canonical/humaneval_tah_engine/20261205T170129+0000/samples.jsonl",
+          "sha256": "99828dd6e2084405ea6bb42b024395ba4da5f631d1e76571070a16242d4c3f01"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_tah2_mbpp_plus_seed42/canonical/mbpp_tah_engine/20261204T200444+0000/detailed_results.csv",
+          "sha256": "00fb4c8454eee776965933537ccb60b14c0d40f53353a0fd63772e7b14c9247a"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_tah2_mbpp_plus_seed42/canonical/mbpp_tah_engine/20261204T200444+0000/evaluation_stats.csv",
+          "sha256": "a16f55d6a47a87996402817c26fc74f185bb70dba012e9a81d1e29a0f5442502"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_tah2_mbpp_plus_seed42/canonical/mbpp_tah_engine/20261204T200444+0000/code_solutions.eval_results.json",
+          "sha256": "215da4d85b42159e98492108432a6daf5af8786f2bf2b31e869aeab647fb7cea"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_tah2_mbpp_plus_seed42/canonical/mbpp_tah_engine/20261204T200444+0000/samples.jsonl",
+          "sha256": "faeb1b65202eaf0ee7cc2dca38edad66f3b04c575b3104349817a1418d79648a"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_tah2_mbpp_plus_seed1234/canonical/mbpp_tah_engine/20261205T065115+0000/detailed_results.csv",
+          "sha256": "50b4ff765a3f9343d1703cddb3297c2a849476b710faf992299bd199a637dd23"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_tah2_mbpp_plus_seed1234/canonical/mbpp_tah_engine/20261205T065115+0000/evaluation_stats.csv",
+          "sha256": "5c679030cc52be1e69f9c60270fb32d9deae6a9adea9b3d222d02177466dd486"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_tah2_mbpp_plus_seed1234/canonical/mbpp_tah_engine/20261205T065115+0000/code_solutions.eval_results.json",
+          "sha256": "4306d4a141139e7db9719960d6ccefd57137e26e006e305c4f515e852d53fa9a"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_tah2_mbpp_plus_seed1234/canonical/mbpp_tah_engine/20261205T065115+0000/samples.jsonl",
+          "sha256": "8e2348f6934a6525371b8f1fdea604e53507099bcbabfd3a8d4267bb640adf23"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_tah2_mbpp_plus_seed2024/canonical/mbpp_tah_engine/20261205T173632+0000/detailed_results.csv",
+          "sha256": "6cc785ff3bc87b9d0a2324e0726ca955dee33713d02d516e3cababcf1c2276d6"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_tah2_mbpp_plus_seed2024/canonical/mbpp_tah_engine/20261205T173632+0000/evaluation_stats.csv",
+          "sha256": "1f631c2c67df6d48e000f7afbfdc7a5313967de264cbb703e8c8433909b771b0"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_tah2_mbpp_plus_seed2024/canonical/mbpp_tah_engine/20261205T173632+0000/code_solutions.eval_results.json",
+          "sha256": "cee682483c5b22c6d6de5e2aae688a849228dfdd8f07623f130ad403ad298536"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_tah2_mbpp_plus_seed2024/canonical/mbpp_tah_engine/20261205T173632+0000/samples.jsonl",
+          "sha256": "a54657a92f012b8d50a17143f9025636bbd2d776ceb6beb86990525699e81b38"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_humaneval_plus_seed42/canonical/humaneval_tah_engine/20261205T004829+0000/detailed_results.csv",
+          "sha256": "5ecee3bec051bc4ca4c118ad0baaf0f0205c19c1235fc5b30ddf3601eff44c2c"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_humaneval_plus_seed42/canonical/humaneval_tah_engine/20261205T004829+0000/evaluation_stats.csv",
+          "sha256": "6c0665e017d9b59b37305fb8d8749b108989ee5c6929c3c3d3370562807caabe"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_humaneval_plus_seed42/canonical/humaneval_tah_engine/20261205T004829+0000/code_solutions.eval_results.json",
+          "sha256": "38e41163cfc01312f56a592ff364eedd3d7a59c75d63a2a4e45c579ece1e2461"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_humaneval_plus_seed42/canonical/humaneval_tah_engine/20261205T004829+0000/samples.jsonl",
+          "sha256": "3d612b5ae1a38f2000508989285dd3e7c40fb16d647f4d9a7c6f1a59ce654f41"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_humaneval_plus_seed1234/canonical/humaneval_tah_engine/20261205T113544+0000/detailed_results.csv",
+          "sha256": "98a4a2a8f0e64e0976758edb23ce48b04e2aa6f7afc3d160bbc9733de913d417"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_humaneval_plus_seed1234/canonical/humaneval_tah_engine/20261205T113544+0000/evaluation_stats.csv",
+          "sha256": "aa2d3a92de569c74e8c815b3a17e9442da11c0a3b7bba2c3e36bcfe0aa8751e1"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_humaneval_plus_seed1234/canonical/humaneval_tah_engine/20261205T113544+0000/code_solutions.eval_results.json",
+          "sha256": "dd6f557138d7713321f068e5a3237b2762e0682413c7185b9cd89a02181963ea"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_humaneval_plus_seed1234/canonical/humaneval_tah_engine/20261205T113544+0000/samples.jsonl",
+          "sha256": "8ca0fbbc5832dced55ccf222d5ac53406eb89c2170a24cee25a6931d337f9ebe"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_humaneval_plus_seed2024/canonical/humaneval_tah_engine/20261205T221819+0000/detailed_results.csv",
+          "sha256": "405676d9cd0902fc93393d161a293c203fcf91958c0c44a2953cc5b46de766cd"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_humaneval_plus_seed2024/canonical/humaneval_tah_engine/20261205T221819+0000/evaluation_stats.csv",
+          "sha256": "92b3f20abfd8d56ef7df672c1a1004a56e2df7db2614edde35039c3c55fee5b4"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_humaneval_plus_seed2024/canonical/humaneval_tah_engine/20261205T221819+0000/code_solutions.eval_results.json",
+          "sha256": "e81227a7744ed130f0fa8e2b606a1b002a7922da34d20b3e17349c141bd09208"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_humaneval_plus_seed2024/canonical/humaneval_tah_engine/20261205T221819+0000/samples.jsonl",
+          "sha256": "ef3e226abde97d64c4a0c1df6c799a75a9d7ee2d7f7e0ab2a705c5a8c1976e05"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_mbpp_plus_seed42/canonical/mbpp_tah_engine/20261205T010115+0000/detailed_results.csv",
+          "sha256": "a818249331404d643ce3dd713b582bb875b64db741007964df5cedf699710d78"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_mbpp_plus_seed42/canonical/mbpp_tah_engine/20261205T010115+0000/evaluation_stats.csv",
+          "sha256": "18c1f4af76b68fc98b83d8f58f3376dd2baac69072589935c840700d8ef511f8"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_mbpp_plus_seed42/canonical/mbpp_tah_engine/20261205T010115+0000/code_solutions.eval_results.json",
+          "sha256": "37f31603c017c99fc64089400203b440aa93f48edcd7af7df265a7ea0311e40a"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_mbpp_plus_seed42/canonical/mbpp_tah_engine/20261205T010115+0000/samples.jsonl",
+          "sha256": "b8861fb655b9b3522b8ebbb803cf8cf46a8cd779b4b1d127e2cd82215fe1ffa9"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_mbpp_plus_seed1234/canonical/mbpp_tah_engine/20261205T114836+0000/detailed_results.csv",
+          "sha256": "44a9a05543b6c9cea615178cc89e1144c91cf504c51aa78bbc6b240fc0119bc6"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_mbpp_plus_seed1234/canonical/mbpp_tah_engine/20261205T114836+0000/evaluation_stats.csv",
+          "sha256": "b87aa78ca9298b43f056dac6216a38b3673ba4ed09436990d82beae6433684a5"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_mbpp_plus_seed1234/canonical/mbpp_tah_engine/20261205T114836+0000/code_solutions.eval_results.json",
+          "sha256": "431ae3d662f843404fc959b4658862a7e53a67bdbee69eabcfe4cff8a1cda866"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_mbpp_plus_seed1234/canonical/mbpp_tah_engine/20261205T114836+0000/samples.jsonl",
+          "sha256": "b6f23742a6399632d3c36b468725912b8216303366deee17cb9d635716194cdb"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_mbpp_plus_seed2024/canonical/mbpp_tah_engine/20261205T223158+0000/detailed_results.csv",
+          "sha256": "da785cb5c522e0c6326ca660a337bb763356019f7773c558aafe77bd76f9012e"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_mbpp_plus_seed2024/canonical/mbpp_tah_engine/20261205T223158+0000/evaluation_stats.csv",
+          "sha256": "5daa70574f82c29923f6483ee9a8640bf37c1c4733abf27a93fa80f3c3011c1e"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_mbpp_plus_seed2024/canonical/mbpp_tah_engine/20261205T223158+0000/code_solutions.eval_results.json",
+          "sha256": "343a75638bc43854609382a3c2deacebbef23fda7b85c4ea448f82b6b3de59e7"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_mbpp_plus_seed2024/canonical/mbpp_tah_engine/20261205T223158+0000/samples.jsonl",
+          "sha256": "ffa97e8c0c9bb070db59307a604f931caf54148833a8395ece4a4888f64bbe96"
+        }
+      ]
+    },
+    "calibration/matched_rate.json": {
+      "bytes": 3309,
+      "purpose": "Bisection of the router threshold on 256 held-out validation questions generated by both checkpoints: decider rate, every threshold tried, chosen threshold (decider threshold 0.85 and 0.9).",
+      "sha256": "ce52a6d6129f3f0911051f2b14aea7dab0b0c6bd272b10d015daf94276ed0016",
+      "sources": [
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/calibration085/threshold.json",
+          "sha256": "231a3f0396f4e57ed36f6c65035a8233b1ec97f1be6b83112bde342505de7ca0"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/calibration/threshold.json",
+          "sha256": "3e941333a9a0f08a76a4084a0edbf07b675720be92639a979ea1a84b1aedd3c8"
+        }
+      ]
+    },
+    "export/export.json": {
+      "bytes": 704,
+      "purpose": "Export report of the router checkpoint (bfloat16 threshold, rates, float32 vs bfloat16 agreement).",
+      "sha256": "51d98d61fa02ca2a202c05ea67220c882cb57629cb84557e491607d543783dc6",
+      "sources": [
+        {
+          "path": "models/TaH-plus-0.6B-bandit-v2/export.json",
+          "sha256": "6611b5ea31cc35e2bb1d16c35113e4e14765480a63340b0acf03adc5e3c25d3b"
+        }
+      ]
+    },
+    "export/parity.json": {
+      "bytes": 299,
+      "purpose": "Engine parity of the exported checkpoint (research/bandit_router/parity_engine.py compare on 16 held-out problems).",
+      "sha256": "6e6c942a079b9f131773e4d8fb5720751579b06cf07f095595345f3b6c05860a",
+      "sources": [
+        {
+          "path": "/mnt/windows/TaH-data/math10k_v2_20261203/parity/parity.json",
+          "sha256": "bd6e16acdfc7d82ced5c4b2133e65e5cdd733ad7b1fcdc98010a727b11ab3088"
+        }
+      ]
+    },
+    "offline/test.json": {
+      "bytes": 6687,
+      "purpose": "Held-out next-token evaluation (1,000 problems): baselines, matched-budget rows and the comparisons used in the chapter, and the selected training run.",
+      "sha256": "a5854c9e931051d87b53db92383eadf92f86aeb3256dab13e3b95898ee397089",
+      "sources": [
+        {
+          "path": "/mnt/windows/TaH-data/math10k_v2_20261203/evaluation/test.json",
+          "sha256": "fcf9c02b20ab4ed5a947cd7ebdccf8ee6138cb500bea8e9d15240a06c226a875"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/math10k_v2_20261203/train/decider_warm_teacher_logistic/summary.json",
+          "sha256": "82542efbb2a4abb640b8a42804874c48286bee4445b1b6b9a21ca20d2709b80d"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/math10k_v2_20261203/packed/packed.json",
+          "sha256": "904a2f15ee9e30386adff5ce6ed38e1fb356ecd84ae0696d778b64767d39b6a6"
+        }
+      ]
+    },
+    "runtimes.json": {
+      "bytes": 442,
+      "purpose": "Logged durations of the training-side stages.",
+      "sha256": "4cb52c581c8d0a4497251c4ca1952cdeec751493d8f45f3314a5f39723f2ef52",
+      "sources": [
+        {
+          "path": "research/bandit_router/math10k_v2_20261203/RESULTS.md",
+          "sha256": "83a9534cdb360a1c814e8f93f5369fa7cc7efdc0bc5ac13857d4c16a38c8e2cc"
+        }
+      ]
+    },
+    "threshold/authors.json": {
+      "bytes": 2214,
+      "purpose": "Decider thresholds of the authors' published TaH+ 0.6B eval configs and their MATH500 run (two-pass tokens, answers at the cap, accuracy by their grader and regraded with ours).",
+      "sha256": "79afa4e6bc32a11f9f2abb1410d6a3b7c7896e3298672e6e5351c56bd32268eb",
+      "sources": [
+        {
+          "path": "models/TaH-plus-0.6B/eval_results/aime25_tah/20260121_071749/eval_tah.yaml",
+          "sha256": "6b862dade924880dc8d6c2d552eb834ac9f1b53968ca3281c6322cfd36fa5299"
+        },
+        {
+          "path": "models/TaH-plus-0.6B/eval_results/amc23_tah/20260119_001241/eval_tah_re8.yaml",
+          "sha256": "3ab841112aa25aa3dbdc5b0e67f2370c2132000beb0560b182c0ff541d607e43"
+        },
+        {
+          "path": "models/TaH-plus-0.6B/eval_results/gpqa_tah/20260119_011020/eval_tah_re2.yaml",
+          "sha256": "013d114bdac495fefc696fd301128d9585ac304a19e5128285b74a3bda114aaa"
+        },
+        {
+          "path": "models/TaH-plus-0.6B/eval_results/gsm8k_tah/20260121_080455/eval_tah.yaml",
+          "sha256": "6111f8706644a9f7fe8448bd69ea7f79379bfaa7b63df780af6039de5e8a5c94"
+        },
+        {
+          "path": "models/TaH-plus-0.6B/eval_results/humaneval_tah/20260124_021708/eval_tah.yaml",
+          "sha256": "bbf87697f268655f980fe84ee3f8980c2eae8a502d7e97a8e931aec8687a68ad"
+        },
+        {
+          "path": "models/TaH-plus-0.6B/eval_results/math500_tah/20260118_194442/eval_tah_re1.yaml",
+          "sha256": "f91fa82ccb11f558cf7027c4c029dfcb29c5ed814e917aa9087a4d55eb2f8374"
+        },
+        {
+          "path": "models/TaH-plus-0.6B/eval_results/mbpp_tah/20260124_002349/eval_tah.yaml",
+          "sha256": "bbf87697f268655f980fe84ee3f8980c2eae8a502d7e97a8e931aec8687a68ad"
+        },
+        {
+          "path": "models/TaH-plus-0.6B/eval_results/mmlu_stem_tah/20260119_024422/eval_tah_4k_re1.yaml",
+          "sha256": "f340a9a539cc34840d792f6214957348c511fce53ce6cf5f0f619a226c227dda"
+        },
+        {
+          "path": "models/TaH-plus-0.6B/eval_results/olympiadbench_tah/20260121_051616/eval_tah.yaml",
+          "sha256": "87713140fc33502d9f82c32b2058c50ce3abe00457f2b8b57c710cbb1fe6af7d"
+        },
+        {
+          "path": "models/TaH-plus-0.6B/eval_results/math500_tah/20260118_194442/evaluation_stats.csv",
+          "sha256": "51ddc06d6d8849054c757d8c28dc7aebaf93d0b88ae8626516ff039fd092a8c3"
+        },
+        {
+          "path": "models/TaH-plus-0.6B/eval_results/math500_tah/20260118_194442/iter_count_distribution.csv",
+          "sha256": "25044f30c2a6fcf27eb6b030f85314ab857333331d8d8203fd36119e71e317a6"
+        },
+        {
+          "path": "models/TaH-plus-0.6B/eval_results/math500_tah/20260118_194442/samples.jsonl",
+          "sha256": "3a5a3e2a2d10a35e2aec770b8e851b4795ec1bd17f2f9e6392b8531697f2c1f0"
+        }
+      ]
+    }
+  },
+  "seeds": [
+    42,
+    1234,
+    2024
+  ],
+  "working_tree_note": "The router code of this chapter (research/bandit_router) was uncommitted at curation; the commit above is the last committed state."
+}

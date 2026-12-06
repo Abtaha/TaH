@@ -1,0 +1,25 @@
+{
+  "bf16_vs_float32": {
+    "decision_disagreement": 0.0001084354953491129,
+    "max_abs_probability_difference": 0.011537492275238037
+  },
+  "held_out": {
+    "continue_fraction": 0.020697154104709625,
+    "token_nll": 0.6644557118415833
+  },
+  "held_out_imitation": {
+    "continue_fraction": 0.02081710658967495,
+    "token_nll": 0.6675518155097961
+  },
+  "imitation_continue_fraction_validation": 0.020277436822652817,
+  "threshold": 0.484375,
+  "threshold_dtype": "bfloat16",
+  "validation": {
+    "continue_fraction": 0.020382730290293694,
+    "token_nll": 0.664320170879364
+  },
+  "validation_imitation": {
+    "continue_fraction": 0.020277436822652817,
+    "token_nll": 0.6669886708259583
+  }
+}
