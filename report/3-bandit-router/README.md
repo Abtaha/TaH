@@ -4,7 +4,7 @@
 
 ## Summary
 
-TaH+ is a language model that can give a token a **second pass** through its layers when the token looks hard; a small network, the **decider**, chooses which tokens get one. We trained a replacement decider (the **router**) on 10,000 math problems with a learned notion of "where would a second pass have helped", warm-started from the checkpoint's own decider. On 1,000 new problems and at the same share of second passes (2.08%), it lowers the model's next-token loss by **0.46%** (95% interval excludes zero), against a ceiling of about 2.7% for a teacher-informed oracle. Exported as a checkpoint and run in the engine at the same second-pass share on the nine benchmarks of the R2 protocol (three seeds), the router does **not** improve accuracy: the nine-benchmark average is 33.92% against the decider's 34.11% (difference -0.19 pp, 95% CI [-1.08, +0.69]); no benchmark differs significantly after correcting for nine comparisons. The only robust effect is a loss on MBPP+ written without reasoning (-3.88 pp), the benchmark furthest from the math training data. The offline token-loss gain therefore does not carry over to answer accuracy at this size and operating point. The base model also remains 3.9 pp below the paper on MATH500.
+TaH+ is a language model that can give a token a **second pass** through its layers when the token looks hard; a small network, the **decider**, chooses which tokens get one. We trained a replacement decider (the **router**) on 10,000 math problems with a learned notion of "where would a second pass have helped", warm-started from the checkpoint's own decider. On 1,000 new problems and at the same share of second passes (2.08%), it lowers the model's next-token loss by **0.46%** (95% interval excludes zero), against a ceiling of about 2.7% for a teacher-informed oracle. Exported as a checkpoint and run in the engine at the same second-pass share on the nine benchmarks of the R2 protocol (three seeds), the router does **not** improve accuracy: the nine-benchmark average is 33.92% against the decider's 34.11% (difference -0.19 pp, 95% CI [-1.08, +0.69]); no benchmark differs significantly after correcting for nine comparisons. The only robust effect is a loss on MBPP+ written without reasoning (-3.88 pp), the benchmark furthest from the math training data. The offline token-loss gain therefore does not carry over to answer accuracy at this size and operating point. Two further analyses show why there was little to gain. Switching the second pass off entirely changes accuracy by -1.1 pp on GSM8K and -0.4 pp on MATH500 (one seed, within noise), so at this size the decider itself adds about nothing that a better decider could improve on; switching it on for every token collapses MATH500 accuracy to 2.0% (first 100 problems). Token by token, a second pass helps on only 15.0% of tokens, and even on the tokens the decider, the router or a teacher oracle choose it helps only about 62.1–63.6% of the time. The base model also remains 3.9 pp below the paper on MATH500.
 
 ## What was done
 
@@ -23,6 +23,7 @@ TaH+ is a language model that can give a token a **second pass** through its lay
 | Rule | Tokens with a second pass | Token loss (NLL) | Loss reduction vs decider (negative = worse) |
 | --- | --- | --- | --- |
 | Always one pass | 0.00% | 0.6761 | -1.28% |
+| Always two passes | 100.00% | 2.0944 | -213.75% |
 | Entropy rule (continue when the next token is most uncertain) | 2.08% | 0.6710 | -0.51% |
 | Checkpoint decider (baseline, "imitation") | 2.08% | 0.6676 | baseline |
 | Trained router (decider-shaped, warm-started) | 2.08% | 0.6645 | +0.46% |
@@ -137,13 +138,70 @@ Differences are router minus decider in percentage points; CIs are paired proble
 
 **Reproduce:** `./reproduce.sh benchmarks SEED` for each seed (10.7–10.8 h per seed, about 32 h for three, one RTX 3090), then `./reproduce.sh curate`; writes `data/benchmarks/`.
 
+### 6. What a second pass is worth: fixed depth
+
+*Question: does the second pass help answers at all?* The same checkpoint was run with its decider forced to one answer: **always one pass** (threshold 1.0; a probability is never above 1) and **always two passes** (threshold −1.0; every token gets a second pass, and two is the maximum). Everything else is as in section 5, seed 42 only, so each row pairs problem by problem with the decider and router runs of seed 42 (one answer per problem; the CI is the paired bootstrap over problems). Always one pass ran on GSM8K and MATH500. Always two passes ran on the first 100 MATH500 problems only, and the last block scores every rule on those problems: nearly all its answers run to the token limit, and with two cache entries per token the engine had to keep fewer answers in flight (8 instead of up to 64), so the full 500 would have taken more than 5 hours; a first attempt on all 500 was stopped after 86 answers, 2 of them correct. **Model passes per answer** counts the token positions the model computed, a second pass counting twice: the compute an answer costs. Wall time is for the whole benchmark on one RTX 3090 with the same engine settings, except that always two passes kept at most 8 answers in flight.
+
+| Benchmark | Rule | Tokens with a second pass (%) | Accuracy (%) | vs decider (pp, 95% CI) | Answer length (tokens) | Answers at the cap (%) | Model passes per answer | Wall time (min) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| GSM8K | Always one pass (threshold 1.0) | 0.00 | 64.1 | -1.1 [-3.6, +1.3] | 1,873 | 22 | 1,873 | 18 |
+| GSM8K | Checkpoint decider (threshold 0.85) | 5.89 | 65.3 | baseline | 1,855 | 18 | 1,964 | 19 |
+| GSM8K | Router (matched share) | 6.11 | 67.6 | +2.4 [-0.2, +4.9] | 1,815 | 17 | 1,926 | 19 |
+| MATH500 | Always one pass (threshold 1.0) | 0.00 | 48.4 | -0.4 [-4.4, +3.6] | 5,077 | 43 | 5,077 | 36 |
+| MATH500 | Checkpoint decider (threshold 0.85) | 4.48 | 48.8 | baseline | 4,998 | 38 | 5,222 | 36 |
+| MATH500 | Router (matched share) | 4.56 | 49.2 | +0.4 [-3.6, +4.6] | 5,073 | 39 | 5,305 | 37 |
+| MATH500, first 100 | Always one pass (threshold 1.0) | 0.00 | 54.0 | +0.0 [-9.0, +10.0] | 4,766 | 41 | 4,766 | part of the full run |
+| MATH500, first 100 | Checkpoint decider (threshold 0.85) | 4.75 | 54.0 | baseline | 4,484 | 35 | 4,697 | part of the full run |
+| MATH500, first 100 | Router (matched share) | 4.85 | 55.0 | +1.0 [-7.0, +10.0] | 4,770 | 32 | 5,001 | part of the full run |
+| MATH500, first 100 | Always two passes (threshold -1.0) | 100.00 | 2.0 | -52.0 [-62.0, -42.0] | 8,114 | 97 | 16,233 | 68 |
+
+Switching the second pass **off** changes little: always one pass scores 64.1% on GSM8K and 48.4% on MATH500 against the decider's 65.3% and 48.8% (-1.1 pp [-3.6, +1.3] and -0.4 pp [-4.4, +3.6]), although the decider gives 5.9% and 4.5% of tokens a second pass. That second pass is cheap at this share: it adds the same few percent of model passes per generated token, and the wall time of a whole benchmark is the same to within a minute. At this model size and budget the whole effect of the decider on accuracy is within the noise of one seed, which bounds what a better decider can add: the router's gains of section 5 (about one point on these two benchmarks) are of the same order as the decider's own. Switching it **on everywhere** breaks the model: on the first 100 MATH500 problems always two passes answers 2.0% correctly against 54.0% for the decider (-52.0 pp [-62.0, -42.0]), and 97% of its answers stop at the token limit (35% for the decider): the text loses its thread and rarely reaches an answer. This matches the offline result (section 7): a second pass is harmful on most tokens and useful only on a few.
+
+**Reproduce:** `./reproduce.sh fixed_depth` (about 2.0 h for the three runs, one RTX 3090), then `./reproduce.sh curate`; writes `data/fixed_depth/`.
+
+### 7. When a second pass helps (offline)
+
+*Question: on which tokens does a second pass help, and do the decider and the router pick them?* Under teacher forcing (section 1) every held-out reference token (2.56M) has its loss after one pass and after two. A second pass **helps** a token when it lowers that loss; the **gain** is the drop in loss (in nats; negative means it got worse). A token is **top-1** when the reference token is the model's single most likely choice; **right → wrong** counts tokens that were top-1 after one pass and are not after two (the model "talks itself out of" the right word), **wrong → right** the reverse. The lower block repeats this on the sampled rows (the tokens that carry the router's inputs) for four rules at the decider's share of second passes.
+
+| Tokens | Share of tokens (%) | Second pass helps (%) | Mean gain (nats) | Reference token is top-1: one → two passes (%) | Right → wrong (%) | Wrong → right (%) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Every token | 100.00 | 15.0 | -1.42 | 85.0 → 43.6 | 49.8 | 8.3 |
+| Tokens the decider sends to a second pass | 2.07 | 62.1 | +0.41 | 42.2 → 50.1 | 16.7 | 24.6 |
+| Decider (sampled rows) | 2.08 | 62.3 | +0.41 | 41.9 → 50.1 | 16.6 | 24.8 |
+| Trained router, same share | 2.08 | 62.2 | +0.56 | 35.3 → 42.2 | 19.1 | 25.9 |
+| Entropy rule, same share | 2.08 | 56.8 | +0.25 | 26.0 → 29.7 | 16.7 | 20.4 |
+| Teacher oracle, same share | 2.08 | 63.6 | +1.27 | 35.9 → 41.7 | 34.2 | 40.0 |
+
+A second pass applied everywhere is destructive: it helps only 15.0% of tokens, and the reference token stays the top choice on 43.6% of tokens instead of 85.0% (49.8% go right → wrong, 8.3% wrong → right; in loss, 0.68 → 2.09 nats, section 1). The decider is therefore doing most of the work by choosing: on its tokens a second pass helps 62.1% of the time (mean gain +0.41 nats; 24.6% wrong → right against 16.7% right → wrong). The router picks a different set (only 51% of its tokens are also the decider's) with a larger mean gain (+0.56 nats) but the **same** chance of helping (62.2%), and even the teacher oracle, which sees the teacher's verdict, helps only 63.6% of its tokens. The second pass is a noisy intervention: picking where it helps on average does not make it reliably help, which limits what any decider can gain.
+
+By how uncertain the model is after one pass (entropy of its next-token distribution, split into ten equal-count groups):
+
+| Entropy decile | Entropy after one pass (nats) | Decider sends to a second pass (%) | Second pass helps (%) | Mean gain (nats) | Top-1 after one pass (%) | Right → wrong (%) | Wrong → right (%) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1.2e-10–5.4e-07 | 0.00 | 0.0 | -0.63 | 100.0 | 17.5 | 0.0 |
+| 2 | 5.4e-07–3.6e-06 | 0.00 | 0.1 | -0.99 | 100.0 | 29.9 | 0.0 |
+| 3 | 3.6e-06–1.8e-05 | 0.00 | 0.4 | -1.28 | 99.9 | 40.3 | 0.1 |
+| 4 | 1.8e-05–0.0001 | 0.01 | 0.9 | -1.66 | 99.6 | 51.0 | 0.3 |
+| 5 | 0.0001–0.00069 | 0.05 | 2.0 | -2.19 | 98.6 | 64.1 | 1.1 |
+| 6 | 0.00069–0.0055 | 0.24 | 5.9 | -2.76 | 94.9 | 76.2 | 3.6 |
+| 7 | 0.0055–0.043 | 0.68 | 15.0 | -2.92 | 86.3 | 78.1 | 9.4 |
+| 8 | 0.043–0.23 | 1.49 | 28.3 | -1.78 | 72.6 | 68.0 | 17.9 |
+| 9 | 0.23–0.66 | 2.91 | 44.0 | -0.17 | 57.6 | 47.3 | 26.5 |
+| 10 | 0.66–4.5 | 15.30 | 53.4 | +0.20 | 40.5 | 25.1 | 24.3 |
+
+The mean gain is positive only in decile(s) 10 (entropy above 0.66 nats), where the decider already sends 15.3% of tokens and a second pass helps 53.4% of the time. On confident tokens a second pass almost never helps and often turns a right top choice into a wrong one; the decider rightly avoids them. Top-1 is read from stored probabilities to within 0.02 nats.
+
+**Reproduce:** `./reproduce.sh second_pass` (`second_pass_analysis.py` on the held-out pack of `train`; under a minute, CPU); writes `data/offline/second_pass.json`.
+
 ## Limitations and negative results
 
 - **No accuracy gain at matched budget.** The average difference (-0.19 pp) is indistinguishable from zero and slightly negative; the CI rules out an average gain above about 0.69 pp, not smaller ones.
 - **The offline loss gain does not transfer.** A 0.46% lower token loss under teacher forcing did not become more correct answers in free generation; the first measures one-step prediction on fixed reference text, the second a long chain of the model's own choices.
 - **Math-only training and calibration, and a drop out of domain.** Router and threshold saw only math. On code written without reasoning (harness prompt MBPP+) accuracy falls by 3.88 pp, in every seed.
 - **Budget not matched outside math.** The realized second-pass share differs on code (+0.75 to +1.05 pp), GPQA-Diamond and MMLU-STEM (-0.87 and -1.53 pp), so the comparison there is not at equal compute.
-- **One operating point and one size.** Only threshold 0.85 and the 0.6B model were tested; other budgets were checked offline only, where the router's advantage disappears near 20%.
+- **One operating point and one size.** Only threshold 0.85 and the 0.6B model were tested with the router; other budgets were checked offline only, where the router's advantage disappears near 20%.
+- **Fixed-depth baselines are one seed**; always two passes covers only the first 100 MATH500 problems.
+- **No entropy rule on the benchmarks.** The entropy rule was compared offline only; the engine has no entropy decider.
 - **Base below the paper.** The decider's MATH500 accuracy is 47.9%, 3.9 pp below the paper's 51.8%, although its second-pass share matches the authors'; the cause is not identified.
 - The unadjusted OlympiadBench loss is a hint of harm on hard problems, not a finding (Holm 0.245). The 0.9-threshold remarks come from a partial exploratory run kept outside `data/`.
 
@@ -158,6 +216,8 @@ From the repository root: `python report/3-bandit-router/analyze.py` (tables and
 | Export and parity table | `export`, `parity` | `export_decider.py`; `engine_run collect` on 16 held-out problems + `parity_engine.py compare` | minutes, CPU; a few minutes, GPU | `export/export.json`, `export/parity.json` |
 | Matched-share calibration | `calibrate` | `calibrate_generation.py --low 0.3 --high 0.484375 --steps 5` | about 50 min, GPU | `calibration/matched_rate.json` |
 | Operating-point and benchmark tables, figure | `benchmarks SEED` | `run_protocol.py run` + `merge` for 11 groups x {base, router} | 10.7–10.8 h per seed, one RTX 3090 | `benchmarks/`, `threshold/authors.json` |
+| Fixed-depth table | `fixed_depth` | `run_protocol.py run` + `merge`: always1 on GSM8K and MATH500, always2 on MATH500, seed 42 | about 2.0 h, one RTX 3090 | `fixed_depth/` |
+| Second-pass tables | `second_pass` | `second_pass_analysis.py` on the held-out pack | under a minute, CPU | `offline/second_pass.json` |
 | All tables | `curate` | `scripts/curate.py`, then `analyze.py` | under a minute, CPU | `data/` |
 
-Data (`data/`, 10 files with source paths and SHA256 in `MANIFEST.json`, which also records checkpoint hashes, environment versions and the git commit): `benchmarks/samples.csv.xz` (one row per answer: decider or router, seed, group, problem, correctness, tokens, tokens with a second pass, whether the answer hit the token limit), `benchmarks/runs.json` (settings, thresholds, config hashes, dates, wall time per run), `benchmarks/paper.json` (published TaH+ 0.6B scores), `threshold/authors.json` (the authors' thresholds and MATH500 run), `calibration/matched_rate.json`, `offline/test.json`, `export/export.json`, `export/parity.json`, `runtimes.json` (logged durations of the training-side stages).
+Data (`data/`, 13 files with source paths and SHA256 in `MANIFEST.json`, which also records checkpoint hashes, environment versions and the git commit): `benchmarks/samples.csv.xz` (one row per answer: decider or router, seed, group, problem, correctness, tokens, tokens with a second pass, whether the answer hit the token limit), `benchmarks/runs.json` (settings, thresholds, config hashes, dates, wall time per run), `benchmarks/paper.json` (published TaH+ 0.6B scores), `threshold/authors.json` (the authors' thresholds and MATH500 run), `calibration/matched_rate.json`, `offline/test.json`, `offline/second_pass.json` (per-token effect of a second pass: every token, decider's tokens, entropy deciles, four rules on the sampled rows), `fixed_depth/samples.csv.xz` and `fixed_depth/runs.json` (always one / always two passes, same columns as the benchmark files), `export/export.json`, `export/parity.json`, `runtimes.json` (logged durations of the training-side stages).

@@ -1,0 +1,122 @@
+{
+  "repo_root_note": "model and config paths are relative to the repository root",
+  "runs": {
+    "always1_gsm8k_seed42": {
+      "attempts": [
+        {
+          "attempt": "0001-initial",
+          "finished_utc": null,
+          "started_utc": "2026-12-06T11:54:41+00:00",
+          "status": "started"
+        },
+        {
+          "attempt": "0002-resume-sample-0",
+          "finished_utc": "2026-12-06T12:16:09+00:00",
+          "started_utc": "2026-12-06T11:58:08+00:00",
+          "status": "complete"
+        }
+      ],
+      "backend": "tah_engine",
+      "code_prompt": "harness",
+      "code_without_graded_solution": 0,
+      "completed_samples": 1319,
+      "created_utc": "2026-12-06T11:54:41+00:00",
+      "dataset": "gsm8k",
+      "dtype": "bfloat16",
+      "eval_config_sha256": "92618d1902ae2455f248d9afc4eb4104fc3d0860f22a0019a9131d2801719ba5",
+      "expected_samples": 1319,
+      "group": "gsm8k",
+      "max_new_tokens": 4096,
+      "merged_utc": "2026-12-06T12:16:10+00:00",
+      "model": "models/TaH-plus-0.6B",
+      "problems": 1319,
+      "protocol": "fixed_depth_always1_gsm8k",
+      "protocol_config": "research/bandit_router/eval/fixed_depth/protocols/always1/gsm8k.yaml",
+      "protocol_config_sha256": "9ebb67fb628f5e68174b418869b882e080a7b315aa78ac4920edc9630aa076de",
+      "repeat_size": 1,
+      "samples": 1319,
+      "seed": 42,
+      "temperature": 0.6,
+      "threshold": 1.0,
+      "top_k": 20,
+      "top_p": 0.95,
+      "wall_seconds": 1081.0,
+      "who": "always1"
+    },
+    "always1_math500_seed42": {
+      "attempts": [
+        {
+          "attempt": "0001-initial",
+          "finished_utc": "2026-12-06T10:57:56+00:00",
+          "started_utc": "2026-12-06T10:22:23+00:00",
+          "status": "complete"
+        }
+      ],
+      "backend": "tah_engine",
+      "code_prompt": "harness",
+      "code_without_graded_solution": 0,
+      "completed_samples": 500,
+      "created_utc": "2026-12-06T10:22:23+00:00",
+      "dataset": "math500",
+      "dtype": "bfloat16",
+      "eval_config_sha256": "92618d1902ae2455f248d9afc4eb4104fc3d0860f22a0019a9131d2801719ba5",
+      "expected_samples": 500,
+      "group": "math500",
+      "max_new_tokens": 8192,
+      "merged_utc": "2026-12-06T10:57:58+00:00",
+      "model": "models/TaH-plus-0.6B",
+      "problems": 500,
+      "protocol": "fixed_depth_always1_math500",
+      "protocol_config": "research/bandit_router/eval/fixed_depth/protocols/always1/math500.yaml",
+      "protocol_config_sha256": "a5dd90a74d490ae0ddea18a8a0addb25f7bf81642e2ddd7d03cd0fbe749ae002",
+      "repeat_size": 1,
+      "samples": 500,
+      "seed": 42,
+      "temperature": 0.6,
+      "threshold": 1.0,
+      "top_k": 20,
+      "top_p": 0.95,
+      "wall_seconds": 2133.0,
+      "who": "always1"
+    },
+    "always2_math500_seed42": {
+      "attempts": [
+        {
+          "attempt": "0001-initial",
+          "finished_utc": "2026-12-06T13:24:27+00:00",
+          "started_utc": "2026-12-06T12:16:14+00:00",
+          "status": "complete"
+        }
+      ],
+      "backend": "tah_engine",
+      "code_prompt": "harness",
+      "code_without_graded_solution": 0,
+      "completed_samples": 100,
+      "created_utc": "2026-12-06T12:16:14+00:00",
+      "dataset": "math500",
+      "dtype": "bfloat16",
+      "eval_config_sha256": "62c1304c9367f91781a3b094d6c37561b8ea78e000092c63023ee61436bc25ca",
+      "expected_samples": 100,
+      "group": "math500",
+      "max_new_tokens": 8192,
+      "merged_utc": "2026-12-06T13:24:27+00:00",
+      "model": "models/TaH-plus-0.6B",
+      "problems": 100,
+      "protocol": "fixed_depth_always2_math500",
+      "protocol_config": "research/bandit_router/eval/fixed_depth/protocols/always2/math500.yaml",
+      "protocol_config_sha256": "3e441db0ccafbc8b8c75fc4adfdccc0c07b10d50971636d4a68113ceab17c53c",
+      "repeat_size": 1,
+      "samples": 100,
+      "seed": 42,
+      "temperature": 0.6,
+      "threshold": -1.0,
+      "top_k": 20,
+      "top_p": 0.95,
+      "wall_seconds": 4093.0,
+      "who": "always2"
+    }
+  },
+  "seeds": [
+    42
+  ]
+}

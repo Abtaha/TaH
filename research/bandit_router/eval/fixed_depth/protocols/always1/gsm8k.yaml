@@ -1,0 +1,12 @@
+name: fixed_depth_always1_gsm8k
+description: The gsm8k group of protocol_paper.yaml (qwen3_0.6) with every token at depth 1
+  (TaH+ 0.6B checkpoint, decider threshold 1.0).
+eval_config: ../../eval_tah_always1.yaml
+backends:
+- tah_engine
+groups:
+- name: gsm8k
+  datasets:
+  - gsm8k
+  repeat_size: 1
+  max_new_tokens: 4096

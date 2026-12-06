@@ -1,6 +1,6 @@
 {
-  "archive_git_commit": "e14c8cfa8618587e4059828215a40616139f3460",
-  "archived_utc": "2026-12-06T09:41:29Z",
+  "archive_git_commit": "a69d59eac93e2f4ed7c09fe60967b8506b22249e",
+  "archived_utc": "2026-12-06T13:26:45Z",
   "benchmark_dates_utc": {
     "first_run_created": "2026-12-04T14:19:58+00:00",
     "last_run_merged": "2026-12-05T22:40:10+00:00"
@@ -1234,6 +1234,79 @@
         }
       ]
     },
+    "fixed_depth/runs.json": {
+      "bytes": 4068,
+      "purpose": "Per-run settings, config hashes, dates and wall time of the fixed-depth runs.",
+      "sha256": "0ae6c4b599d3fe8be6a371b8a5d7140ecb581c696744f49a710b284c11258fc3",
+      "sources": [
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/fixed_depth/always1_gsm8k_seed42/protocol_state.json",
+          "sha256": "4913704e56774285f8f289de39d1fe029ddb51b8530b135e8a005bc2b74c62c8"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/fixed_depth/always1_math500_seed42/protocol_state.json",
+          "sha256": "879da86816297a37ca9f28e2be83de20732a1dd559be9d163d0bf93390fd9447"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/fixed_depth/always2_math500_seed42/protocol_state.json",
+          "sha256": "ca7e4bd68bfa3195fbd5daaad3c8afbce552a282c97d084f84962120a3bb7f03"
+        }
+      ]
+    },
+    "fixed_depth/samples.csv.xz": {
+      "bytes": 8608,
+      "purpose": "Fixed-depth baselines of the TaH+ 0.6B checkpoint, one row per answer, same columns as benchmarks/samples.csv.xz; who: always1 (decider threshold 1.0, never a second pass) or always2 (threshold -1.0, a second pass on every token).",
+      "sha256": "c619bb7f67fe3c4579b1503f3a1d62f80841995716e7750d0b90ecc458f283eb",
+      "sources": [
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/fixed_depth/always1_gsm8k_seed42/canonical/gsm8k_tah_engine/20261206T115441+0000/detailed_results.csv",
+          "sha256": "413e43373894fe2464836e93fcd44241f3d34135acddbf83ea390e760b9f9ab4"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/fixed_depth/always1_gsm8k_seed42/canonical/gsm8k_tah_engine/20261206T115441+0000/evaluation_stats.csv",
+          "sha256": "4d8d479e9af16208dfe30bac5d5a2b7f4ef843be1454b3d6cbd57bce4dd1782b"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/fixed_depth/always1_gsm8k_seed42/canonical/gsm8k_tah_engine/20261206T115441+0000/samples.jsonl",
+          "sha256": "1686f31ec07812c683bce92d0c12aa787b37149beac57c497fd1930053bde16b"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/fixed_depth/always1_math500_seed42/canonical/math500_tah_engine/20261206T102223+0000/detailed_results.csv",
+          "sha256": "9866b365f8f274487357ceb3a6aa5ca1a6e6401471dd27fc05acffe73dad5f08"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/fixed_depth/always1_math500_seed42/canonical/math500_tah_engine/20261206T102223+0000/evaluation_stats.csv",
+          "sha256": "f6604924df787204ed2e1ed546cace38d5e8cf127343d8b8daaccfd027b80a65"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/fixed_depth/always1_math500_seed42/canonical/math500_tah_engine/20261206T102223+0000/samples.jsonl",
+          "sha256": "4b330685135c3272eee5f2009f151a13550d3bfc71fddfb32bbc71f764d12020"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/fixed_depth/always2_math500_seed42/canonical/math500_tah_engine/20261206T121614+0000/TASK_0_100/detailed_results.csv",
+          "sha256": "13218ba53905b471c34821af6f2c709c1bd61a1e26c0d5c848672b5ceb6cf3e1"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/fixed_depth/always2_math500_seed42/canonical/math500_tah_engine/20261206T121614+0000/TASK_0_100/evaluation_stats.csv",
+          "sha256": "58bb90d05bd995d66f6414dfbf04197dc82f7c02eb57c4b060d15851b6f3d2e5"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/fixed_depth/always2_math500_seed42/canonical/math500_tah_engine/20261206T121614+0000/TASK_0_100/samples.jsonl",
+          "sha256": "27768bd670154c3cf5fba7eb59fd7e4936bf711285b9c4e341ba6de065524b31"
+        }
+      ]
+    },
+    "offline/second_pass.json": {
+      "bytes": 8553,
+      "purpose": "Per-token effect of a second pass on the held-out set (research/bandit_router/second_pass_analysis.py): every token, the decider's choices, entropy deciles, and the decider, router, entropy rule and teacher oracle on the sampled rows at the decider's share.",
+      "sha256": "c2f8fc4c2aad02560e441d6b66c74733954aab2e74c7302d0155c4a6131b6420",
+      "sources": [
+        {
+          "path": "/mnt/windows/TaH-data/math10k_v2_20261203/second_pass/second_pass.json",
+          "sha256": "a416f279790bc0a8f990829f721a666acd55354cf804c219758ff871d29856b7"
+        }
+      ]
+    },
     "offline/test.json": {
       "bytes": 6687,
       "purpose": "Held-out next-token evaluation (1,000 problems): baselines, matched-budget rows and the comparisons used in the chapter, and the selected training run.",
@@ -1325,5 +1398,5 @@
     1234,
     2024
   ],
-  "working_tree_note": "The router code of this chapter (research/bandit_router) was uncommitted at curation; the commit above is the last committed state."
+  "working_tree_note": "Code of this chapter added after the commit above (fixed-depth configs, second_pass_analysis.py) was uncommitted at curation; it is committed with this data."
 }

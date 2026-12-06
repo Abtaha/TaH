@@ -15,6 +15,9 @@ Outputs under data/:
   calibration/matched_rate.json  the two bisections of the router threshold (decider threshold 0.85 and 0.9)
   offline/test.json           entries of the held-out evaluation used in the chapter
   export/export.json          export report of the router checkpoint; export/parity.json engine parity check
+  fixed_depth/samples.csv.xz  one row per answer of the fixed-depth baselines (always-1 on GSM8K and MATH500, always-2 on MATH500, seed 42)
+  fixed_depth/runs.json       their per-run settings
+  offline/second_pass.json    when a second pass helps (second_pass_analysis.py on the held-out set)
 """
 import argparse
 import csv
@@ -48,6 +51,8 @@ PAPER_NAMES = dict(gsm8k='gsm8k', math500='math500', amc23='amc23', olympiadbenc
 PROTOCOLS = 'research/bandit_router/eval/paper085/protocols'
 BASE_MODEL = 'models/TaH-plus-0.6B'
 ROUTER_MODEL = 'models/TaH-plus-0.6B-bandit-v2'
+FIXED_PROTOCOLS = 'research/bandit_router/eval/fixed_depth/protocols'
+FIXED_JOBS = [('always1', 'gsm8k', 42), ('always1', 'math500', 42), ('always2', 'math500', 42)]
 
 
 def sha(b):
@@ -87,6 +92,9 @@ class Manifest:
 
 def leaf_of(run_dir):
     (leaf,) = glob.glob(str(run_dir / 'canonical' / '*' / '*') + '/')
+    tasks = glob.glob(leaf + 'TASK_*/')   # a run restricted to a problem range has one TASK_<start>_<end> level
+    if tasks:
+        (leaf,) = tasks
     return Path(leaf)
 
 
@@ -94,7 +102,7 @@ def read_csv(path):
     return list(csv.DictReader(open(path, newline='')))
 
 
-def run_record(run_dir, who, group, seed, leaf):
+def run_record(run_dir, who, group, seed, leaf, protocols=PROTOCOLS):
     """Settings and timing of one merged run: threshold, config hashes, dates, attempts."""
     status = json.loads((leaf / 'run_status.json').read_text())
     state = json.loads((run_dir / 'protocol_state.json').read_text())
@@ -104,12 +112,14 @@ def run_record(run_dir, who, group, seed, leaf):
         attempts.append(dict(attempt=command.parent.name, started_utc=c['started_at'],
                              finished_utc=c.get('finished_at'), status=c.get('status')))
     eval_config = yaml.safe_load(next(run_dir.glob('groups/*/runs/*/eval_config.yaml')).read_text())
-    protocol = yaml.safe_load((REPO / PROTOCOLS / who / f'{group}.yaml').read_text())
+    protocol = yaml.safe_load((REPO / protocols / who / f'{group}.yaml').read_text())
     spec = protocol['groups'][0]
     assert spec['datasets'] == [GROUPS[group]] and status['status'] == 'complete' and status['random_seed'] == seed
     assert status['completed_samples'] == status['expected_samples']
+    # An attempt killed before finishing (e.g. a GPU hang before its first answer) has no finish time and
+    # contributes no answers; wall time counts finished attempts.
     seconds = sum((datetime.fromisoformat(a['finished_utc']) - datetime.fromisoformat(a['started_utc'])).total_seconds()
-                  for a in attempts)
+                  for a in attempts if a['finished_utc'])
     return dict(who=who, group=group, seed=seed, dataset=GROUPS[group], protocol=status['protocol'],
                 model=rel(status['model_path']), backend=status['backend'],
                 threshold=eval_config['iter_decider_kwargs']['threshold'], dtype=eval_config['dtype'],
@@ -122,72 +132,72 @@ def run_record(run_dir, who, group, seed, leaf):
                 merged_utc=status['canonical_merge_at'], attempts=attempts, wall_seconds=seconds)
 
 
-def collect_runs(root, manifest):
+def collect_runs(root, manifest, jobs=None, protocols=PROTOCOLS):
     """Per-sample rows of all runs; correctness of code answers = base and plus EvalPlus tests pass."""
     rows, runs, sources = [], {}, []
-    for who in WHO:
-        for group, dataset in GROUPS.items():
-            for seed in SEEDS:
-                run_dir = root / f'{who}_{group}_seed{seed}'
-                leaf = leaf_of(run_dir)
-                name = f'{who}_{group}_seed{seed}'
-                record = run_record(run_dir, who, group, seed, leaf)
-                detailed = read_csv(leaf / 'detailed_results.csv')
-                stats = {r['problem_id']: r for r in read_csv(leaf / 'evaluation_stats.csv')
-                         if r['problem_id'] and not r['problem_id'].startswith('Total')}
-                sources.append(leaf / 'detailed_results.csv')
-                sources.append(leaf / 'evaluation_stats.csv')
-                code = None
-                if dataset in CODE:
-                    code_path = leaf / 'code_solutions.eval_results.json'
-                    sources.append(code_path)
-                    evaluation = json.loads(code_path.read_text())
-                    code = evaluation.get('eval', evaluation)
-                finish = {}
-                sources.append(leaf / 'samples.jsonl')
-                for line in open(leaf / 'samples.jsonl'):
-                    rec = json.loads(line)
-                    finish[(rec['id'], int(rec['sample']))] = rec['finish_reason']
-                assert len(finish) == len(detailed), name
-                seen, missing_solution = set(), 0
-                per_problem = {}
-                for r in detailed:
-                    key = (r['problem_id'], int(r['sample_idx']))
-                    assert key not in seen, f'duplicate {name} {key}'
-                    seen.add(key)
-                    if dataset in CODE:
-                        task = r['problem_id'].split('_', 1)[1]
-                        solutions = code.get(task, [])
-                        if int(r['sample_idx']) < len(solutions):
-                            s = solutions[int(r['sample_idx'])]
-                            correct = s.get('base_status') == 'pass' and s.get('plus_status') == 'pass'
-                        else:
-                            correct, missing_solution = False, missing_solution + 1
-                    else:
-                        correct = r['is_correct'] == 'True'
-                    n = int(r['pass_stat_tokens'])
-                    two = round(float(r['fraction_tokens_at_least_2_passes']) * n)
-                    assert abs(two - float(r['fraction_tokens_at_least_2_passes']) * n) < 0.01
-                    out = int(r['output_tokens'])
-                    capped = int(finish[key] == 'length')
-                    assert finish[key] in ('length', 'eos'), (name, key, finish[key])
-                    rows.append([who, seed, group, r['problem_id'], int(r['sample_idx']), int(correct), out, n, two,
-                                 capped])
-                    p = per_problem.setdefault(r['problem_id'], [0, 0, 0])
-                    p[0] += int(correct)
-                    p[1] += 1
-                    p[2] += n
-                # Cross-checks against the harness's per-problem table (non-code correctness, token counts).
-                assert set(stats) == set(per_problem), name
-                for pid, (c, count, tokens) in per_problem.items():
-                    s = stats[pid]
-                    assert count == int(float(s['total_samples'])) and tokens == int(float(s['pass_stat_tokens'])), (name, pid)
-                    if dataset not in CODE:
-                        assert c == int(float(s['correct_count'])), (name, pid)
-                record['problems'] = len(per_problem)
-                record['samples'] = len(detailed)
-                record['code_without_graded_solution'] = missing_solution
-                runs[name] = record
+    jobs = jobs or [(w, g, s) for w in WHO for g in GROUPS for s in SEEDS]
+    for who, group, seed in jobs:
+        dataset = GROUPS[group]
+        run_dir = root / f'{who}_{group}_seed{seed}'
+        leaf = leaf_of(run_dir)
+        name = f'{who}_{group}_seed{seed}'
+        record = run_record(run_dir, who, group, seed, leaf, protocols)
+        detailed = read_csv(leaf / 'detailed_results.csv')
+        stats = {r['problem_id']: r for r in read_csv(leaf / 'evaluation_stats.csv')
+                 if r['problem_id'] and not r['problem_id'].startswith('Total')}
+        sources.append(leaf / 'detailed_results.csv')
+        sources.append(leaf / 'evaluation_stats.csv')
+        code = None
+        if dataset in CODE:
+            code_path = leaf / 'code_solutions.eval_results.json'
+            sources.append(code_path)
+            evaluation = json.loads(code_path.read_text())
+            code = evaluation.get('eval', evaluation)
+        finish = {}
+        sources.append(leaf / 'samples.jsonl')
+        for line in open(leaf / 'samples.jsonl'):
+            rec = json.loads(line)
+            finish[(rec['id'], int(rec['sample']))] = rec['finish_reason']
+        assert len(finish) == len(detailed), name
+        seen, missing_solution = set(), 0
+        per_problem = {}
+        for r in detailed:
+            key = (r['problem_id'], int(r['sample_idx']))
+            assert key not in seen, f'duplicate {name} {key}'
+            seen.add(key)
+            if dataset in CODE:
+                task = r['problem_id'].split('_', 1)[1]
+                solutions = code.get(task, [])
+                if int(r['sample_idx']) < len(solutions):
+                    s = solutions[int(r['sample_idx'])]
+                    correct = s.get('base_status') == 'pass' and s.get('plus_status') == 'pass'
+                else:
+                    correct, missing_solution = False, missing_solution + 1
+            else:
+                correct = r['is_correct'] == 'True'
+            n = int(r['pass_stat_tokens'])
+            two = round(float(r['fraction_tokens_at_least_2_passes']) * n)
+            assert abs(two - float(r['fraction_tokens_at_least_2_passes']) * n) < 0.01
+            out = int(r['output_tokens'])
+            capped = int(finish[key] == 'length')
+            assert finish[key] in ('length', 'eos'), (name, key, finish[key])
+            rows.append([who, seed, group, r['problem_id'], int(r['sample_idx']), int(correct), out, n, two,
+                         capped])
+            p = per_problem.setdefault(r['problem_id'], [0, 0, 0])
+            p[0] += int(correct)
+            p[1] += 1
+            p[2] += n
+        # Cross-checks against the harness's per-problem table (non-code correctness, token counts).
+        assert set(stats) == set(per_problem), name
+        for pid, (c, count, tokens) in per_problem.items():
+            s = stats[pid]
+            assert count == int(float(s['total_samples'])) and tokens == int(float(s['pass_stat_tokens'])), (name, pid)
+            if dataset not in CODE:
+                assert c == int(float(s['correct_count'])), (name, pid)
+        record['problems'] = len(per_problem)
+        record['samples'] = len(detailed)
+        record['code_without_graded_solution'] = missing_solution
+        runs[name] = record
     return rows, runs, sources
 
 
@@ -346,6 +356,21 @@ def main():
     manifest.add('offline/test.json', jdump(off),
                  'Held-out next-token evaluation (1,000 problems): baselines, matched-budget rows and the '
                  'comparisons used in the chapter, and the selected training run.', o_sources)
+    fixed_root = root / 'r2_06b' / 'fixed_depth'
+    f_rows, f_runs, f_sources = collect_runs(fixed_root, manifest, FIXED_JOBS, FIXED_PROTOCOLS)
+    manifest.add('fixed_depth/samples.csv.xz', samples_xz(f_rows),
+                 'Fixed-depth baselines of the TaH+ 0.6B checkpoint, one row per answer, same columns as '
+                 'benchmarks/samples.csv.xz; who: always1 (decider threshold 1.0, never a second pass) or always2 '
+                 '(threshold -1.0, a second pass on every token).', f_sources)
+    manifest.add('fixed_depth/runs.json', jdump(dict(
+        seeds=[42], runs=f_runs, repo_root_note='model and config paths are relative to the repository root')),
+        'Per-run settings, config hashes, dates and wall time of the fixed-depth runs.',
+        [fixed_root / f'{w}_{g}_seed{s}' / 'protocol_state.json' for w, g, s in FIXED_JOBS])
+    sp_path = root / 'math10k_v2_20261203' / 'second_pass' / 'second_pass.json'
+    manifest.add('offline/second_pass.json', jdump(json.loads(sp_path.read_text())),
+                 'Per-token effect of a second pass on the held-out set (research/bandit_router/second_pass_analysis.py): '
+                 'every token, the decider\'s choices, entropy deciles, and the decider, router, entropy rule and '
+                 'teacher oracle on the sampled rows at the decider\'s share.', [sp_path])
     export, e_sources = export_record()
     manifest.add('runtimes.json', jdump(runtimes(off)), 'Logged durations of the training-side stages.',
                  [REPO / 'research/bandit_router/math10k_v2_20261203/RESULTS.md'])
@@ -370,8 +395,8 @@ def main():
     env['python'] = platform.python_version()
     (DATA / 'MANIFEST.json').write_bytes(jdump(dict(
         archive_git_commit=git_commit(), archived_utc=datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
-        working_tree_note='The router code of this chapter (research/bandit_router) was uncommitted at curation; '
-                          'the commit above is the last committed state.',
+        working_tree_note='Code of this chapter added after the commit above (fixed-depth configs, '
+                          'second_pass_analysis.py) was uncommitted at curation; it is committed with this data.',
         checkpoint_sha256=checkpoints, environment=env, seeds=list(SEEDS),
         benchmark_dates_utc=dict(first_run_created=min(r['created_utc'] for r in runs.values()),
                                  last_run_merged=max(r['merged_utc'] for r in runs.values())),

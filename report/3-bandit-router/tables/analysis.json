@@ -829,6 +829,164 @@
       "tokens": 42340
     }
   },
+  "fixed_depth": {
+    "gsm8k": {
+      "always1": {
+        "accuracy": 0.6413949962092494,
+        "answers": 1319,
+        "capped": 0.2221379833206975,
+        "ci": [
+          -0.03639120545868082,
+          0.01288855193328279
+        ],
+        "diff": -0.011372251705837756,
+        "length": 1872.5435936315391,
+        "passes": 1872.603487490523,
+        "problems": 1319,
+        "two_pass": 0.0,
+        "wall_minutes": 18.016666666666666
+      },
+      "base": {
+        "accuracy": 0.6527672479150872,
+        "answers": 1319,
+        "capped": 0.18043972706595907,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "diff": 0.0,
+        "length": 1854.7073540561032,
+        "passes": 1963.9120545868082,
+        "problems": 1319,
+        "two_pass": 0.05885118080464351,
+        "wall_minutes": 19.45
+      },
+      "router": {
+        "accuracy": 0.6762699014404853,
+        "answers": 1319,
+        "capped": 0.16982562547384383,
+        "ci": [
+          -0.001516300227445034,
+          0.04852160727824109
+        ],
+        "diff": 0.02350265352539803,
+        "length": 1815.0742987111448,
+        "passes": 1925.9742228961334,
+        "problems": 1319,
+        "two_pass": 0.06108342985457281,
+        "wall_minutes": 19.066666666666666
+      }
+    },
+    "math500": {
+      "always1": {
+        "accuracy": 0.484,
+        "answers": 500,
+        "capped": 0.43,
+        "ci": [
+          -0.044,
+          0.036
+        ],
+        "diff": -0.004,
+        "length": 5076.548,
+        "passes": 5076.664,
+        "problems": 500,
+        "two_pass": 0.0,
+        "wall_minutes": 35.55
+      },
+      "base": {
+        "accuracy": 0.488,
+        "answers": 500,
+        "capped": 0.376,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "diff": 0.0,
+        "length": 4998.288,
+        "passes": 5222.34,
+        "problems": 500,
+        "two_pass": 0.044791885484500193,
+        "wall_minutes": 36.38333333333333
+      },
+      "router": {
+        "accuracy": 0.492,
+        "answers": 500,
+        "capped": 0.394,
+        "ci": [
+          -0.036,
+          0.046
+        ],
+        "diff": 0.004,
+        "length": 5073.056,
+        "passes": 5304.54,
+        "problems": 500,
+        "two_pass": 0.045605356486745185,
+        "wall_minutes": 36.766666666666666
+      }
+    },
+    "math500_first100": {
+      "always1": {
+        "accuracy": 0.54,
+        "answers": 100,
+        "capped": 0.41,
+        "ci": [
+          -0.09,
+          0.1
+        ],
+        "diff": 0.0,
+        "length": 4765.72,
+        "passes": 4765.79,
+        "problems": 100,
+        "two_pass": 0.0,
+        "wall_minutes": null
+      },
+      "always2": {
+        "accuracy": 0.02,
+        "answers": 100,
+        "capped": 0.97,
+        "ci": [
+          -0.62,
+          -0.42
+        ],
+        "diff": -0.52,
+        "length": 8114.01,
+        "passes": 16233.0,
+        "problems": 100,
+        "two_pass": 1.0,
+        "wall_minutes": 68.21666666666667
+      },
+      "base": {
+        "accuracy": 0.54,
+        "answers": 100,
+        "capped": 0.35,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "diff": 0.0,
+        "length": 4483.99,
+        "passes": 4697.18,
+        "problems": 100,
+        "two_pass": 0.047523683787978804,
+        "wall_minutes": null
+      },
+      "router": {
+        "accuracy": 0.55,
+        "answers": 100,
+        "capped": 0.32,
+        "ci": [
+          -0.07,
+          0.1
+        ],
+        "diff": 0.01,
+        "length": 4770.01,
+        "passes": 5001.31,
+        "problems": 100,
+        "two_pass": 0.04848387015622511,
+        "wall_minutes": null
+      }
+    }
+  },
   "offline": {
     "ablation": {
       "bandit": {
@@ -884,6 +1042,240 @@
       "problems_worsened": 397,
       "relative_nll_reduction_percent": 0.46288007497787476
     }
+  },
+  "second_pass": {
+    "data": "/mnt/windows/TaH-data/math10k_test_v2_20261203/packed",
+    "note": "Teacher forcing on reference solutions with the decider depth history; the second pass is applied to one token at a time, earlier depths fixed.",
+    "problems": 1000,
+    "router": "/mnt/windows/TaH-data/math10k_v2_20261203/train/decider_warm_teacher_logistic/lambda_0.2.pt",
+    "sampled_rows": {
+      "budget": 0.02081710658967495,
+      "router_and_decider_overlap": 0.5087180733680725,
+      "rows": 641924,
+      "rules": {
+        "decider": {
+          "helped": 0.6226895451545715,
+          "hurt": 0.37731048464775085,
+          "mean_gain_nats": 0.41033631563186646,
+          "right_to_wrong": 0.16613036394119263,
+          "share": 0.02081710658967495,
+          "tokens": 13363,
+          "top1_after_one_pass": 0.41929206252098083,
+          "top1_after_two_passes": 0.5007109045982361,
+          "wrong_to_right": 0.24754920601844788
+        },
+        "entropy": {
+          "helped": 0.5682107210159302,
+          "hurt": 0.4317892789840698,
+          "mean_gain_nats": 0.24642479419708252,
+          "right_to_wrong": 0.16657936573028564,
+          "share": 0.02081710658967495,
+          "tokens": 13363,
+          "top1_after_one_pass": 0.25982189178466797,
+          "top1_after_two_passes": 0.29701414704322815,
+          "wrong_to_right": 0.20377160608768463
+        },
+        "router": {
+          "helped": 0.6221656799316406,
+          "hurt": 0.3778343200683594,
+          "mean_gain_nats": 0.5587728023529053,
+          "right_to_wrong": 0.1906009167432785,
+          "share": 0.02081710658967495,
+          "tokens": 13363,
+          "top1_after_one_pass": 0.3529895842075348,
+          "top1_after_two_passes": 0.4216119050979614,
+          "wrong_to_right": 0.25922322273254395
+        },
+        "teacher_oracle": {
+          "helped": 0.6355608701705933,
+          "hurt": 0.36443912982940674,
+          "mean_gain_nats": 1.2731964588165283,
+          "right_to_wrong": 0.34198907017707825,
+          "share": 0.02081710658967495,
+          "tokens": 13363,
+          "top1_after_one_pass": 0.3589014410972595,
+          "top1_after_two_passes": 0.41704708337783813,
+          "wrong_to_right": 0.40013471245765686
+        }
+      }
+    },
+    "tokens": {
+      "decider_second_pass": {
+        "helped": 0.6210490465164185,
+        "hurt": 0.37895095348358154,
+        "mean_gain_nats": 0.4058854281902313,
+        "right_to_wrong": 0.16738416254520416,
+        "share": 0.02066817879676819,
+        "tokens": 52962,
+        "top1_after_one_pass": 0.4220195710659027,
+        "top1_after_two_passes": 0.5010573863983154,
+        "wrong_to_right": 0.2464219629764557
+      },
+      "entropy_deciles": [
+        {
+          "decider_share": 0.0,
+          "decile": 1,
+          "entropy_from": 1.245202135846668e-10,
+          "entropy_to": 5.402770852924732e-07,
+          "helped": 0.00010558464418863878,
+          "hurt": 0.999569833278656,
+          "mean_gain_nats": -0.6255785226821899,
+          "right_to_wrong": 0.17487946152687073,
+          "share": 0.09979317337274551,
+          "tokens": 255719,
+          "top1_after_one_pass": 0.9998944401741028,
+          "top1_after_two_passes": 0.8251127004623413,
+          "wrong_to_right": 9.77635572780855e-05
+        },
+        {
+          "decider_share": 0.0,
+          "decile": 2,
+          "entropy_from": 5.402770852924732e-07,
+          "entropy_to": 3.5800471778202336e-06,
+          "helped": 0.0008055571815930307,
+          "hurt": 0.998501718044281,
+          "mean_gain_nats": -0.98685622215271,
+          "right_to_wrong": 0.29943376779556274,
+          "share": 0.10027941316366196,
+          "tokens": 256965,
+          "top1_after_one_pass": 0.999513566493988,
+          "top1_after_two_passes": 0.700492262840271,
+          "wrong_to_right": 0.0004125075356569141
+        },
+        {
+          "decider_share": 7.81295784690883e-06,
+          "decile": 3,
+          "entropy_from": 3.5800471778202336e-06,
+          "entropy_to": 1.8479337086318992e-05,
+          "helped": 0.003648651298135519,
+          "hurt": 0.9958981871604919,
+          "mean_gain_nats": -1.2827205657958984,
+          "right_to_wrong": 0.4028712511062622,
+          "share": 0.09989697486162186,
+          "tokens": 255985,
+          "top1_after_one_pass": 0.9985623955726624,
+          "top1_after_two_passes": 0.5968513488769531,
+          "wrong_to_right": 0.001160224201157689
+        },
+        {
+          "decider_share": 9.742942347656935e-05,
+          "decile": 4,
+          "entropy_from": 1.8479337086318992e-05,
+          "entropy_to": 0.00010204893624177203,
+          "helped": 0.008893357589840889,
+          "hurt": 0.990958571434021,
+          "mean_gain_nats": -1.6558804512023926,
+          "right_to_wrong": 0.5103937983512878,
+          "share": 0.10013541579246521,
+          "tokens": 256596,
+          "top1_after_one_pass": 0.9955143332481384,
+          "top1_after_two_passes": 0.48848775029182434,
+          "wrong_to_right": 0.00336716091260314
+        },
+        {
+          "decider_share": 0.0005424453993327916,
+          "decile": 5,
+          "entropy_from": 0.00010204893624177203,
+          "entropy_to": 0.0006870141951367259,
+          "helped": 0.020343651995062828,
+          "hurt": 0.9796329140663147,
+          "mean_gain_nats": -2.187450885772705,
+          "right_to_wrong": 0.6409596800804138,
+          "share": 0.09999921917915344,
+          "tokens": 256247,
+          "top1_after_one_pass": 0.9855412840843201,
+          "top1_after_two_passes": 0.3552275598049164,
+          "wrong_to_right": 0.010645978152751923
+        },
+        {
+          "decider_share": 0.0024137108121067286,
+          "decile": 6,
+          "entropy_from": 0.0006870141951367259,
+          "entropy_to": 0.005524137988686562,
+          "helped": 0.05886794254183769,
+          "hurt": 0.941128134727478,
+          "mean_gain_nats": -2.7643468379974365,
+          "right_to_wrong": 0.7624588012695312,
+          "share": 0.09975570440292358,
+          "tokens": 255623,
+          "top1_after_one_pass": 0.9490616917610168,
+          "top1_after_two_passes": 0.22246041893959045,
+          "wrong_to_right": 0.03585749492049217
+        },
+        {
+          "decider_share": 0.006807758007198572,
+          "decile": 7,
+          "entropy_from": 0.005524137988686562,
+          "entropy_to": 0.042757924646139145,
+          "helped": 0.15007852017879486,
+          "hurt": 0.849921464920044,
+          "mean_gain_nats": -2.9193103313446045,
+          "right_to_wrong": 0.7809398174285889,
+          "share": 0.1001443937420845,
+          "tokens": 256619,
+          "top1_after_one_pass": 0.8627147674560547,
+          "top1_after_two_passes": 0.17532606422901154,
+          "wrong_to_right": 0.0935511365532875
+        },
+        {
+          "decider_share": 0.014936714433133602,
+          "decile": 8,
+          "entropy_from": 0.042757924646139145,
+          "entropy_to": 0.2309328019618988,
+          "helped": 0.2833767235279083,
+          "hurt": 0.7166233062744141,
+          "mean_gain_nats": -1.7843399047851562,
+          "right_to_wrong": 0.6798446178436279,
+          "share": 0.10014321655035019,
+          "tokens": 256616,
+          "top1_after_one_pass": 0.7263070344924927,
+          "top1_after_two_passes": 0.22549645602703094,
+          "wrong_to_right": 0.1790340393781662
+        },
+        {
+          "decider_share": 0.029115796089172363,
+          "decile": 9,
+          "entropy_from": 0.2309328019618988,
+          "entropy_to": 0.661379337310791,
+          "helped": 0.4396945536136627,
+          "hurt": 0.5603054165840149,
+          "mean_gain_nats": -0.1726430058479309,
+          "right_to_wrong": 0.4725639522075653,
+          "share": 0.100014828145504,
+          "tokens": 256287,
+          "top1_after_one_pass": 0.5764396786689758,
+          "top1_after_two_passes": 0.36930081248283386,
+          "wrong_to_right": 0.26542508602142334
+        },
+        {
+          "decider_share": 0.15297870337963104,
+          "decile": 10,
+          "entropy_from": 0.661379337310791,
+          "entropy_to": 4.493995189666748,
+          "helped": 0.5340515375137329,
+          "hurt": 0.4659484922885895,
+          "mean_gain_nats": 0.20176804065704346,
+          "right_to_wrong": 0.25116774439811707,
+          "share": 0.09983766078948975,
+          "tokens": 255833,
+          "top1_after_one_pass": 0.405190110206604,
+          "top1_after_two_passes": 0.3968330919742584,
+          "wrong_to_right": 0.24281074106693268
+        }
+      ],
+      "every_token": {
+        "helped": 0.14995531737804413,
+        "hurt": 0.8498799800872803,
+        "mean_gain_nats": -1.4180095195770264,
+        "right_to_wrong": 0.4976159930229187,
+        "share": 1.0,
+        "tokens": 2562490,
+        "top1_after_one_pass": 0.8499170541763306,
+        "top1_after_two_passes": 0.4355326294898987,
+        "wrong_to_right": 0.08323154598474503
+      }
+    },
+    "top1_tolerance_nats": 0.02
   },
   "threshold": {
     "authors": {

@@ -200,5 +200,11 @@ checkpoint's own decider, with no new engine code:
 4. Benchmarks: `eval/paper085/` (decider threshold 0.85, as in the authors' published 0.6B
    eval configs; one protocol per benchmark so decider and router results arrive pairwise),
    run with `script/tah/evaluation/run_protocol.py run` + `merge`.
+5. Fixed-depth baselines: `eval/fixed_depth/` (the checkpoint with every token at depth 1, threshold 1.0, or
+   at depth 2, threshold -1.0; same protocols, seed 42).
+6. `second_pass_analysis.py --data P_heldout --router CKPT --output J`: per-token effect of a second pass on
+   a packed held-out set (how often it helps, mean gain, top-1 right -> wrong and wrong -> right) for every
+   token, the decider's tokens, entropy deciles, and the decider, router, entropy rule and teacher oracle at
+   the decider's share. CPU, under a minute.
 
 Results: [report chapter 3](../../report/3-bandit-router/README.md).

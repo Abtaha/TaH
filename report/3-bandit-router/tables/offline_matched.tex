@@ -4,6 +4,7 @@
 Rule & Tokens with a second pass & Token loss (NLL) & Loss reduction vs decider (negative = worse) \\
 \midrule
 Always one pass & 0.00\% & 0.6761 & -1.28\% \\
+Always two passes & 100.00\% & 2.0944 & -213.75\% \\
 Entropy rule (continue when the next token is most uncertain) & 2.08\% & 0.6710 & -0.51\% \\
 Checkpoint decider (baseline, "imitation") & 2.08\% & 0.6676 & baseline \\
 Trained router (decider-shaped, warm-started) & 2.08\% & 0.6645 & +0.46\% \\

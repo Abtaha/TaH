@@ -65,6 +65,10 @@ def listing():
     print(f"benchmarks SEED: decider and router on 11 groups, {hours(min(per_seed.values()))}-{hours(max(per_seed.values()))} "
           f"per seed (measured; about {hours(sum(per_seed.values()))} for three seeds); one RTX 3090; writes "
           f"OUT/thr085/{{base,router}}_GROUP_seedSEED/")
+    print('fixed_depth: TaH+ 0.6B with the decider forced to one pass (threshold 1.0) and to two passes (threshold '
+          '-1.0) on MATH500 (always-1 also on GSM8K), seed 42; about 3.5 h, one RTX 3090; writes OUT/fixed_depth/{always1,always2}_GROUP_seed42/')
+    print('second_pass: second_pass_analysis.py on the held-out pack written by train (when a second pass helps); '
+          'under a minute, CPU; writes OUT/math10k_v2/second_pass/second_pass.json')
     print('curate: curate.py from the outputs, then analyze.py; under a minute, CPU; writes data/, README.md, tables/, figures/')
     print(f'Registered seeds: {", ".join(map(str, SEEDS))}. Use STEP [SEED] --dry-run for exact commands. No work executed.')
 
@@ -126,13 +130,29 @@ def plan(step, seed, out, data_root):
                                     '--logger_level', 'WARNING'))
                 commands.append(cpu('script/tah/evaluation/run_protocol.py', 'merge', '--output_root', str(root)))
         return commands
+    if step == 'fixed_depth':
+        commands = []
+        for who in ('always1', 'always2'):
+            for group in ('gsm8k', 'math500') if who == 'always1' else ('math500',):
+                root = out / 'fixed_depth' / f'{who}_{group}_seed42'
+                commands.append(run('script/tah/evaluation/run_protocol.py', 'run', '--config',
+                                    f'{BR}/eval/fixed_depth/protocols/{who}/{group}.yaml', '--model_path', MODELS['base'],
+                                    '--backend', 'tah_engine', '--seed', '42', '--output_root', str(root),
+                                    '--logger_level', 'WARNING'))
+                commands.append(cpu('script/tah/evaluation/run_protocol.py', 'merge', '--output_root', str(root)))
+        return commands
+    if step == 'second_pass':
+        return [cpu('-m', f'{MOD}.second_pass_analysis', '--data', str(test / 'packed'),
+                    '--router', str(train / 'train' / SELECTED / 'lambda_0.2.pt'),
+                    '--output', str(train / 'second_pass' / 'second_pass.json'))]
     return [cpu('report/3-bandit-router/scripts/curate.py', '--data-root', str(data_root)),
             cpu('report/3-bandit-router/analyze.py')]
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('step', nargs='?', choices=['problems', 'train', 'export', 'parity', 'calibrate', 'benchmarks', 'curate'])
+    parser.add_argument('step', nargs='?', choices=['problems', 'train', 'export', 'parity', 'calibrate', 'benchmarks', 'fixed_depth', 'second_pass',
+                                                     'curate'])
     parser.add_argument('seed', nargs='?', type=int)
     parser.add_argument('--output-root', type=Path, default=REPO / 'data/engine/bandit-router')
     parser.add_argument('--data-root', type=Path, default=Path('/mnt/windows/TaH-data'))

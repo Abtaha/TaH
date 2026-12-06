@@ -64,9 +64,9 @@ def verify():
     return manifest
 
 
-def load_samples():
-    """(who, seed, group) -> {problem_id: [(sample, correct, output_tokens, pass_tokens, two_pass_tokens)]}"""
-    text = lzma.decompress(raw('benchmarks/samples.csv.xz')).decode()
+def load_samples(name='benchmarks/samples.csv.xz'):
+    """(who, seed, group) -> {problem_id: [(sample, correct, output_tokens, pass_tokens, two_pass_tokens, capped)]}"""
+    text = lzma.decompress(raw(name)).decode()
     runs = {}
     for r in csv.DictReader(io.StringIO(text)):
         run = runs.setdefault((r['who'], int(r['seed']), r['group']), {})
@@ -280,6 +280,7 @@ def offline_section(values, analysis):
     rate = lambda f: f'{100 * f:.2f}%'
     rows = [
         ['Always one pass', rate(base['always_1']['continue_fraction']), num(base['always_1']['token_nll']), rel(base['always_1']['token_nll'])],
+        ['Always two passes', rate(base['always_2']['continue_fraction']), num(base['always_2']['token_nll']), rel(base['always_2']['token_nll'])],
         ['Entropy rule (continue when the next token is most uncertain)', rate(matched['entropy']['continue_fraction']), num(matched['entropy']['token_nll']), rel(matched['entropy']['token_nll'])],
         ['Checkpoint decider (baseline, "imitation")', rate(base['imitation']['continue_fraction']), num(imitation), 'baseline'],
         ['Trained router (decider-shaped, warm-started)', rate(matched[SELECTED]['continue_fraction']), num(router_nll), rel(router_nll)],
@@ -314,6 +315,7 @@ def offline_section(values, analysis):
         off_epoch=str(off['training']['selected_epoch']), off_penalty=f"{off['training']['selected_penalty']:g}")
     bandit = off['comparisons']['secondary:all_teacher/lambda_0.2_vs_imitation_matched']
     logistic = off['comparisons']['primary:all_teacher_logistic/lambda_0.2_vs_imitation_matched']
+    values.update(off_always2_nll=num(base['always_2']['token_nll'], 2), off_always1_nll=num(base['always_1']['token_nll'], 2))
     values.update(abl_bandit=f"{bandit['relative_nll_reduction_percent']:+.2f}",
                   abl_logistic=f"{logistic['relative_nll_reduction_percent']:+.2f}")
     analysis['offline'] = dict(primary=primary, entropy=entropy, ablation=dict(bandit=bandit, logistic=logistic))
@@ -490,6 +492,126 @@ def runtime_section(values, runs_meta):
                   bench_dates=f"{read('MANIFEST.json')['benchmark_dates_utc']['first_run_created'][:10]} to {read('MANIFEST.json')['benchmark_dates_utc']['last_run_merged'][:10]}")
 
 
+FIXED_WHO = (('always1', 'Always one pass (threshold 1.0)', 1.0), ('base', 'Checkpoint decider (threshold 0.85)', None),
+             ('router', 'Router (matched share)', None), ('always2', 'Always two passes (threshold -1.0)', -1.0))
+FIXED_GROUPS = (('gsm8k', 'GSM8K'), ('math500', 'MATH500'))
+
+
+def run_stats(rows):
+    """rows of one run -> accuracy, second-pass share, mean answer length, answers at the cap, passes per answer."""
+    n = len(rows)
+    tokens, two = sum(x[3] for x in rows), sum(x[4] for x in rows)
+    return dict(accuracy=sum(x[1] for x in rows) / n, two_pass=two / tokens, length=sum(x[2] for x in rows) / n,
+                capped=sum(x[5] for x in rows) / n, passes=(tokens + two) / n, answers=n)
+
+
+def fixed_depth_section(values, analysis, samples, runs_meta):
+    """Fixed-depth baselines next to the decider and the router, seed 42 (same problems, same sampling seed).
+
+    always-2 ran on the first 100 MATH500 problems only; it gets its own block, where every rule is scored on
+    those 100 problems.
+    """
+    meta = read('fixed_depth/runs.json')
+    fixed = load_samples('fixed_depth/samples.csv.xz')
+    for name, r in meta['runs'].items():
+        threshold = dict((w, t) for w, _, t in FIXED_WHO)[r['who']]
+        assert r['threshold'] == threshold and r['model'] == 'models/TaH-plus-0.6B' and r['seed'] == 42, name
+        assert (r['temperature'], r['top_p'], r['top_k'], r['dtype']) == (0.6, 0.95, 20, 'bfloat16'), name
+        twin = runs_meta['runs'][f"base_{r['group']}_seed42"]
+        assert (r['max_new_tokens'], r['repeat_size']) == (twin['max_new_tokens'], twin['repeat_size']), name
+        assert r['expected_samples'] <= twin['expected_samples'], name
+        data = fixed[(r['who'], 42, r['group'])]
+        assert len(data) == r['problems'] and sum(len(v) for v in data.values()) == r['samples'] == r['expected_samples']
+    every = dict(samples)
+    every.update(fixed)
+    subset = sorted(fixed[('always2', 42, 'math500')], key=lambda pid: int(pid.split('_')[-1]))
+    blocks = [('gsm8k', 'GSM8K', None), ('math500', 'MATH500', None),
+              ('math500', f'MATH500, first {len(subset)}', subset)]
+    body, out = [], {}
+    for g, gname, ids in blocks:
+        key = g if ids is None else f'{g}_first{len(ids)}'
+        decider = per_problem(every, 'base', g, (42,))
+        ids = ids or sorted(decider)
+        out[key] = {}
+        for w, label, _ in FIXED_WHO:
+            if (w, 42, g) not in every or not set(ids) <= set(every[(w, 42, g)]):
+                continue
+            full = set(every[(w, 42, g)]) == set(ids)
+            if not full and key == g:
+                continue
+            stats = run_stats([x for pid in ids for x in every[(w, 42, g)][pid]])
+            acc = per_problem(every, w, g, (42,))
+            diff = [acc[i] - decider[i] for i in ids]
+            lo, hi = bootstrap_interval(diff) if w != 'base' else (0.0, 0.0)
+            run = (meta['runs'] if w.startswith('always') else runs_meta['runs'])[f'{w}_{g}_seed42']
+            stats.update(diff=sum(diff) / len(ids), ci=[lo, hi], problems=len(ids),
+                         wall_minutes=run['wall_seconds'] / 60 if full else None)
+            out[key][w] = stats
+            body.append([gname, label, f"{100 * stats['two_pass']:.2f}", pp(stats['accuracy'], 1),
+                         'baseline' if w == 'base' else f"{pp(stats['diff'], 1, True)} [{pp(lo, 1, True)}, {pp(hi, 1, True)}]",
+                         f"{stats['length']:,.0f}", f"{100 * stats['capped']:.0f}", f"{stats['passes']:,.0f}",
+                         f"{stats['wall_minutes']:.0f}" if full else 'part of the full run'])
+        if (g, gname, ids) != blocks[-1]:
+            body.append([''] * 9)
+    headers = ['Benchmark', 'Rule', 'Tokens with a second pass (%)', 'Accuracy (%)', 'vs decider (pp, 95% CI)',
+               'Answer length (tokens)', 'Answers at the cap (%)', 'Model passes per answer', 'Wall time (min)']
+    values['fixed_table'] = table('fixed_depth', headers, body, 'llrrrrrrr')
+    m, gk, sub = out['math500'], out['gsm8k'], out[f'math500_first{len(subset)}']
+    ci = lambda e: f"[{pp(e['ci'][0], 1, True)}, {pp(e['ci'][1], 1, True)}]"
+    values.update(
+        fd_m_a1=pp(m['always1']['accuracy'], 1), fd_m_dec=pp(m['base']['accuracy'], 1), fd_m_rt=pp(m['router']['accuracy'], 1),
+        fd_g_a1=pp(gk['always1']['accuracy'], 1), fd_g_dec=pp(gk['base']['accuracy'], 1), fd_g_rt=pp(gk['router']['accuracy'], 1),
+        fd_m_a1_diff=pp(m['always1']['diff'], 1, True), fd_g_a1_diff=pp(gk['always1']['diff'], 1, True),
+        fd_m_a1_ci=ci(m['always1']), fd_g_a1_ci=ci(gk['always1']),
+        fd_sub_n=str(len(subset)), fd_sub_a2=pp(sub['always2']['accuracy'], 1), fd_sub_dec=pp(sub['base']['accuracy'], 1),
+        fd_sub_a1=pp(sub['always1']['accuracy'], 1), fd_sub_a2_diff=pp(sub['always2']['diff'], 1, True), fd_sub_a2_ci=ci(sub['always2']),
+        fd_sub_a2_cap=f"{100 * sub['always2']['capped']:.0f}", fd_sub_dec_cap=f"{100 * sub['base']['capped']:.0f}",
+        fd_sub_a2_two=f"{100 * sub['always2']['two_pass']:.1f}",
+        fd_m_dec_two=f"{100 * m['base']['two_pass']:.1f}", fd_g_dec_two=f"{100 * gk['base']['two_pass']:.1f}",
+        fd_m_passes_a1=f"{m['always1']['passes']:,.0f}", fd_m_passes_dec=f"{m['base']['passes']:,.0f}",
+        fd_hours=f"{sum(r['wall_seconds'] for r in meta['runs'].values()) / 3600:.1f} h")
+    analysis['fixed_depth'] = out
+
+
+def second_pass_section(values, analysis):
+    """Offline: on which tokens a second pass helps (teacher forcing, held-out set)."""
+    d = read('offline/second_pass.json')
+    t, r = d['tokens'], d['sampled_rows']
+    pct = lambda x: f'{100 * x:.1f}'
+    line = lambda label, e: [label, f"{100 * e['share']:.2f}", pct(e['helped']), num(e['mean_gain_nats'], 2, True),
+                             f"{pct(e['top1_after_one_pass'])} → {pct(e['top1_after_two_passes'])}",
+                             pct(e['right_to_wrong']), pct(e['wrong_to_right'])]
+    rules = r['rules']
+    body = [line('Every token', t['every_token']), line('Tokens the decider sends to a second pass', t['decider_second_pass']),
+            [''] * 7,
+            line('Decider (sampled rows)', rules['decider']), line('Trained router, same share', rules['router']),
+            line('Entropy rule, same share', rules['entropy']), line('Teacher oracle, same share', rules['teacher_oracle'])]
+    headers = ['Tokens', 'Share of tokens (%)', 'Second pass helps (%)', 'Mean gain (nats)',
+               'Reference token is top-1: one → two passes (%)', 'Right → wrong (%)', 'Wrong → right (%)']
+    values['second_pass_table'] = table('second_pass', headers, body, 'lrrrrrr')
+    body = [[str(x['decile']), f"{x['entropy_from']:.2g}–{x['entropy_to']:.2g}", f"{100 * x['decider_share']:.2f}",
+             pct(x['helped']), num(x['mean_gain_nats'], 2, True), pct(x['top1_after_one_pass']),
+             pct(x['right_to_wrong']), pct(x['wrong_to_right'])] for x in t['entropy_deciles']]
+    headers = ['Entropy decile', 'Entropy after one pass (nats)', 'Decider sends to a second pass (%)',
+               'Second pass helps (%)', 'Mean gain (nats)', 'Top-1 after one pass (%)', 'Right → wrong (%)', 'Wrong → right (%)']
+    values['entropy_decile_table'] = table('second_pass_entropy', headers, body, 'rrrrrrrr')
+    e, dc, top = t['every_token'], t['decider_second_pass'], t['entropy_deciles'][-1]
+    positive = [x['decile'] for x in t['entropy_deciles'] if x['mean_gain_nats'] > 0]
+    values.update(sp_every_help=pct(e['helped']), sp_every_top1=pct(e['top1_after_one_pass']),
+                  sp_every_top1_two=pct(e['top1_after_two_passes']), sp_every_rw=pct(e['right_to_wrong']),
+                  sp_every_wr=pct(e['wrong_to_right']), sp_every_gain=num(e['mean_gain_nats'], 2, True),
+                  sp_dec_help=pct(dc['helped']), sp_dec_gain=num(dc['mean_gain_nats'], 2, True),
+                  sp_dec_rw=pct(dc['right_to_wrong']), sp_dec_wr=pct(dc['wrong_to_right']),
+                  sp_router_help=pct(rules['router']['helped']), sp_router_gain=num(rules['router']['mean_gain_nats'], 2, True),
+                  sp_oracle_help=pct(rules['teacher_oracle']['helped']), sp_oracle_gain=num(rules['teacher_oracle']['mean_gain_nats'], 2, True),
+                  sp_entropy_help=pct(rules['entropy']['helped']),
+                  sp_overlap=f"{100 * r['router_and_decider_overlap']:.0f}",
+                  sp_positive_deciles=', '.join(map(str, positive)), sp_top_from=f"{top['entropy_from']:.2f}",
+                  sp_top_decider=f"{100 * top['decider_share']:.1f}", sp_top_help=pct(top['helped']),
+                  sp_tol=f"{d['top1_tolerance_nats']:g}", sp_tokens=f"{e['tokens'] / 1e6:.2f}M")
+    analysis['second_pass'] = d
+
+
 # ---------------------------------------------------------------- main
 
 def main():
@@ -509,6 +631,8 @@ def main():
     calibration_section(values, analysis)
     benchmark_section(values, analysis, runs_meta, results, paper)
     runtime_section(values, runs_meta)
+    fixed_depth_section(values, analysis, samples, runs_meta)
+    second_pass_section(values, analysis)
     values['data_file_count'] = str(len(manifest['files']) + 1)
     values['seeds'] = ', '.join(map(str, SEEDS))
     values['threshold_base'] = '0.85'
