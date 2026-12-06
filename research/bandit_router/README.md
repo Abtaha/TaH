@@ -206,5 +206,16 @@ checkpoint's own decider, with no new engine code:
    a packed held-out set (how often it helps, mean gain, top-1 right -> wrong and wrong -> right) for every
    token, the decider's tokens, entropy deciles, and the decider, router, entropy rule and teacher oracle at
    the decider's share. CPU, under a minute.
+7. On-policy distillation (`onpolicy/`): the router answers training questions itself, the teacher
+   and collection run on those answers with the router as the decision history, and the router is
+   retrained from its own weights; `onpolicy/eval_vm2.sh` benchmarks a committed checkpoint on a second
+   machine.
+8. `rl_router.py pool|train|export`: sequence-level RL of the router on answer correctness. `pool` keeps
+   on-policy problems the router answered within the token cap, with the gold answer (the MoT
+   reference's final `\boxed{}`); `train` samples K rollouts per problem with a stochastic router
+   (hashed logistic noise in a `decider_factory` wrapper, same token-sampling seed within a group),
+   grades them with the benchmarks' MATH500 grader, and takes a REINFORCE step with group-normalised
+   advantages on the router's decisions, replayed with `EagerTaHModel.forward(iter_count_labels=...)`;
+   `export` writes a TaH checkpoint (then `calibrate_generation.py` and benchmarks as above).
 
 Results: [report chapter 3](../../report/3-bandit-router/README.md).
