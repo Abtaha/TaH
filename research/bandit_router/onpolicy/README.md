@@ -8,7 +8,10 @@ The v2 router learned from teacher-forced MoT reference solutions, text the 0.6B
 2. `teacher.py` (TaH+ 1.7B top-20) and `engine_run collect` on those answers, with the router itself as
    the decision history (`--model` = router, `--imitation-threshold` = its threshold).
 3. `pack_v2`, then `train_v2` warm-started from the router (decider-shaped, teacher reward, logistic
-   objective, penalty 0.2 as selected for v2).
+   objective, penalty 0.2 as selected for v2), checkpoint chosen by validation teacher NLL
+   (`--select teacher`). The reference text here is the starting router's own sample: its NLL rises
+   with any change of decisions, so selection by reference NLL returns the starting weights unchanged
+   (round 1 did exactly that before the option existed).
 4. `export_decider` (held-out: the off-policy test pack) and `calibrate_generation` (the router's two-pass
    share in free generation matched to the checkpoint decider at 0.85).
 

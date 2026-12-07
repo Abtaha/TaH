@@ -79,6 +79,9 @@ def main():
                    help="bandit: -sigmoid(s)*reward (train_sweep); logistic: |reward|-weighted BCE (does not saturate)")
     p.add_argument("--penalties", nargs="+", type=float, default=[0., 0.05, 0.2])
     p.add_argument("--budgets", nargs="+", type=float, default=[0.05, 0.1, 0.2])
+    p.add_argument("--select", choices=("reference", "teacher"), default="reference",
+                   help="checkpoint selection: validation reference-token NLL (default) or teacher NLL at the matched budget; "
+                        "teacher for on-policy data, whose reference text is the starting router's own sample")
     p.add_argument("--epochs", type=int, default=30)
     p.add_argument("--patience", type=int, default=5)
     p.add_argument("--batch-size", type=int, default=512)
@@ -145,6 +148,8 @@ def main():
                  "always_2": point(val_ref, val_teacher, torch.ones_like(imitation)),
                  "imitation": point(val_ref, val_teacher, imitation)}
 
+    select_key = "teacher_nll" if args.select == "teacher" else "token_nll"
+    select_name = "teacher NLL" if args.select == "teacher" else "reference-token NLL"
     results, start_time = [], time.perf_counter()
     for penalty in args.penalties:
         name = f"lambda_{penalty:g}"
@@ -201,8 +206,8 @@ def main():
                                                                         penalty, None)),
                      "matched_validation": deployed, "logit_threshold": str(threshold)}
             curve.append(entry)
-            if deployed["token_nll"] < best_nll - 1e-6:
-                best_nll, best_epoch, stale = deployed["token_nll"], epoch, 0
+            if deployed[select_key] < best_nll - 1e-6:
+                best_nll, best_epoch, stale = deployed[select_key], epoch, 0
                 best_state = copy.deepcopy(router.state_dict())
             else:
                 stale += 1
@@ -229,7 +234,7 @@ def main():
                   "logit_threshold": str(threshold), "warm_start_check": warm,
                   "validation": {**baselines, "bandit": bandit}, "budget_curve": budget_curve,
                   "curve_file": f"{name}.curve.json",
-                  "checkpoint_selection": "lowest validation reference-token NLL at imitation's continuation budget",
+                  "checkpoint_selection": f"lowest validation {select_name} at imitation's continuation budget",
                   "note": "Validation selects checkpoints and thresholds; local surrogate diagnostics on fixed "
                           "imitation histories, not unbiased test scores or answer accuracy."}
         checkpoint = {"schema": "router_v2", "router": args.router, "inputs": spec, "feature_dim": feature_dim,
@@ -241,7 +246,7 @@ def main():
         torch.save(checkpoint, args.output_dir / f"{name}.pt")
         report_path.write_text(json.dumps(report, indent=2))
         results.append(report)
-    best = min(results, key=lambda r: r["validation"]["bandit"]["token_nll"])
+    best = min(results, key=lambda r: r["validation"]["bandit"][select_key])
     selected = torch.load(args.output_dir / f"lambda_{best['penalty']:g}.pt", map_location="cpu", weights_only=True)
     torch.save(selected, args.output_dir / "selected_router.pt")
     probe = build_router(args.router, feature_dim, spec, width=args.width, depth=args.depth,
@@ -252,7 +257,7 @@ def main():
                "init": args.init, "train_rows": n_train, "validation_rows": val.rows,
                "selected_penalty": best["penalty"], "selected_epoch": best["best_epoch"],
                "matched_validation": best["validation"], "sweep": results,
-               "seconds": time.perf_counter() - start_time, "selection": "validation matched-budget reference NLL"}
+               "seconds": time.perf_counter() - start_time, "selection": f"validation matched-budget {select_name}"}
     (args.output_dir / "summary.json").write_text(json.dumps(summary, indent=2))
     print(json.dumps({k: v for k, v in summary.items() if k != "sweep"}, indent=2), flush=True)
 

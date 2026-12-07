@@ -6,7 +6,9 @@
 # 1) generate_onpolicy: the router (MODEL at CONFIG's threshold) answers PROBLEMS train-split MoT
 #    questions -> OUT/references.jsonl; 2) teacher.py (TaH+ 1.7B top-20) on those answers;
 # 3) engine_run collect with the router's own decisions as the history; 4) pack_v2;
-# 5) train_v2, warm-started from the router (decider-shaped, teacher reward, logistic objective);
+# 5) train_v2, warm-started from the router (decider-shaped, teacher reward, logistic objective), checkpoint
+#    selected by teacher NLL: the reference text is the starting router's own sample, so reference NLL
+#    penalises any change and always picks the starting weights (round 1, 2026-12-07);
 # 6) export_decider (held-out = the off-policy test pack); 7) calibrate_generation to the decider's
 # two-pass share in free generation. Every stage is skipped when its output exists (resumable).
 # Settings (environment variables, defaults in brackets):
@@ -70,7 +72,7 @@ if [ ! -f "$TRAIN/summary.json" ]; then
   mkdir -p "$OUT/train"
   # shellcheck disable=SC2086
   "$PY" -u -m research.bandit_router.train_v2 --data "$OUT/packed" --output-dir "$TRAIN" --model "$MODEL" \
-    --inputs decider --router decider --init decider --reward teacher --objective logistic \
+    --inputs decider --router decider --init decider --reward teacher --objective logistic --select teacher \
     --penalties $PENALTIES --device cuda --threads 8 > "$TRAIN.log" 2>&1
 fi
 CKPT=$TRAIN/selected_router.pt
@@ -82,7 +84,7 @@ fi
 if [ ! -f "$OUT/calibration.json" ]; then
   note "calibrate generation"
   "$PY" -u -m research.bandit_router.calibrate_generation --references "$REFS" --router-model "$EXPORT" \
-    --router-config "$CONFIG" --base-config research/bandit_router/eval/paper085/eval_tah_085.yaml \
+    --router-config "$CONFIG" --base-config research/bandit_router/eval/paper085/eval_tah_085.yaml --low 0.2 \
     --output "$OUT/calibration.json" >> "$OUT/logs/calibrate.log" 2>&1
 fi
 note "on-policy round finished; threshold $("$PY" -c "import json,sys; print(json.load(open(sys.argv[1]))['chosen_threshold'])" "$OUT/calibration.json")"

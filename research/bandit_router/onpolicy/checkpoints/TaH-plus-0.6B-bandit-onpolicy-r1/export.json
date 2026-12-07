@@ -1,0 +1,28 @@
+{
+  "router": "/mnt/windows/TaH-data/onpolicy_r1_20261206/train/warm_router_teacher_logistic/selected_router.pt",
+  "base_model": "models/TaH-plus-0.6B",
+  "threshold": 0.451171875,
+  "threshold_dtype": "bfloat16",
+  "router_logit_threshold": -0.18641258776187897,
+  "imitation_continue_fraction_validation": 0.04910353943705559,
+  "validation": {
+    "continue_fraction": 0.049344778060913086,
+    "token_nll": 0.15373696386814117
+  },
+  "validation_imitation": {
+    "continue_fraction": 0.04910353943705559,
+    "token_nll": 0.13383127748966217
+  },
+  "bf16_vs_float32": {
+    "max_abs_probability_difference": 0.0064043402671813965,
+    "decision_disagreement": 0.0002527261385694146
+  },
+  "held_out": {
+    "continue_fraction": 0.04668309539556503,
+    "token_nll": 0.6566686034202576
+  },
+  "held_out_imitation": {
+    "continue_fraction": 0.02081710658967495,
+    "token_nll": 0.6675518155097961
+  }
+}

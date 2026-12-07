@@ -1,0 +1,67 @@
+{
+  "embedding_key": "model.embed_tokens",
+  "max_iter": 2,
+  "iter_decider": "MLPIterDecider",
+  "input_updater": "TrivialUpdater",
+  "output_updater": "AdditiveLogitsUpdater",
+  "train_loss": "IterDeciderLoss",
+  "eval_loss": "NextTokenPredLoss",
+  "eval_iter_decider": "iter_decider",
+  "adapter": "lora",
+  "use_iter_embedding": false,
+  "use_iter_label_embedding": false,
+  "attn_implementation": "sdpa",
+  "use_decider_probe": false,
+  "middle_loop": false,
+  "middle_loop_start_layer": null,
+  "middle_loop_end_layer": null,
+  "iter_label_generator": "FixedIterLabelGenerator",
+  "iter_attention_mode": "duo",
+  "iter_decider_kwargs": {
+    "topk": 100,
+    "hidden_states_size": 1024,
+    "hidden_states_layer_nums": [
+      0,
+      7,
+      13,
+      20,
+      26
+    ],
+    "hidden_dims": [
+      256,
+      256,
+      256,
+      256,
+      256,
+      256
+    ],
+    "expansion_factor": 4,
+    "dropout_rate": 0.1,
+    "normalize_input": false,
+    "threshold": 0.451171875,
+    "max_iter": 2
+  },
+  "input_updater_kwargs": {
+    "topk": 100
+  },
+  "output_updater_kwargs": {},
+  "train_loss_kwargs": {
+    "skip_last_iter": true,
+    "skip_actual_iteration": true,
+    "max_iter": 2
+  },
+  "eval_loss_kwargs": {},
+  "eval_iter_decider_kwargs": {
+    "max_iter": 2
+  },
+  "adapter_kwargs": {
+    "r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.1,
+    "target_modules": "all-linear",
+    "bias": "none"
+  },
+  "iter_label_generator_kwargs": {
+    "max_iter": 2
+  }
+}
