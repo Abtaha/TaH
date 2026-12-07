@@ -1,6 +1,6 @@
 {
-  "archive_git_commit": "a69d59eac93e2f4ed7c09fe60967b8506b22249e",
-  "archived_utc": "2026-12-06T13:26:45Z",
+  "archive_git_commit": "069da6804c60dc85c0e0e27f203d7396e61c1327",
+  "archived_utc": "2026-12-07T08:21:53Z",
   "benchmark_dates_utc": {
     "first_run_created": "2026-12-04T14:19:58+00:00",
     "last_run_merged": "2026-12-05T22:40:10+00:00"
@@ -1296,6 +1296,17 @@
         }
       ]
     },
+    "offline/entropy_overlap.json": {
+      "bytes": 6558,
+      "purpose": "Overlap of the router's and the entropy rule's second-pass picks at equal shares, with the loss of each rule and the gain on the tokens only one rule picks (research/bandit_router/entropy_overlap.py, held-out sampled rows; the first share is the decider's).",
+      "sha256": "5088848d72edf67cc182c9cb6e01fd8e246952c5843293d236c45b6a5e3b7635",
+      "sources": [
+        {
+          "path": "/mnt/windows/TaH-data/math10k_v2_20261203/second_pass/entropy_overlap.json",
+          "sha256": "dc5341d018c069a32ffd1b00a863738d99770ccac4540a96cfddf0f21e3be0a6"
+        }
+      ]
+    },
     "offline/second_pass.json": {
       "bytes": 8553,
       "purpose": "Per-token effect of a second pass on the held-out set (research/bandit_router/second_pass_analysis.py): every token, the decider's choices, entropy deciles, and the decider, router, entropy rule and teacher oracle on the sampled rows at the decider's share.",
@@ -1398,5 +1409,5 @@
     1234,
     2024
   ],
-  "working_tree_note": "Code of this chapter added after the commit above (fixed-depth configs, second_pass_analysis.py) was uncommitted at curation; it is committed with this data."
+  "working_tree_note": "Code of this chapter added after the commit above (fixed-depth configs, second_pass_analysis.py, entropy_overlap.py) was uncommitted at curation; it is committed with this data."
 }

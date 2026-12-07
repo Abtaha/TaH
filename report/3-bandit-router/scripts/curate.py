@@ -18,6 +18,7 @@ Outputs under data/:
   fixed_depth/samples.csv.xz  one row per answer of the fixed-depth baselines (always-1 on GSM8K and MATH500, always-2 on MATH500, seed 42)
   fixed_depth/runs.json       their per-run settings
   offline/second_pass.json    when a second pass helps (second_pass_analysis.py on the held-out set)
+  offline/entropy_overlap.json  overlap of router and entropy picks by budget (entropy_overlap.py, held-out set)
 """
 import argparse
 import csv
@@ -371,6 +372,11 @@ def main():
                  'Per-token effect of a second pass on the held-out set (research/bandit_router/second_pass_analysis.py): '
                  'every token, the decider\'s choices, entropy deciles, and the decider, router, entropy rule and '
                  'teacher oracle on the sampled rows at the decider\'s share.', [sp_path])
+    eo_path = root / 'math10k_v2_20261203' / 'second_pass' / 'entropy_overlap.json'
+    manifest.add('offline/entropy_overlap.json', jdump(json.loads(eo_path.read_text())),
+                 'Overlap of the router\'s and the entropy rule\'s second-pass picks at equal shares, with the loss of '
+                 'each rule and the gain on the tokens only one rule picks (research/bandit_router/entropy_overlap.py, '
+                 'held-out sampled rows; the first share is the decider\'s).', [eo_path])
     export, e_sources = export_record()
     manifest.add('runtimes.json', jdump(runtimes(off)), 'Logged durations of the training-side stages.',
                  [REPO / 'research/bandit_router/math10k_v2_20261203/RESULTS.md'])
@@ -396,7 +402,7 @@ def main():
     (DATA / 'MANIFEST.json').write_bytes(jdump(dict(
         archive_git_commit=git_commit(), archived_utc=datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
         working_tree_note='Code of this chapter added after the commit above (fixed-depth configs, '
-                          'second_pass_analysis.py) was uncommitted at curation; it is committed with this data.',
+                          'second_pass_analysis.py, entropy_overlap.py) was uncommitted at curation; it is committed with this data.',
         checkpoint_sha256=checkpoints, environment=env, seeds=list(SEEDS),
         benchmark_dates_utc=dict(first_run_created=min(r['created_utc'] for r in runs.values()),
                                  last_run_merged=max(r['merged_utc'] for r in runs.values())),

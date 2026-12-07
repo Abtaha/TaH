@@ -3,7 +3,8 @@
 #
 #   bash research/bandit_router/onpolicy/release.sh NAME MODEL_DIR THRESHOLD
 #
-# Copies MODEL_DIR's own files (iter_decider.bin, tah_config.json, export.json) into
+# Copies MODEL_DIR's own files (iter_decider.bin, tah_config.json, export.json, and lora/ when the checkpoint
+# has its own second-pass adapter) into
 # research/bandit_router/onpolicy/checkpoints/NAME with sha256.txt, and writes
 # research/bandit_router/eval/NAME/eval.yaml (the v2 router's eval recipe with the decider threshold THRESHOLD,
 # the calibrate_generation value) and protocols/{gsm8k,math500}.yaml (the paper085 router protocols).
@@ -12,7 +13,13 @@ NAME=${1:?usage: release.sh NAME MODEL_DIR THRESHOLD}; MODEL=${2:?}; THRESHOLD=$
 CK=research/bandit_router/onpolicy/checkpoints/$NAME; EV=research/bandit_router/eval/$NAME
 mkdir -p "$CK" "$EV/protocols"
 cp "$MODEL"/iter_decider.bin "$MODEL"/tah_config.json "$MODEL"/export.json "$CK/"
-(cd "$CK" && sha256sum iter_decider.bin tah_config.json export.json > sha256.txt)
+FILES="iter_decider.bin tah_config.json export.json"
+# A checkpoint with its own second-pass adapter (lora_second_pass.py export): lora/ is a real directory.
+if [ -d "$MODEL/lora" ] && [ ! -L "$MODEL/lora" ]; then
+  mkdir -p "$CK/lora"; cp "$MODEL"/lora/adapter_config.json "$MODEL"/lora/adapter_model.safetensors "$CK/lora/"
+  FILES="$FILES lora/adapter_config.json lora/adapter_model.safetensors"
+fi
+(cd "$CK" && sha256sum $FILES > sha256.txt)
 .venv-tah/bin/python - "$NAME" "$THRESHOLD" "$EV" <<'PY'
 import sys, yaml
 from pathlib import Path

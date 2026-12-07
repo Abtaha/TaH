@@ -67,8 +67,9 @@ def listing():
           f"OUT/thr085/{{base,router}}_GROUP_seedSEED/")
     print('fixed_depth: TaH+ 0.6B with the decider forced to one pass (threshold 1.0) and to two passes (threshold '
           '-1.0) on MATH500 (always-1 also on GSM8K), seed 42; about 3.5 h, one RTX 3090; writes OUT/fixed_depth/{always1,always2}_GROUP_seed42/')
-    print('second_pass: second_pass_analysis.py on the held-out pack written by train (when a second pass helps); '
-          'under a minute, CPU; writes OUT/math10k_v2/second_pass/second_pass.json')
+    print('second_pass: second_pass_analysis.py and entropy_overlap.py on the held-out pack written by train (when a '
+          'second pass helps; overlap of router and entropy picks by budget); a few minutes, CPU; writes '
+          'OUT/math10k_v2/second_pass/{second_pass,entropy_overlap}.json')
     print('curate: curate.py from the outputs, then analyze.py; under a minute, CPU; writes data/, README.md, tables/, figures/')
     print(f'Registered seeds: {", ".join(map(str, SEEDS))}. Use STEP [SEED] --dry-run for exact commands. No work executed.')
 
@@ -144,7 +145,10 @@ def plan(step, seed, out, data_root):
     if step == 'second_pass':
         return [cpu('-m', f'{MOD}.second_pass_analysis', '--data', str(test / 'packed'),
                     '--router', str(train / 'train' / SELECTED / 'lambda_0.2.pt'),
-                    '--output', str(train / 'second_pass' / 'second_pass.json'))]
+                    '--output', str(train / 'second_pass' / 'second_pass.json')),
+                cpu('-m', f'{MOD}.entropy_overlap', '--data', str(test / 'packed'),
+                    '--router', str(train / 'train' / SELECTED / 'lambda_0.2.pt'),
+                    '--output', str(train / 'second_pass' / 'entropy_overlap.json'))]
     return [cpu('report/3-bandit-router/scripts/curate.py', '--data-root', str(data_root)),
             cpu('report/3-bandit-router/analyze.py')]
 

@@ -193,13 +193,29 @@ The mean gain is positive only in decile(s) 10 (entropy above 0.66 nats), where 
 
 **Reproduce:** `./reproduce.sh second_pass` (`second_pass_analysis.py` on the held-out pack of `train`; under a minute, CPU); writes `data/offline/second_pass.json`.
 
+#### Does the router pick the same tokens as the entropy rule?
+
+*Question: the router beats the entropy rule only slightly and loses to it near 20% (section 1); is it just picking the same tokens?* The **entropy rule** sends to a second pass the tokens where the model is most uncertain after one pass. At each share both rules pick the same number of tokens on the sampled rows of the held-out set; the **overlap** is the share of the router's tokens that the entropy rule also picks. Tokens both rules pick change both losses equally, so the difference between the rules comes only from the tokens one rule picks and the other does not; the last two columns give the mean gain of a second pass on those (positive: the second pass lowered the loss).
+
+| Tokens with a second pass (%) | Router picks also picked by entropy (%) | Loss, router | Loss, entropy rule | Mean gain on router-only tokens (nats) | Mean gain on entropy-only tokens (nats) |
+| --- | --- | --- | --- | --- | --- |
+| 2.08 (decider) | 31 | 0.6645 | 0.6710 | +0.64 | +0.19 |
+| 5.00 | 53 | 0.6558 | 0.6645 | +0.48 | +0.12 |
+| 10.00 | 70 | 0.6483 | 0.6560 | +0.27 | +0.01 |
+| 20.00 | 87 | 0.6735 | 0.6724 | -0.63 | -0.59 |
+| 30.00 | 90 | 0.8266 | 0.8510 | -1.85 | -2.66 |
+
+At the decider's share (2.08%) only 31% of the router's tokens are also entropy's (and 51% are the decider's), and the second pass gains +0.64 nats on the tokens only the router picks against +0.19 on those only entropy picks: the router really chooses differently, and better. With a larger share the two sets converge (70% at 10%, 87% at 20%). At 20% the tokens either rule picks alone are ones where a second pass hurts (-0.63 and -0.59 nats), so the router's small loss there (+0.0011 nats) is a difference between two nearly identical sets that have both run out of helpful tokens; at 30% the router is ahead again (0.8266 against 0.8510). The router is behind the entropy rule only at: 20%.
+
+**Reproduce:** `./reproduce.sh second_pass` (`entropy_overlap.py` with the selected router on the held-out pack; a few minutes, CPU); writes `data/offline/entropy_overlap.json`.
+
 ## Limitations and negative results
 
 - **No accuracy gain at matched budget.** The average difference (-0.19 pp) is indistinguishable from zero and slightly negative; the CI rules out an average gain above about 0.69 pp, not smaller ones.
 - **The offline loss gain does not transfer.** A 0.46% lower token loss under teacher forcing did not become more correct answers in free generation; the first measures one-step prediction on fixed reference text, the second a long chain of the model's own choices.
 - **Math-only training and calibration, and a drop out of domain.** Router and threshold saw only math. On code written without reasoning (harness prompt MBPP+) accuracy falls by 3.88 pp, in every seed.
 - **Budget not matched outside math.** The realized second-pass share differs on code (+0.75 to +1.05 pp), GPQA-Diamond and MMLU-STEM (-0.87 and -1.53 pp), so the comparison there is not at equal compute.
-- **One operating point and one size.** Only threshold 0.85 and the 0.6B model were tested with the router; other budgets were checked offline only, where the router's advantage disappears near 20%.
+- **One operating point and one size.** Only threshold 0.85 and the 0.6B model were tested with the router; other budgets were checked offline only, where the router's advantage disappears near 20% (where its picks and the entropy rule's are nearly the same, section 7).
 - **Fixed-depth baselines are one seed**; always two passes covers only the first 100 MATH500 problems.
 - **No entropy rule on the benchmarks.** The entropy rule was compared offline only; the engine has no entropy decider.
 - **Base below the paper.** The decider's MATH500 accuracy is 47.9%, 3.9 pp below the paper's 51.8%, although its second-pass share matches the authors'; the cause is not identified.
@@ -217,7 +233,7 @@ From the repository root: `python report/3-bandit-router/analyze.py` (tables and
 | Matched-share calibration | `calibrate` | `calibrate_generation.py --low 0.3 --high 0.484375 --steps 5` | about 50 min, GPU | `calibration/matched_rate.json` |
 | Operating-point and benchmark tables, figure | `benchmarks SEED` | `run_protocol.py run` + `merge` for 11 groups x {base, router} | 10.7–10.8 h per seed, one RTX 3090 | `benchmarks/`, `threshold/authors.json` |
 | Fixed-depth table | `fixed_depth` | `run_protocol.py run` + `merge`: always1 on GSM8K and MATH500, always2 on MATH500, seed 42 | about 2.0 h, one RTX 3090 | `fixed_depth/` |
-| Second-pass tables | `second_pass` | `second_pass_analysis.py` on the held-out pack | under a minute, CPU | `offline/second_pass.json` |
+| Second-pass and entropy-overlap tables | `second_pass` | `second_pass_analysis.py` and `entropy_overlap.py` on the held-out pack | a few minutes, CPU | `offline/second_pass.json`, `offline/entropy_overlap.json` |
 | All tables | `curate` | `scripts/curate.py`, then `analyze.py` | under a minute, CPU | `data/` |
 
-Data (`data/`, 13 files with source paths and SHA256 in `MANIFEST.json`, which also records checkpoint hashes, environment versions and the git commit): `benchmarks/samples.csv.xz` (one row per answer: decider or router, seed, group, problem, correctness, tokens, tokens with a second pass, whether the answer hit the token limit), `benchmarks/runs.json` (settings, thresholds, config hashes, dates, wall time per run), `benchmarks/paper.json` (published TaH+ 0.6B scores), `threshold/authors.json` (the authors' thresholds and MATH500 run), `calibration/matched_rate.json`, `offline/test.json`, `offline/second_pass.json` (per-token effect of a second pass: every token, decider's tokens, entropy deciles, four rules on the sampled rows), `fixed_depth/samples.csv.xz` and `fixed_depth/runs.json` (always one / always two passes, same columns as the benchmark files), `export/export.json`, `export/parity.json`, `runtimes.json` (logged durations of the training-side stages).
+Data (`data/`, 14 files with source paths and SHA256 in `MANIFEST.json`, which also records checkpoint hashes, environment versions and the git commit): `benchmarks/samples.csv.xz` (one row per answer: decider or router, seed, group, problem, correctness, tokens, tokens with a second pass, whether the answer hit the token limit), `benchmarks/runs.json` (settings, thresholds, config hashes, dates, wall time per run), `benchmarks/paper.json` (published TaH+ 0.6B scores), `threshold/authors.json` (the authors' thresholds and MATH500 run), `calibration/matched_rate.json`, `offline/test.json`, `offline/second_pass.json` (per-token effect of a second pass: every token, decider's tokens, entropy deciles, four rules on the sampled rows), `offline/entropy_overlap.json` (router and entropy rule at equal shares: overlap, losses, gain on the tokens only one rule picks), `fixed_depth/samples.csv.xz` and `fixed_depth/runs.json` (always one / always two passes, same columns as the benchmark files), `export/export.json`, `export/parity.json`, `runtimes.json` (logged durations of the training-side stages).

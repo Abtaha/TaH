@@ -1,0 +1,239 @@
+{
+  "data": "/mnt/windows/TaH-data/math10k_test_v2_20261203/packed",
+  "first_share_is_decider_share": true,
+  "problems": 1000,
+  "router": "/mnt/windows/TaH-data/math10k_v2_20261203/train/decider_warm_teacher_logistic/lambda_0.2.pt",
+  "rows": 641924,
+  "shares": [
+    {
+      "both": {
+        "reference": {
+          "helped": 0.601396918296814,
+          "mean_gain_nats": 0.3799709677696228
+        },
+        "tokens": 4152
+      },
+      "entropy_only": {
+        "mean_entropy": 1.5968523025512695,
+        "reference": {
+          "helped": 0.5532515645027161,
+          "mean_gain_nats": 0.18622681498527527
+        },
+        "teacher": {
+          "helped": 0.6226251125335693,
+          "mean_gain_nats": 0.10414230823516846
+        },
+        "tokens": 9211
+      },
+      "loss": {
+        "entropy": 0.6709640622138977,
+        "one_pass": 0.6760938763618469,
+        "router": 0.6644618511199951
+      },
+      "overlap_router_decider": 0.5087180733680725,
+      "overlap_router_entropy": 0.3107086718082428,
+      "picked": 13363,
+      "router_only": {
+        "mean_entropy": 0.7599388360977173,
+        "reference": {
+          "helped": 0.6315275430679321,
+          "mean_gain_nats": 0.6393705010414124
+        },
+        "teacher": {
+          "helped": 0.7395505309104919,
+          "mean_gain_nats": 0.6676263809204102
+        },
+        "tokens": 9211
+      },
+      "share": 0.02081710658967495,
+      "teacher_loss": {
+        "entropy": 0.4418509900569916,
+        "router": 0.4337654709815979
+      }
+    },
+    {
+      "both": {
+        "reference": {
+          "helped": 0.5722652673721313,
+          "mean_gain_nats": 0.3343494236469269
+        },
+        "tokens": 16903
+      },
+      "entropy_only": {
+        "mean_entropy": 1.228387475013733,
+        "reference": {
+          "helped": 0.5207003355026245,
+          "mean_gain_nats": 0.11728661507368088
+        },
+        "teacher": {
+          "helped": 0.5359705090522766,
+          "mean_gain_nats": -0.002823631279170513
+        },
+        "tokens": 15193
+      },
+      "loss": {
+        "entropy": 0.664513885974884,
+        "one_pass": 0.6760938763618469,
+        "router": 0.655825674533844
+      },
+      "overlap_router_decider": null,
+      "overlap_router_entropy": 0.5266388058662415,
+      "picked": 32096,
+      "router_only": {
+        "mean_entropy": 0.5962816476821899,
+        "reference": {
+          "helped": 0.5866517424583435,
+          "mean_gain_nats": 0.48437708616256714
+        },
+        "teacher": {
+          "helped": 0.631869912147522,
+          "mean_gain_nats": 0.3735567033290863
+        },
+        "tokens": 15193
+      },
+      "share": 0.05,
+      "teacher_loss": {
+        "entropy": 0.43800318241119385,
+        "router": 0.4290950298309326
+      }
+    },
+    {
+      "both": {
+        "reference": {
+          "helped": 0.5487542748451233,
+          "mean_gain_nats": 0.2816176116466522
+        },
+        "tokens": 45155
+      },
+      "entropy_only": {
+        "mean_entropy": 0.8576886653900146,
+        "reference": {
+          "helped": 0.4958239197731018,
+          "mean_gain_nats": 0.00816221721470356
+        },
+        "teacher": {
+          "helped": 0.4523296654224396,
+          "mean_gain_nats": -0.1670393943786621
+        },
+        "tokens": 19037
+      },
+      "loss": {
+        "entropy": 0.6560418605804443,
+        "one_pass": 0.6760938763618469,
+        "router": 0.6482574343681335
+      },
+      "overlap_router_decider": null,
+      "overlap_router_entropy": 0.703436553478241,
+      "picked": 64192,
+      "router_only": {
+        "mean_entropy": 0.4155694544315338,
+        "reference": {
+          "helped": 0.5320165753364563,
+          "mean_gain_nats": 0.2706538736820221
+        },
+        "teacher": {
+          "helped": 0.5208278894424438,
+          "mean_gain_nats": -0.03162248432636261
+        },
+        "tokens": 19037
+      },
+      "share": 0.1,
+      "teacher_loss": {
+        "entropy": 0.43880370259284973,
+        "router": 0.4347877502441406
+      }
+    },
+    {
+      "both": {
+        "reference": {
+          "helped": 0.5044073462486267,
+          "mean_gain_nats": 0.1100320816040039
+        },
+        "tokens": 111632
+      },
+      "entropy_only": {
+        "mean_entropy": 0.4018096625804901,
+        "reference": {
+          "helped": 0.37563422322273254,
+          "mean_gain_nats": -0.5907153487205505
+        },
+        "teacher": {
+          "helped": 0.2714140713214874,
+          "mean_gain_nats": -1.1013076305389404
+        },
+        "tokens": 16753
+      },
+      "loss": {
+        "entropy": 0.6723755598068237,
+        "one_pass": 0.6760938763618469,
+        "router": 0.6734533309936523
+      },
+      "overlap_router_decider": null,
+      "overlap_router_entropy": 0.8695096969604492,
+      "picked": 128385,
+      "router_only": {
+        "mean_entropy": 0.12505127489566803,
+        "reference": {
+          "helped": 0.3666805922985077,
+          "mean_gain_nats": -0.632012128829956
+        },
+        "teacher": {
+          "helped": 0.30287113785743713,
+          "mean_gain_nats": -1.3726212978363037
+        },
+        "tokens": 16753
+      },
+      "share": 0.2,
+      "teacher_loss": {
+        "entropy": 0.4963451623916626,
+        "router": 0.5034259557723999
+      }
+    },
+    {
+      "both": {
+        "reference": {
+          "helped": 0.4408630132675171,
+          "mean_gain_nats": -0.35156118869781494
+        },
+        "tokens": 173301
+      },
+      "entropy_only": {
+        "mean_entropy": 0.10584907978773117,
+        "reference": {
+          "helped": 0.22551359236240387,
+          "mean_gain_nats": -2.664118766784668
+        },
+        "teacher": {
+          "helped": 0.10194023698568344,
+          "mean_gain_nats": -3.717010021209717
+        },
+        "tokens": 19276
+      },
+      "loss": {
+        "entropy": 0.8510047793388367,
+        "one_pass": 0.6760938763618469,
+        "router": 0.8266303539276123
+      },
+      "overlap_router_decider": null,
+      "overlap_router_entropy": 0.8999049663543701,
+      "picked": 192577,
+      "router_only": {
+        "mean_entropy": 0.018199777230620384,
+        "reference": {
+          "helped": 0.17482879757881165,
+          "mean_gain_nats": -1.852411150932312
+        },
+        "teacher": {
+          "helped": 0.11542851477861404,
+          "mean_gain_nats": -2.7043323516845703
+        },
+        "tokens": 19276
+      },
+      "share": 0.3,
+      "teacher_loss": {
+        "entropy": 0.7699844837188721,
+        "router": 0.7395752668380737
+      }
+    }
+  ]
+}

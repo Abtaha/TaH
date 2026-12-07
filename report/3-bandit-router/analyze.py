@@ -612,6 +612,35 @@ def second_pass_section(values, analysis):
     analysis['second_pass'] = d
 
 
+def entropy_overlap_section(values, analysis):
+    """Offline: how much the router's picks overlap with the entropy rule's at equal shares (held-out set)."""
+    d = read('offline/entropy_overlap.json')
+    s = d['shares']
+    assert d['first_share_is_decider_share']
+    pct = lambda x: f'{100 * x:.0f}'
+    body = [[f"{100 * x['share']:.2f}" + (' (decider)' if i == 0 else ''), pct(x['overlap_router_entropy']),
+             num(x['loss']['router']), num(x['loss']['entropy']),
+             num(x['router_only']['reference']['mean_gain_nats'], 2, True),
+             num(x['entropy_only']['reference']['mean_gain_nats'], 2, True)] for i, x in enumerate(s)]
+    headers = ['Tokens with a second pass (%)', 'Router picks also picked by entropy (%)', 'Loss, router',
+               'Loss, entropy rule', 'Mean gain on router-only tokens (nats)', 'Mean gain on entropy-only tokens (nats)']
+    values['entropy_overlap_table'] = table('entropy_overlap', headers, body, 'lrrrrr')
+    by = {round(x['share'], 2): x for x in s[1:]}
+    first = s[0]
+    cross = [x for x in s if x['loss']['router'] > x['loss']['entropy']]
+    values.update(eo_dec_share=f"{100 * first['share']:.2f}", eo_dec_overlap=pct(first['overlap_router_entropy']),
+                  eo_dec_r_gain=num(first['router_only']['reference']['mean_gain_nats'], 2, True),
+                  eo_dec_e_gain=num(first['entropy_only']['reference']['mean_gain_nats'], 2, True),
+                  eo_10_overlap=pct(by[0.1]['overlap_router_entropy']), eo_20_overlap=pct(by[0.2]['overlap_router_entropy']),
+                  eo_20_r_gain=num(by[0.2]['router_only']['reference']['mean_gain_nats'], 2, True),
+                  eo_20_e_gain=num(by[0.2]['entropy_only']['reference']['mean_gain_nats'], 2, True),
+                  eo_20_diff=num(by[0.2]['loss']['router'] - by[0.2]['loss']['entropy'], 4, True),
+                  eo_30_r=num(by[0.3]['loss']['router']), eo_30_e=num(by[0.3]['loss']['entropy']),
+                  eo_cross=', '.join(f"{100 * x['share']:.0f}%" for x in cross) or 'none',
+                  eo_dec_overlap_decider=pct(first['overlap_router_decider']))
+    analysis['entropy_overlap'] = d
+
+
 # ---------------------------------------------------------------- main
 
 def main():
@@ -633,6 +662,7 @@ def main():
     runtime_section(values, runs_meta)
     fixed_depth_section(values, analysis, samples, runs_meta)
     second_pass_section(values, analysis)
+    entropy_overlap_section(values, analysis)
     values['data_file_count'] = str(len(manifest['files']) + 1)
     values['seeds'] = ', '.join(map(str, SEEDS))
     values['threshold_base'] = '0.85'

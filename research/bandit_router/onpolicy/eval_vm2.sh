@@ -4,8 +4,8 @@
 #
 #   bash research/bandit_router/onpolicy/eval_vm2.sh NAME OUT [SEEDS] [BENCHMARKS]
 #
-# 1) builds models/NAME: the committed router files (iter_decider.bin, tah_config.json, export.json,
-#    checked against sha256.txt) plus links to every other file of models/TaH-plus-0.6B, as
+# 1) builds models/NAME: the committed router files (iter_decider.bin, tah_config.json, export.json, and lora/
+#    if committed; checked against sha256.txt) plus links to every other file of models/TaH-plus-0.6B, as
 #    export_decider.py lays it out; 2) runs research/bandit_router/eval/NAME/protocols/BENCH.yaml for every
 #    seed and benchmark (run_protocol.py run + merge, resumable: finished runs are skipped, failed runs are
 #    retried); 3) packs the merged outputs into OUT/results_NAME.tgz.
@@ -27,9 +27,11 @@ for f in "$BASE"/* "$BASE"/.cache; do
   [ -e "$f" ] || continue
   b=$(basename "$f")
   case $b in iter_decider.bin|tah_config.json|export.json) continue ;; esac
+  [ "$b" = lora ] && [ -d "$SRC/lora" ] && continue  # the checkpoint's own second-pass adapter
   [ -e "$MODEL/$b" ] || ln -s "$(realpath "$f")" "$MODEL/$b"
 done
 cp "$SRC"/iter_decider.bin "$SRC"/tah_config.json "$SRC"/export.json "$MODEL/"
+if [ -d "$SRC/lora" ]; then mkdir -p "$MODEL/lora"; cp "$SRC"/lora/* "$MODEL/lora/"; fi
 export CUDA_HOME=${CUDA_HOME:-/usr/local/cuda}
 export PATH=$CUDA_HOME/bin:$PATH CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-0}
 export TORCH_CUDA_ARCH_LIST=${TORCH_CUDA_ARCH_LIST:-$(nvidia-smi --query-gpu=compute_cap --format=csv,noheader | head -1)}
