@@ -1,0 +1,6 @@
+{
+  "source": "/mnt/windows/TaH-data/rl_router_20261207/train/router_step24.pt",
+  "base_model": "models/TaH-plus-0.6B-bandit-v2",
+  "threshold": 0.38671875,
+  "threshold_dtype": "bfloat16"
+}

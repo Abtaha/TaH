@@ -1,0 +1,12 @@
+name: TaH-plus-0.6B-bandit-rl_math500
+description: paper085 router protocol (math500) for TaH-plus-0.6B-bandit-rl, matched
+  two-pass share
+eval_config: ../eval.yaml
+backends:
+- tah_engine
+groups:
+- name: math500
+  datasets:
+  - math500
+  repeat_size: 1
+  max_new_tokens: 8192
