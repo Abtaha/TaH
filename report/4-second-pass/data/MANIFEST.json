@@ -1,0 +1,625 @@
+{
+  "archive_git_commit": "072a88a064be5078209fd6d4feedb3c14acc9c04",
+  "archived_utc": "2026-12-11T08:08:01Z",
+  "checkpoint_sha256": {
+    "models/TaH-plus-0.6B-bandit-alt-q8/iter_decider.bin": "0c8448f8fa0c01b41eae058e1767c76e1b818593ab8e0b9e2cd50a9d3da8f6bf",
+    "models/TaH-plus-0.6B-bandit-alt-q8/model.safetensors": "dd95b5f8850dbbe7b6092bdbd2546ebd0120d391654e552d8a7816252b51f89e",
+    "models/TaH-plus-0.6B-bandit-alt-q8s/iter_decider.bin": "4d85316032de63c514cb3d344e447020d405219fbb7aee2c19bc0739e1a21618",
+    "models/TaH-plus-0.6B-bandit-alt-q8s/model.safetensors": "dd95b5f8850dbbe7b6092bdbd2546ebd0120d391654e552d8a7816252b51f89e",
+    "models/TaH-plus-0.6B-bandit-alt-r1/iter_decider.bin": "7086c855e60283d5e72317dd6cf56dc7f84a5302a46b3902c36b390434afdcb8",
+    "models/TaH-plus-0.6B-bandit-alt-r1/model.safetensors": "dd95b5f8850dbbe7b6092bdbd2546ebd0120d391654e552d8a7816252b51f89e",
+    "models/TaH-plus-0.6B-bandit-onpolicy-r1/iter_decider.bin": "630a6caf5783da41569cbba61df4379965da57585ef20faa5e69654854eed076",
+    "models/TaH-plus-0.6B-bandit-onpolicy-r1/model.safetensors": "dd95b5f8850dbbe7b6092bdbd2546ebd0120d391654e552d8a7816252b51f89e",
+    "models/TaH-plus-0.6B-bandit-rl/iter_decider.bin": "04b71d886ba18ae290c868cd2ccae88ff464cad5d85a5d715e2cc6c4bdf45573",
+    "models/TaH-plus-0.6B-bandit-rl/model.safetensors": "dd95b5f8850dbbe7b6092bdbd2546ebd0120d391654e552d8a7816252b51f89e",
+    "models/TaH-plus-0.6B-bandit-v2/iter_decider.bin": "ba3a722a3185392b94b94fc579c0e49101431a6164d4bb639709165f1662e6a5",
+    "models/TaH-plus-0.6B-bandit-v2/model.safetensors": "dd95b5f8850dbbe7b6092bdbd2546ebd0120d391654e552d8a7816252b51f89e",
+    "models/TaH-plus-0.6B/iter_decider.bin": "f676280912d60d8cb6d5a2c0b97d708e79025fbaf4d37ea19640615ea05a6ed7",
+    "models/TaH-plus-0.6B/model.safetensors": "dd95b5f8850dbbe7b6092bdbd2546ebd0120d391654e552d8a7816252b51f89e"
+  },
+  "environment": {
+    "PyYAML": "6.0.3",
+    "flashinfer-python": "0.2.5",
+    "numpy": "2.2.6",
+    "python": "3.10.21",
+    "torch": "2.6.0+cu126",
+    "transformers": "4.52.4"
+  },
+  "files": {
+    "agreement.json": {
+      "bytes": 2164,
+      "purpose": "Observe-mode counters (engine_run.ceiling of job_0.metrics.json) of the agreement runs: first 400 GSM8K problems, seed 42.",
+      "sha256": "a0ec42a570ed9da6683ac018fbfe5d0c6b8980e65b7f0c4eb39c76dda61720fd",
+      "sources": [
+        {
+          "path": "r2_06b/ceiling/agreement/base/groups/gsm8k/runs/0001-initial/eval_output/gsm8k_tah_engine/20261210_030402/TASK_0_400/job_0.metrics.json",
+          "sha256": "252fc8e39646b6456f9ae46c481e1a494ed44fff4fbdccceec08624202e2cd78"
+        },
+        {
+          "path": "r2_06b/ceiling/agreement/router_v2/groups/gsm8k/runs/0001-initial/eval_output/gsm8k_tah_engine/20261210_032227/TASK_0_400/job_0.metrics.json",
+          "sha256": "834140ead6535aeebe0f1764c1994a2aaec42e62db02875472666935dfa290ef"
+        },
+        {
+          "path": "r2_06b/ceiling/agreement/alt-r1/groups/gsm8k/runs/0001-initial/eval_output/gsm8k_tah_engine/20261210_034059/TASK_0_400/job_0.metrics.json",
+          "sha256": "81542b7ccc7cc241e763509c171acc7d0197acdcd7fb80fee1b3e092f1d74a39"
+        },
+        {
+          "path": "r2_06b/ceiling/agreement/alt-q8/groups/gsm8k/runs/0001-initial/eval_output/gsm8k_tah_engine/20261210_040131/TASK_0_400/job_0.metrics.json",
+          "sha256": "bed5afdc979aa24ecdf5704d41099f8b9333c447a7049afe3973e45cfae1260a"
+        },
+        {
+          "path": "r2_06b/ceiling/agreement/alt-q8s/groups/gsm8k/runs/0001-initial/eval_output/gsm8k_tah_engine/20261210_043231/TASK_0_400/job_0.metrics.json",
+          "sha256": "8ce96824b89691f13e8592862c8eb137083de3395fa78f8817473e06ce95b58a"
+        }
+      ]
+    },
+    "capacity.json": {
+      "bytes": 37813,
+      "purpose": "Capacity test (200 problems, 30 epochs) and data-scaling runs of the second-pass adapter: validation and training-set agreement per evaluation.",
+      "sha256": "462b03cc27b204274904d82d5f8bab31518ec056eac0936b0c3ee1dc2f70a774",
+      "sources": [
+        {
+          "path": "capacity_20261210/top1/settings.json",
+          "sha256": "0b1ae3933759daf4e391c5c56ecffc79833f839c0e9be483e08c0f969ad052bb"
+        },
+        {
+          "path": "capacity_20261210/top1/summary.json",
+          "sha256": "424e287e223cb0584f73653024f32e939f392eed5c8ec7929ceba001af2c8007"
+        },
+        {
+          "path": "capacity_20261210/top1/log.jsonl",
+          "sha256": "934932e3635efae75b5fd17bb1a479b889ff0e43bffa2fa390f7b79d4028abef"
+        },
+        {
+          "path": "capacity_20261210/topk/settings.json",
+          "sha256": "6097b9eab9456b2e1d46f912fae82161abf2d4e3d39927acbdc312cef62296e1"
+        },
+        {
+          "path": "capacity_20261210/topk/summary.json",
+          "sha256": "6324a95cf35f6851cb648082abefd5fcd5372abd2593c73aa1bd97cddeb0cedf"
+        },
+        {
+          "path": "capacity_20261210/topk/log.jsonl",
+          "sha256": "4360c5a7126b8ebbf7d32bdd2d53a68b455c295426a9eb6c0d1048aae40bed25"
+        },
+        {
+          "path": "capacity_20261210/scaling/n200/settings.json",
+          "sha256": "a9e9e4396387c90df19efd6014d53d3c1950c2a82328ae1d1efa0f7c55d2e73a"
+        },
+        {
+          "path": "capacity_20261210/scaling/n200/summary.json",
+          "sha256": "f6b3c558fe62eb7cd76335c1fc2eb301ad5bccc6176da757f774394687bbcf6a"
+        },
+        {
+          "path": "capacity_20261210/scaling/n200/log.jsonl",
+          "sha256": "9e345dc39901124902db3c53cda7da48b2915dd42ef209914ff92b84fc989570"
+        },
+        {
+          "path": "capacity_20261210/scaling/n800/settings.json",
+          "sha256": "393cfbc98aefff0302bbefb65b0306da55633090c5b9a0ab672c2a39c0e7726e"
+        },
+        {
+          "path": "capacity_20261210/scaling/n800/summary.json",
+          "sha256": "9f56320c71cc762a107d3fac8a49e935e865db71cfe713ea35e88c5a11ca6cb0"
+        },
+        {
+          "path": "capacity_20261210/scaling/n800/log.jsonl",
+          "sha256": "8e44d61ece97b673c0c75ce56ec614b1ce20ef81b900b95f8e3be5eb4faed4b6"
+        },
+        {
+          "path": "capacity_20261210/scaling/n1600/settings.json",
+          "sha256": "99a34a843d40d16496c40d1ec84181a410a6a19dcaee02d85133411705d0c900"
+        },
+        {
+          "path": "capacity_20261210/scaling/n1600/summary.json",
+          "sha256": "b7342e7edb3d47391a8a53e6949c1feda0f5a1d6329b2f10d6d981a93c208fa2"
+        },
+        {
+          "path": "capacity_20261210/scaling/n1600/log.jsonl",
+          "sha256": "af49c2fb9dd6373289de321d6a980c77e96062a7120cdcb3b356338f53833fa3"
+        },
+        {
+          "path": "capacity_20261210/scaling/n3595/settings.json",
+          "sha256": "2185d1c7d3395eb517b60725341f879ae3c62655632b106ddc3b0d6dfb70a7ca"
+        },
+        {
+          "path": "capacity_20261210/scaling/n3595/summary.json",
+          "sha256": "8922869282f0a72c766b6d46e78bc92040a6fb5286cedc045f7fd1c34a962e1a"
+        },
+        {
+          "path": "capacity_20261210/scaling/n3595/log.jsonl",
+          "sha256": "c9a9304cc7d002210389fd2b885eae88d77712737d7ee6c54ef41e936b8da423"
+        }
+      ]
+    },
+    "ceiling_engine.json": {
+      "bytes": 1138,
+      "purpose": "Cost (restarts, wasted tokens, wall time) and agreement of the ceiling runs, and the validation check of the ceiling engine.",
+      "sha256": "90314e354190d4421274d9eaa2404a7d953542495fea6dbd358786840079f4ad",
+      "sources": [
+        {
+          "path": "r2_06b/ceiling/gsm8k_seed42/groups/gsm8k/runs/0001-initial/eval_output/gsm8k_tah_engine/20261209_225253/job_0.metrics.json",
+          "sha256": "c4b5cadc4578d67f415377a0d54812edeb5cfa0896545bd2c7205feb49e67ea0"
+        },
+        {
+          "path": "r2_06b/ceiling/math500_seed42/groups/math500/runs/0001-initial/eval_output/math500_tah_engine/20261209_235725/job_0.metrics.json",
+          "sha256": "1bca0229530197e31412fae2a7c536e331378aef5916b13e2d3fd025b5b4a189"
+        },
+        {
+          "path": "r2_06b/ceiling/check.json",
+          "sha256": "476e4fd9d25aaa72258bbc1276bdab8f9cd88003549db41fe39e213309a77fe8"
+        }
+      ]
+    },
+    "distillation_offline.json": {
+      "bytes": 6353,
+      "purpose": "Offline validation metrics of the three distilled adapters.",
+      "sha256": "5b7a2a7c7186b0c25452b558dfc01742b495e63e1b4c249e72015127ccd97445",
+      "sources": [
+        {
+          "path": "lora_second_pass_20261207/train/summary.json",
+          "sha256": "3ed1f48518462cb9616251c12a0310de0097348345c1646c3acb28e55fd5219e"
+        },
+        {
+          "path": "lora_second_pass_20261207/train/log.jsonl",
+          "sha256": "d8a55bbd06ed3ead461406ab64b42608f0bb4d63ed8f3a066b1ca75979e51b97"
+        },
+        {
+          "path": "teacher_q8_20261208/train/summary.json",
+          "sha256": "ecfdf2fd5cab927d742a0e3f67add25dced044f3ea3ef42c993531c3168464f8"
+        },
+        {
+          "path": "teacher_q8_20261208/train/log.jsonl",
+          "sha256": "dc757102611d836c0dd5ac1e1507dc03cbbe9f5e737e83f04ccab261706ff2b3"
+        },
+        {
+          "path": "teacher_q8s_20261209/train/summary.json",
+          "sha256": "e923a392cc9d9ef83f50691dadbf02fa469e02fbc71a2858795e4690dbd59c3f"
+        },
+        {
+          "path": "teacher_q8s_20261209/train/log.jsonl",
+          "sha256": "2c03f040ca2e2ae4a1e489521ef161ff66448e78dfc957a11f73e075baf51bf2"
+        }
+      ]
+    },
+    "mechanism/hesitation_mass.json": {
+      "bytes": 2026,
+      "purpose": "Probability mass the teachers put on twelve hesitation tokens (scripts/hesitation_mass.py).",
+      "sha256": "ee59704dad5d2f41425a467d52011f2a84242db6b221a32d98971b60411f6b7f",
+      "sources": [
+        {
+          "path": "lora_finished_20261208/data.pt",
+          "sha256": "132c2fd419f0e9693fc4dc76f206e6fbecfd1b713d5a5f3df2738c44f7ee8862"
+        },
+        {
+          "path": "onpolicy_r1_20261206/teacher/teacher.json",
+          "sha256": "26d2e65ecf469a648200d43d41199fce5476fd6153a4cf99e1179cad3df1c5a5"
+        },
+        {
+          "path": "onpolicy_r1_20261206/teacher_qwen3_8b/teacher.json",
+          "sha256": "9f6e33cd2d02194f37c20865437885a313392de61b63663c974f872c1f41af66"
+        },
+        {
+          "path": "onpolicy_r1_20261206/teacher_q8_restyled/teacher.json",
+          "sha256": "17893324d63d1b5bf34285c623781344a35ff9633aa652fec70a377b2ec1361a"
+        }
+      ]
+    },
+    "paper.json": {
+      "bytes": 428,
+      "purpose": "Published numbers of Table 7 (typed from the paper).",
+      "sha256": "50594f5091202ff4f217e26dc0cb4e31586e7d600c188a6050ff95a4a262068d",
+      "sources": []
+    },
+    "rl_training.json": {
+      "bytes": 8107,
+      "purpose": "Sequence-level RL settings and per-step log; collection counters of the on-policy round.",
+      "sha256": "a0a32a314125d93a350a3809234e125c32d1575bfe9b81fcf90deba357c178de",
+      "sources": [
+        {
+          "path": "rl_router_20261207/train/settings.json",
+          "sha256": "e2d2c705668ac238eea0290fd4788d824b2e39ba95bf42dac8b126f1d96dbac3"
+        },
+        {
+          "path": "rl_router_20261207/train/log.jsonl",
+          "sha256": "df80195022b4881f2952f3f57f32d90f1e41d87c26227cb1f8a2c8938f3327a7"
+        },
+        {
+          "path": "onpolicy_r1_20261206/progress.json",
+          "sha256": "12af48e6e7d74c87a2bbb4274107aa037c4b1a04c1292ddf84bed8f3f914199f"
+        }
+      ]
+    },
+    "runs.json": {
+      "bytes": 20822,
+      "purpose": "Per-run settings: threshold, token cap, sampling settings, wall time, source directory.",
+      "sha256": "7bcd86cf2000bb828dc15a0d70ead12fed2b6721780ef3b8c13ee13e641a5940",
+      "sources": []
+    },
+    "samples.csv.xz": {
+      "bytes": 149152,
+      "purpose": "One row per answer: variant (original, router, distilled_1p7b, distilled_8b, restyled_8b, onpolicy, rl, ceiling, and the 16,384-token runs original_16k, router_16k, distilled_8b_16k), bench, seed, problem_id, correct (0/1), output_tokens, capped (1 if generation stopped at the token limit).",
+      "sha256": "c26c4f7e53a1a1fd1ba95ef152c7a306988bb2ea2f9e7c43459a88b351afe234",
+      "sources": [
+        {
+          "path": "r2_06b/thr085/base_gsm8k_seed42/canonical/gsm8k_tah_engine/20261204T153317+0000/detailed_results.csv",
+          "sha256": "7ee27f9fff3c2e9a2b1eab2596869f40e9c5846f4037dd9a2f3b87b7996f2f33"
+        },
+        {
+          "path": "r2_06b/thr085/base_gsm8k_seed42/canonical/gsm8k_tah_engine/20261204T153317+0000/samples.jsonl",
+          "sha256": "73c6fca146356ce599c021352f893cd3bff0a02aab4e18a40055b3389622608b"
+        },
+        {
+          "path": "r2_06b/thr085/base_gsm8k_seed1234/canonical/gsm8k_tah_engine/20261205T022714+0000/detailed_results.csv",
+          "sha256": "ed0f8fe94e4ae2927948c8aa38855db5927d0c9740099d18d0bf38d431cf84a4"
+        },
+        {
+          "path": "r2_06b/thr085/base_gsm8k_seed1234/canonical/gsm8k_tah_engine/20261205T022714+0000/samples.jsonl",
+          "sha256": "c517c772948d333e0ff57c196ca2383eea1bac5df49eb54c7ce9a3d3b18b2359"
+        },
+        {
+          "path": "r2_06b/thr085/base_gsm8k_seed2024/canonical/gsm8k_tah_engine/20261205T131213+0000/detailed_results.csv",
+          "sha256": "3e3e15a537e28382e884e5bc329bfd7ac0d1d6a185a4a12c99000e7051456592"
+        },
+        {
+          "path": "r2_06b/thr085/base_gsm8k_seed2024/canonical/gsm8k_tah_engine/20261205T131213+0000/samples.jsonl",
+          "sha256": "eb38aa62260cdb35a3460ceb92799c738b655a7decf2f39890d0e01104ffceaa"
+        },
+        {
+          "path": "r2_06b/thr085/base_math500_seed42/canonical/math500_tah_engine/20261204T141958+0000/detailed_results.csv",
+          "sha256": "b19e557ba3ef8c54acffa1ef61a5bdd8eb37ca59719d12b04fbd940b186d6a59"
+        },
+        {
+          "path": "r2_06b/thr085/base_math500_seed42/canonical/math500_tah_engine/20261204T141958+0000/samples.jsonl",
+          "sha256": "3132c1aa47860605276d3e4c4a9b1e55701926b3f62aeb3361f08f976d34a453"
+        },
+        {
+          "path": "r2_06b/thr085/base_math500_seed1234/canonical/math500_tah_engine/20261205T011012+0000/detailed_results.csv",
+          "sha256": "f075692404a3e28267feda8db5eb4056ad953b4197303a89c25f646f897f105e"
+        },
+        {
+          "path": "r2_06b/thr085/base_math500_seed1234/canonical/math500_tah_engine/20261205T011012+0000/samples.jsonl",
+          "sha256": "fb09129eaaf73fe2c6453c37fabe0d538f64466a43130410666e4b438dbda73c"
+        },
+        {
+          "path": "r2_06b/thr085/base_math500_seed2024/canonical/math500_tah_engine/20261205T115603+0000/detailed_results.csv",
+          "sha256": "0d4cdbd7639aa8be879fecb2eed67f9835a26a267ff29789cc88e76ef82e0ca9"
+        },
+        {
+          "path": "r2_06b/thr085/base_math500_seed2024/canonical/math500_tah_engine/20261205T115603+0000/samples.jsonl",
+          "sha256": "b8ec42ce43ea18b232ba326114db8f19d86e372605fb45a219bcdf64cd7c39c7"
+        },
+        {
+          "path": "r2_06b/thr085/router_gsm8k_seed42/canonical/gsm8k_tah_engine/20261204T155250+0000/detailed_results.csv",
+          "sha256": "d8cfa8e84a27378b32e7254fa0ccd35624aa91fe384d66857c27df2f147d5d94"
+        },
+        {
+          "path": "r2_06b/thr085/router_gsm8k_seed42/canonical/gsm8k_tah_engine/20261204T155250+0000/samples.jsonl",
+          "sha256": "5037fbd15d8555a294b4a47aa79b05f23f55b66b336018947f0204623509b1d9"
+        },
+        {
+          "path": "r2_06b/thr085/router_gsm8k_seed1234/canonical/gsm8k_tah_engine/20261205T024704+0000/detailed_results.csv",
+          "sha256": "1d418fd1d9e5b181243157e3d1467f28bf458c7610bcd77179199e6e1314fac3"
+        },
+        {
+          "path": "r2_06b/thr085/router_gsm8k_seed1234/canonical/gsm8k_tah_engine/20261205T024704+0000/samples.jsonl",
+          "sha256": "8e65f94cd8279dff8e89c65488adb125b7fd805d82223f49718f71ac220357d0"
+        },
+        {
+          "path": "r2_06b/thr085/router_gsm8k_seed2024/canonical/gsm8k_tah_engine/20261205T133125+0000/detailed_results.csv",
+          "sha256": "2c09e1dadc2881d7c15826ab4510b55925f83c13b641349a8e779a78e8121852"
+        },
+        {
+          "path": "r2_06b/thr085/router_gsm8k_seed2024/canonical/gsm8k_tah_engine/20261205T133125+0000/samples.jsonl",
+          "sha256": "016af105bc4bfd0e93dd240233459be4b05b35d80cb0d161679de5fc5812c1cb"
+        },
+        {
+          "path": "r2_06b/thr085/router_math500_seed42/canonical/math500_tah_engine/20261204T145626+0000/detailed_results.csv",
+          "sha256": "07791541fe5b65062477cef7d74d5b64ea719432763822134eb983a9093eeabf"
+        },
+        {
+          "path": "r2_06b/thr085/router_math500_seed42/canonical/math500_tah_engine/20261204T145626+0000/samples.jsonl",
+          "sha256": "672140db2a9a6b8549a46a8e057e39920eef475f43807eaa32b72ff90e40f8db"
+        },
+        {
+          "path": "r2_06b/thr085/router_math500_seed1234/canonical/math500_tah_engine/20261205T014938+0000/detailed_results.csv",
+          "sha256": "36e57968b41d859b4effafb4b2175a73cd81ca16667b926ec815567b4dd4ef11"
+        },
+        {
+          "path": "r2_06b/thr085/router_math500_seed1234/canonical/math500_tah_engine/20261205T014938+0000/samples.jsonl",
+          "sha256": "f46f64d993d46d170a05a111dc167885dd9ac8631ba0c6803dd4841139e54b3b"
+        },
+        {
+          "path": "r2_06b/thr085/router_math500_seed2024/canonical/math500_tah_engine/20261205T123423+0000/detailed_results.csv",
+          "sha256": "6d031fe12d742f61223d14a2d1d2d6b7ad91e059e596e77a6b346b2e0ccd5475"
+        },
+        {
+          "path": "r2_06b/thr085/router_math500_seed2024/canonical/math500_tah_engine/20261205T123423+0000/samples.jsonl",
+          "sha256": "bc28a1490a62f7631d379f01eb00ee3300591e38e190e49753f03ce88a40e578"
+        },
+        {
+          "path": "r2_06b/alt_r1/TaH-plus-0.6B-bandit-alt-r1_gsm8k_seed42/canonical/gsm8k_tah_engine/20261207T130456+0000/detailed_results.csv",
+          "sha256": "6a86ae958fae0e37a8020f9afbd6cea21a9c8635fc4dba91404efb4aff901a3f"
+        },
+        {
+          "path": "r2_06b/alt_r1/TaH-plus-0.6B-bandit-alt-r1_gsm8k_seed42/canonical/gsm8k_tah_engine/20261207T130456+0000/samples.jsonl",
+          "sha256": "4dcf92b0ca339c736d350aacd5e8788499359e173a5328535c81458f1f0c964b"
+        },
+        {
+          "path": "r2_06b/alt_r1/TaH-plus-0.6B-bandit-alt-r1_gsm8k_seed1234/canonical/gsm8k_tah_engine/20261207T140719+0000/detailed_results.csv",
+          "sha256": "229787587cb598a86465a5fa699abf9dad3c2e47fc33cfa4d2605bfab7567c01"
+        },
+        {
+          "path": "r2_06b/alt_r1/TaH-plus-0.6B-bandit-alt-r1_gsm8k_seed1234/canonical/gsm8k_tah_engine/20261207T140719+0000/samples.jsonl",
+          "sha256": "b1532627b22a8d8b05090e6a9e7c802e02fedac633307540d6290336f2c0123b"
+        },
+        {
+          "path": "r2_06b/alt_r1/TaH-plus-0.6B-bandit-alt-r1_gsm8k_seed2024/canonical/gsm8k_tah_engine/20261207T150837+0000/detailed_results.csv",
+          "sha256": "3fce7400932ccdd0c1dd411fb607d0174bd697e5c80774267ac7674561e576c4"
+        },
+        {
+          "path": "r2_06b/alt_r1/TaH-plus-0.6B-bandit-alt-r1_gsm8k_seed2024/canonical/gsm8k_tah_engine/20261207T150837+0000/samples.jsonl",
+          "sha256": "ee06beb0d2c2c318003a9ab5658db4e1e183c818ec8b67f9b35e26a3bb36e338"
+        },
+        {
+          "path": "r2_06b/alt_r1/TaH-plus-0.6B-bandit-alt-r1_math500_seed42/canonical/math500_tah_engine/20261207T132700+0000/detailed_results.csv",
+          "sha256": "96405ccc49776d394feb1329dac85c6ac8627907993101fc2b30ba581e9049d1"
+        },
+        {
+          "path": "r2_06b/alt_r1/TaH-plus-0.6B-bandit-alt-r1_math500_seed42/canonical/math500_tah_engine/20261207T132700+0000/samples.jsonl",
+          "sha256": "c3d5a22d6d3d2a59d3191b7d4b78efd35a44f3afde612161b91deeb5d54427ea"
+        },
+        {
+          "path": "r2_06b/alt_r1/TaH-plus-0.6B-bandit-alt-r1_math500_seed1234/canonical/math500_tah_engine/20261207T142814+0000/detailed_results.csv",
+          "sha256": "fba3f30e35ef8a28d433820d94c29a9bcc7b0fec3878d1d85c1e48d318a810b0"
+        },
+        {
+          "path": "r2_06b/alt_r1/TaH-plus-0.6B-bandit-alt-r1_math500_seed1234/canonical/math500_tah_engine/20261207T142814+0000/samples.jsonl",
+          "sha256": "12f2243e2ce9d40cfadad9e0ef8282c91d3e8aa823c396c7d71f1c5a787d0f48"
+        },
+        {
+          "path": "r2_06b/alt_r1/TaH-plus-0.6B-bandit-alt-r1_math500_seed2024/canonical/math500_tah_engine/20261207T153023+0000/detailed_results.csv",
+          "sha256": "8fcee15e3c20f58462203eb14f03984d2ec909ddd501b6cb8799cdaa5fdfd9e8"
+        },
+        {
+          "path": "r2_06b/alt_r1/TaH-plus-0.6B-bandit-alt-r1_math500_seed2024/canonical/math500_tah_engine/20261207T153023+0000/samples.jsonl",
+          "sha256": "fa05cf468337a7bd8d91f581dfd8666fe335300b6b4f8030623f97f6b113e110"
+        },
+        {
+          "path": "r2_06b/alt_q8/TaH-plus-0.6B-bandit-alt-q8_gsm8k_seed42/canonical/gsm8k_tah_engine/20261208T134232+0000/detailed_results.csv",
+          "sha256": "beda8e98f6e9c36dd96535f75e460bc7a3356cb228fca7e2e12419e3f0d3715a"
+        },
+        {
+          "path": "r2_06b/alt_q8/TaH-plus-0.6B-bandit-alt-q8_gsm8k_seed42/canonical/gsm8k_tah_engine/20261208T134232+0000/samples.jsonl",
+          "sha256": "2c252bedfceda57f4bc7d9a8ab2d540c9367555263160ea310b4fbc85a7228c3"
+        },
+        {
+          "path": "r2_06b/alt_q8/TaH-plus-0.6B-bandit-alt-q8_gsm8k_seed1234/canonical/gsm8k_tah_engine/20261208T145921+0000/detailed_results.csv",
+          "sha256": "0afcdd44285cdc20e0a4b4c3695f3ca384aecc693137edeec83a7cb01c08f837"
+        },
+        {
+          "path": "r2_06b/alt_q8/TaH-plus-0.6B-bandit-alt-q8_gsm8k_seed1234/canonical/gsm8k_tah_engine/20261208T145921+0000/samples.jsonl",
+          "sha256": "5741bf8bc45f70f69b5e85886c018854cc61bbc290835e99cc829262151d2e60"
+        },
+        {
+          "path": "r2_06b/alt_q8/TaH-plus-0.6B-bandit-alt-q8_gsm8k_seed2024/canonical/gsm8k_tah_engine/20261208T161719+0000/detailed_results.csv",
+          "sha256": "d0720eaa3876c1eb46e6c4ceeb4a424fbd028fcdc5b2c86c5ba536ef7fdef4bc"
+        },
+        {
+          "path": "r2_06b/alt_q8/TaH-plus-0.6B-bandit-alt-q8_gsm8k_seed2024/canonical/gsm8k_tah_engine/20261208T161719+0000/samples.jsonl",
+          "sha256": "d5aa1af57bd2150cc4a292ffbf8dc882885ad5b37a3c21ba2ef03641204a6420"
+        },
+        {
+          "path": "r2_06b/alt_q8/TaH-plus-0.6B-bandit-alt-q8_math500_seed42/canonical/math500_tah_engine/20261208T141009+0000/detailed_results.csv",
+          "sha256": "7f7118d893df45a429092119e144411efafb58c89c3e86361d44f9e74295090b"
+        },
+        {
+          "path": "r2_06b/alt_q8/TaH-plus-0.6B-bandit-alt-q8_math500_seed42/canonical/math500_tah_engine/20261208T141009+0000/samples.jsonl",
+          "sha256": "a5afcf62be6d435121144a47209275c04d709b414c99b2ead5f1d55276f9afa6"
+        },
+        {
+          "path": "r2_06b/alt_q8/TaH-plus-0.6B-bandit-alt-q8_math500_seed1234/canonical/math500_tah_engine/20261208T152709+0000/detailed_results.csv",
+          "sha256": "d6d4646670c22839c208dc5bf753d629db50ecec6472f75a2630832cf9e36154"
+        },
+        {
+          "path": "r2_06b/alt_q8/TaH-plus-0.6B-bandit-alt-q8_math500_seed1234/canonical/math500_tah_engine/20261208T152709+0000/samples.jsonl",
+          "sha256": "c7d282b5af94a16aca43545e5296ab12d1ff59cfeec4778fac3582cd1df75f9b"
+        },
+        {
+          "path": "r2_06b/alt_q8/TaH-plus-0.6B-bandit-alt-q8_math500_seed2024/canonical/math500_tah_engine/20261208T164504+0000/detailed_results.csv",
+          "sha256": "313eebcc67267f6d2c1fdbe06fdd740c5d4d38266571ea906b3b5b225bed3ae2"
+        },
+        {
+          "path": "r2_06b/alt_q8/TaH-plus-0.6B-bandit-alt-q8_math500_seed2024/canonical/math500_tah_engine/20261208T164504+0000/samples.jsonl",
+          "sha256": "bb50419bd48628bb675f12f51b8fb620979d8bf2877246a8b6a459bb6dc761e7"
+        },
+        {
+          "path": "r2_06b/alt_q8s/TaH-plus-0.6B-bandit-alt-q8s_gsm8k_seed42/canonical/gsm8k_tah_engine/20261209T095310+0000/detailed_results.csv",
+          "sha256": "0488ac493818744413250fd9a93493bdd0dc435111f27ee2a8419ee9e6d3d7db"
+        },
+        {
+          "path": "r2_06b/alt_q8s/TaH-plus-0.6B-bandit-alt-q8s_gsm8k_seed42/canonical/gsm8k_tah_engine/20261209T095310+0000/samples.jsonl",
+          "sha256": "a834a5e313dd5d07cfb972c12f4be6300dbdd450261cb53b06baa8f82c75ddde"
+        },
+        {
+          "path": "r2_06b/alt_q8s/TaH-plus-0.6B-bandit-alt-q8s_math500_seed42/canonical/math500_tah_engine/20261209T101350+0000/detailed_results.csv",
+          "sha256": "cb28330faf48c6afa9ceb8cf34d4805fa0e4b72a7abca4356562c24d634c414e"
+        },
+        {
+          "path": "r2_06b/alt_q8s/TaH-plus-0.6B-bandit-alt-q8s_math500_seed42/canonical/math500_tah_engine/20261209T101350+0000/samples.jsonl",
+          "sha256": "5c2bcd3e9c8a1de50d4136e5a58726e5c95037e884e30601dd3ff7617c93bd39"
+        },
+        {
+          "path": "eval_onpolicy_r1/TaH-plus-0.6B-bandit-onpolicy-r1_gsm8k_seed42/canonical/gsm8k_tah_engine/20261207T040814+0000/detailed_results.csv",
+          "sha256": "4c75747f8c5e298464c1f617dcd431abb3e08f01faabf8f4c3b16988f73f7e69"
+        },
+        {
+          "path": "eval_onpolicy_r1/TaH-plus-0.6B-bandit-onpolicy-r1_gsm8k_seed42/canonical/gsm8k_tah_engine/20261207T040814+0000/samples.jsonl",
+          "sha256": "de31d47c2e6eafb84ab038877cb1a1028e16048b8848afcff9f1b592fdf8092a"
+        },
+        {
+          "path": "eval_onpolicy_r1/TaH-plus-0.6B-bandit-onpolicy-r1_gsm8k_seed1234/canonical/gsm8k_tah_engine/20261207T061821+0000/detailed_results.csv",
+          "sha256": "969f9a82c6fc49a6faf92f61ca87bf260e9d617da36a26b986e950daeb4d13d7"
+        },
+        {
+          "path": "eval_onpolicy_r1/TaH-plus-0.6B-bandit-onpolicy-r1_gsm8k_seed1234/canonical/gsm8k_tah_engine/20261207T061821+0000/samples.jsonl",
+          "sha256": "61dc1fb4367cddecdb15b1773da955eba8420a2c9f5ba13e34d317e68a064d4c"
+        },
+        {
+          "path": "eval_onpolicy_r1/TaH-plus-0.6B-bandit-onpolicy-r1_gsm8k_seed2024/canonical/gsm8k_tah_engine/20261207T082343+0000/detailed_results.csv",
+          "sha256": "ef6b782cacd13d55f6f5fbb8e3f5caf5727d76058db45ba7da7f646d08594b00"
+        },
+        {
+          "path": "eval_onpolicy_r1/TaH-plus-0.6B-bandit-onpolicy-r1_gsm8k_seed2024/canonical/gsm8k_tah_engine/20261207T082343+0000/samples.jsonl",
+          "sha256": "322b333cb2a8937e54ef6d91900eba254ad848d52c7db2d759152d1abb222515"
+        },
+        {
+          "path": "eval_onpolicy_r1/TaH-plus-0.6B-bandit-onpolicy-r1_math500_seed42/canonical/math500_tah_engine/20261207T044737+0000/detailed_results.csv",
+          "sha256": "53bd3bca5d2aa4e78b85e195aedb09317ed98446a4feb5278106b10d456fc99a"
+        },
+        {
+          "path": "eval_onpolicy_r1/TaH-plus-0.6B-bandit-onpolicy-r1_math500_seed42/canonical/math500_tah_engine/20261207T044737+0000/samples.jsonl",
+          "sha256": "c88751afbc595b8645e37227b7aed25ed208a7f4431a02e4674936bba939c1f9"
+        },
+        {
+          "path": "eval_onpolicy_r1/TaH-plus-0.6B-bandit-onpolicy-r1_math500_seed1234/canonical/math500_tah_engine/20261207T065352+0000/detailed_results.csv",
+          "sha256": "7a83d159c4de5c33a3c1de73586f6d5c550fd8ecbff1f7fb30bb3b2bfbc31b96"
+        },
+        {
+          "path": "eval_onpolicy_r1/TaH-plus-0.6B-bandit-onpolicy-r1_math500_seed1234/canonical/math500_tah_engine/20261207T065352+0000/samples.jsonl",
+          "sha256": "7f7c34e3313e840fe81ea8f88cf86c1f2d684eca4a3ca467e4f01cbb43b0699d"
+        },
+        {
+          "path": "eval_onpolicy_r1/TaH-plus-0.6B-bandit-onpolicy-r1_math500_seed2024/canonical/math500_tah_engine/20261207T090133+0000/detailed_results.csv",
+          "sha256": "29be381c5912a0f3cc6f2215c5929eee986448658c2bb2cfe2f9e91e6bcaefd8"
+        },
+        {
+          "path": "eval_onpolicy_r1/TaH-plus-0.6B-bandit-onpolicy-r1_math500_seed2024/canonical/math500_tah_engine/20261207T090133+0000/samples.jsonl",
+          "sha256": "d425cb1cf2c28e90fcf56d7fe0938baa671ad20d09d37f0debba16717a67618f"
+        },
+        {
+          "path": "r2_06b/rl/TaH-plus-0.6B-bandit-rl_gsm8k_seed42/canonical/gsm8k_tah_engine/20261209T043805+0000/detailed_results.csv",
+          "sha256": "56b7d3643f2270ddcbcee9681f055a2b5c220d11d69850497e4041c6ec368c32"
+        },
+        {
+          "path": "r2_06b/rl/TaH-plus-0.6B-bandit-rl_gsm8k_seed42/canonical/gsm8k_tah_engine/20261209T043805+0000/samples.jsonl",
+          "sha256": "50590ac29277ac4ea75fee23c5e13610fe1939a329a85111ab52b9cf84b625c4"
+        },
+        {
+          "path": "r2_06b/rl/TaH-plus-0.6B-bandit-rl_gsm8k_seed1234/canonical/gsm8k_tah_engine/20261209T053745+0000/detailed_results.csv",
+          "sha256": "0efe941e68a2ed0f043bc9f28032756a25d8e20562ff65f258de1b0a280572cc"
+        },
+        {
+          "path": "r2_06b/rl/TaH-plus-0.6B-bandit-rl_gsm8k_seed1234/canonical/gsm8k_tah_engine/20261209T053745+0000/samples.jsonl",
+          "sha256": "ea9f802fc646fa776ebf18c6a222661c671f4a33f2e973273e1a316517cc894e"
+        },
+        {
+          "path": "r2_06b/rl/TaH-plus-0.6B-bandit-rl_gsm8k_seed2024/canonical/gsm8k_tah_engine/20261209T063412+0000/detailed_results.csv",
+          "sha256": "019ffa62977ce39abd107b9a4759ce0c16298471ac1d435e05016881358b6ef8"
+        },
+        {
+          "path": "r2_06b/rl/TaH-plus-0.6B-bandit-rl_gsm8k_seed2024/canonical/gsm8k_tah_engine/20261209T063412+0000/samples.jsonl",
+          "sha256": "5ab32bb6bd77f2d2a30fc9f60482d9d1e26a12f9ef381a1477a71f50a300f28c"
+        },
+        {
+          "path": "r2_06b/rl/TaH-plus-0.6B-bandit-rl_math500_seed42/canonical/math500_tah_engine/20261209T045811+0000/detailed_results.csv",
+          "sha256": "1e59713feaf347deaeba0574277a103dd889dc5baad793b03e1352985a68d346"
+        },
+        {
+          "path": "r2_06b/rl/TaH-plus-0.6B-bandit-rl_math500_seed42/canonical/math500_tah_engine/20261209T045811+0000/samples.jsonl",
+          "sha256": "384eea51fc06d7ad8e2c1ecebf269e43cf8424f68ff9c42397532ce47207bb3d"
+        },
+        {
+          "path": "r2_06b/rl/TaH-plus-0.6B-bandit-rl_math500_seed1234/canonical/math500_tah_engine/20261209T055701+0000/detailed_results.csv",
+          "sha256": "0989bea8fa01cd093cd469f703a0f0530913de15116807841c649fadaa4afe36"
+        },
+        {
+          "path": "r2_06b/rl/TaH-plus-0.6B-bandit-rl_math500_seed1234/canonical/math500_tah_engine/20261209T055701+0000/samples.jsonl",
+          "sha256": "2db5761efc60a6e50335584559587d4608504d8dbc22a69b4067ec64aa17f425"
+        },
+        {
+          "path": "r2_06b/rl/TaH-plus-0.6B-bandit-rl_math500_seed2024/canonical/math500_tah_engine/20261209T065429+0000/detailed_results.csv",
+          "sha256": "1df496208840d3e1a270980aaff0553a6637b5dcb7d88089f991cd7b6f617d83"
+        },
+        {
+          "path": "r2_06b/rl/TaH-plus-0.6B-bandit-rl_math500_seed2024/canonical/math500_tah_engine/20261209T065429+0000/samples.jsonl",
+          "sha256": "cfcee029e38a62f21752b482df0be308f3db94535d4a64265b275286f84e01c9"
+        },
+        {
+          "path": "r2_06b/ceiling/gsm8k_seed42/canonical/gsm8k_tah_engine/20261209T215251+0000/detailed_results.csv",
+          "sha256": "8db0dfe4a0ba2af06197b7a196ea0e03cdd05faaf80162aa414fccc95fcb4ccd"
+        },
+        {
+          "path": "r2_06b/ceiling/gsm8k_seed42/canonical/gsm8k_tah_engine/20261209T215251+0000/samples.jsonl",
+          "sha256": "0c7042798169c4468b503c1b06cdc5c50e40b7b44f59fc2d5714028d4ac25606"
+        },
+        {
+          "path": "r2_06b/ceiling/math500_seed42/canonical/math500_tah_engine/20261209T225723+0000/detailed_results.csv",
+          "sha256": "cfa359c919a2c2cf93c5a10ad37128353bd2694180a424ca4fbbcd7accac4934"
+        },
+        {
+          "path": "r2_06b/ceiling/math500_seed42/canonical/math500_tah_engine/20261209T225723+0000/samples.jsonl",
+          "sha256": "1e64b31044204be11f2f80a590f4dfdcf9f164929c252374be449f42f38b2f7f"
+        },
+        {
+          "path": "r2_06b/longcap/base_gsm8k_seed42/canonical/gsm8k_tah_engine/20261209T105517+0000/detailed_results.csv",
+          "sha256": "6fac6babb6a770406fb269602ce66dbcff08c96ad6307d144593aab9f4a7c862"
+        },
+        {
+          "path": "r2_06b/longcap/base_gsm8k_seed42/canonical/gsm8k_tah_engine/20261209T105517+0000/samples.jsonl",
+          "sha256": "10feacf0d6c831250a2ad9043b3f3f6f199057ddaa3bcad3d5ece33216132f00"
+        },
+        {
+          "path": "r2_06b/longcap/base_math500_seed42/canonical/math500_tah_engine/20261209T155905+0000/detailed_results.csv",
+          "sha256": "524ba4dc1bb72a0353bf53eb951b2d8c90149c66eadd21016ac4849c881bb86d"
+        },
+        {
+          "path": "r2_06b/longcap/base_math500_seed42/canonical/math500_tah_engine/20261209T155905+0000/samples.jsonl",
+          "sha256": "06a20d8f7ccd1cf9d9603481ffc341bb76db1cf789ce3710ed1d60dbc5446f6d"
+        },
+        {
+          "path": "r2_06b/longcap/router_gsm8k_seed42/canonical/gsm8k_tah_engine/20261209T145342+0000/detailed_results.csv",
+          "sha256": "1eae9f4c69dac606876de9f1e1cba323521a84e66abec829e1418058b1af6c81"
+        },
+        {
+          "path": "r2_06b/longcap/router_gsm8k_seed42/canonical/gsm8k_tah_engine/20261209T145342+0000/samples.jsonl",
+          "sha256": "b194fd171dfb44aa56fc6ee205c382b46592b53369c774092ef4c2dfdc0de077"
+        },
+        {
+          "path": "r2_06b/longcap/router_math500_seed42/canonical/math500_tah_engine/20261209T201048+0000/detailed_results.csv",
+          "sha256": "bfec04da22046dae25f46b567e39e9e2bf6b212858ccec58914339d86bc71a90"
+        },
+        {
+          "path": "r2_06b/longcap/router_math500_seed42/canonical/math500_tah_engine/20261209T201048+0000/samples.jsonl",
+          "sha256": "381a0d37b7470203924bac26bb026765f5f1b047a9a1149eac5cedb800e803af"
+        },
+        {
+          "path": "r2_06b/longcap/alt_q8_gsm8k_seed42/canonical/gsm8k_tah_engine/20261209T121348+0000/detailed_results.csv",
+          "sha256": "724cc2da4a31e83da6389d57583110bc5c9d72b0d2f02f91c297bbab5835d317"
+        },
+        {
+          "path": "r2_06b/longcap/alt_q8_gsm8k_seed42/canonical/gsm8k_tah_engine/20261209T121348+0000/samples.jsonl",
+          "sha256": "a302cda6dd85634fcf023e6ed8309f441ff3c343b21b0e4514463a6b428c19f0"
+        },
+        {
+          "path": "r2_06b/longcap/alt_q8_math500_seed42/canonical/math500_tah_engine/20261209T174042+0000/detailed_results.csv",
+          "sha256": "ce66cba53000aa9ea45dae19c72e2ec28de7a5def51a7dd02b7329fc4757efb7"
+        },
+        {
+          "path": "r2_06b/longcap/alt_q8_math500_seed42/canonical/math500_tah_engine/20261209T174042+0000/samples.jsonl",
+          "sha256": "959b9d90bc4ef5c37341df6f9efff8f6380166cfff996f7f6d3186c97611c7cc"
+        }
+      ]
+    }
+  },
+  "run_dates_utc": {
+    "first": "2026-12-04T14:56:22+00:00",
+    "last": "2026-12-10T02:03:19+00:00"
+  },
+  "seeds": [
+    42,
+    1234,
+    2024
+  ],
+  "working_tree_note": "The code of this chapter (ceiling engine, redecide.py, lora_fast.py, teacher_restyle.py, alternating-round scripts) was uncommitted at curation; it is committed with this data."
+}

@@ -1,0 +1,11 @@
+name: longcap_alt_q8_gsm8k
+description: gsm8k at 16384 new tokens; eval recipe as the alt_q8 runs at the paper caps (see ../README.md).
+eval_config: ../../TaH-plus-0.6B-bandit-alt-q8/eval.yaml
+backends:
+- tah_engine
+groups:
+- name: gsm8k
+  datasets:
+  - gsm8k
+  repeat_size: 1
+  max_new_tokens: 16384

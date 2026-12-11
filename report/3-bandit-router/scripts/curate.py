@@ -10,6 +10,8 @@ checkpoint hashes, environment, git commit, seeds, dates).
 Outputs under data/:
   benchmarks/samples.csv.xz   one row per generated answer (decider and router, three seeds, 11 groups)
   benchmarks/runs.json        per-run settings (threshold, model, config hashes, dates, attempts)
+  benchmarks/samples_r3.csv.xz  R3: one row per GSM8K answer of seeds 101-109 (decider and router), same columns
+  benchmarks/runs_r3.json     their per-run settings
   benchmarks/paper.json       published TaH+ 0.6B scores (Table 2)
   threshold/authors.json      the authors' published 0.6B eval configs and their MATH500 run
   calibration/matched_rate.json  the two bisections of the router threshold (decider threshold 0.85 and 0.9)
@@ -40,6 +42,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REPO = ROOT.parents[1]
 DATA = ROOT / 'data'
 SEEDS = (42, 1234, 2024)
+R3_SEEDS = tuple(range(101, 110))   # R3 (PROTOCOL.md): nine more GSM8K seeds, both policies
 WHO = ('base', 'router')
 # protocol file name -> (dataset key of the eval harness, is code)
 GROUPS = {'gsm8k': 'gsm8k', 'math500': 'math500', 'amc23': 'amc23', 'olympiadbench': 'olympiadbench',
@@ -340,6 +343,15 @@ def main():
         'Per-run settings, config hashes, dates and wall time.',
         [root / 'r2_06b' / 'thr085' / f'{w}_{g}_seed{s}' / 'protocol_state.json'
          for w in WHO for g in GROUPS for s in SEEDS])
+    r3_jobs = [(w, 'gsm8k', s) for w in WHO for s in R3_SEEDS]
+    r3_rows, r3_runs, r3_sources = collect_runs(root / 'r2_06b' / 'thr085', manifest, r3_jobs)
+    manifest.add('benchmarks/samples_r3.csv.xz', samples_xz(r3_rows),
+                 'R3 (report/PROTOCOL.md): one row per GSM8K answer of seeds 101-109, decider and router, same columns as '
+                 'benchmarks/samples.csv.xz.', r3_sources)
+    manifest.add('benchmarks/runs_r3.json', jdump(dict(
+        seeds=list(R3_SEEDS), runs=r3_runs, repo_root_note='model and config paths are relative to the repository root')),
+        'Per-run settings, config hashes, dates and wall time of the R3 runs.',
+        [root / 'r2_06b' / 'thr085' / f'{w}_{g}_seed{s}' / 'protocol_state.json' for w, g, s in r3_jobs])
     authors_record, a_sources, paper = authors(manifest)
     manifest.add('threshold/authors.json', jdump(authors_record),
                  "Decider thresholds of the authors' published TaH+ 0.6B eval configs and their MATH500 run "
@@ -403,7 +415,7 @@ def main():
         archive_git_commit=git_commit(), archived_utc=datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
         working_tree_note='Code of this chapter added after the commit above (fixed-depth configs, '
                           'second_pass_analysis.py, entropy_overlap.py) was uncommitted at curation; it is committed with this data.',
-        checkpoint_sha256=checkpoints, environment=env, seeds=list(SEEDS),
+        checkpoint_sha256=checkpoints, environment=env, seeds=list(SEEDS), r3_seeds=list(R3_SEEDS),
         benchmark_dates_utc=dict(first_run_created=min(r['created_utc'] for r in runs.values()),
                                  last_run_merged=max(r['merged_utc'] for r in runs.values())),
         files=manifest.files)))

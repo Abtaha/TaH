@@ -1,0 +1,11 @@
+name: longcap_base_gsm8k
+description: gsm8k at 16384 new tokens; eval recipe as the base runs at the paper caps (see ../README.md).
+eval_config: ../../paper085/eval_tah_085.yaml
+backends:
+- tah_engine
+groups:
+- name: gsm8k
+  datasets:
+  - gsm8k
+  repeat_size: 1
+  max_new_tokens: 16384

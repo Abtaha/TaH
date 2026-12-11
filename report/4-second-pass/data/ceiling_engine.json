@@ -1,0 +1,41 @@
+{
+  "gsm8k": {
+    "generated_tokens": 2584356,
+    "host_swap_arena_bytes": 0,
+    "restarts": 1395,
+    "strong_model": "TaH-plus-1.7B",
+    "strong_sampled_rows": 168839,
+    "tokens_per_second": 678.2893436351516,
+    "top1_agreement": 0.3506417356179556,
+    "wall_seconds": 3810.108509371057,
+    "wasted_tokens": 734185
+  },
+  "math500": {
+    "generated_tokens": 2478886,
+    "host_swap_arena_bytes": 0,
+    "restarts": 3078,
+    "strong_model": "TaH-plus-1.7B",
+    "strong_sampled_rows": 246269,
+    "tokens_per_second": 223.37515157138884,
+    "top1_agreement": 0.3298669341248797,
+    "wall_seconds": 11097.411608057795,
+    "wasted_tokens": 3244656
+  },
+  "validation": {
+    "depth_agree": 7240,
+    "depth_agreement": 0.996147495872317,
+    "own_match": 6868,
+    "own_rows": 6893,
+    "own_token_is_own_argmax": 0.996373132163064,
+    "positions": 7268,
+    "restarts": 0,
+    "sampled_run": {
+      "strong_model": "models/TaH-plus-1.7B",
+      "strong_sampled_rows": 434,
+      "top1_agreement": 0.3433179723502304
+    },
+    "strong_match": 372,
+    "strong_rows": 375,
+    "strong_token_is_strong_argmax": 0.992
+  }
+}

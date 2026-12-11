@@ -1,0 +1,12 @@
+name: TaH-plus-0.6B-bandit-alt-q8_gsm8k
+description: paper085 router protocol (gsm8k) for TaH-plus-0.6B-bandit-alt-q8, matched
+  two-pass share
+eval_config: ../eval.yaml
+backends:
+- tah_engine
+groups:
+- name: gsm8k
+  datasets:
+  - gsm8k
+  repeat_size: 1
+  max_new_tokens: 4096

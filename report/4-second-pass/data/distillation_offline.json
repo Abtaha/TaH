@@ -1,0 +1,203 @@
+{
+  "distilled_1p7b": {
+    "best_validation": {
+      "positions": 68990,
+      "second_pass_helps": 0.7317002464125235,
+      "teacher_ce_one_pass": 2.4994163607735445,
+      "teacher_ce_two_passes": 1.9191859176736377,
+      "top1_one_pass": 0.38867951877083634,
+      "top1_two_passes": 0.45487751848093927
+    },
+    "evaluations": [
+      {
+        "best": false,
+        "epoch": 0,
+        "validation": {
+          "positions": 68990,
+          "second_pass_helps": 0.6838672271343673,
+          "teacher_ce_one_pass": 2.4994163607735445,
+          "teacher_ce_two_passes": 2.133944068561172,
+          "top1_one_pass": 0.38867951877083634,
+          "top1_two_passes": 0.3735034062907668
+        }
+      },
+      {
+        "best": true,
+        "epoch": 1,
+        "validation": {
+          "positions": 68990,
+          "second_pass_helps": 0.7298738947673575,
+          "teacher_ce_one_pass": 2.4994163607735445,
+          "teacher_ce_two_passes": 1.9237393331520798,
+          "top1_one_pass": 0.38867951877083634,
+          "top1_two_passes": 0.453775909552109
+        }
+      },
+      {
+        "best": true,
+        "epoch": 2,
+        "validation": {
+          "positions": 68990,
+          "second_pass_helps": 0.7317002464125235,
+          "teacher_ce_one_pass": 2.4994163607735445,
+          "teacher_ce_two_passes": 1.9191859176736377,
+          "top1_one_pass": 0.38867951877083634,
+          "top1_two_passes": 0.45487751848093927
+        }
+      }
+    ],
+    "teacher": "TaH+ 1.7B",
+    "training_data": "all answers of the router, including capped ones",
+    "training_seconds": 2415.2867221832275
+  },
+  "distilled_8b": {
+    "best_validation": {
+      "positions": 15393,
+      "second_pass_helps": 0.8058208276489314,
+      "teacher_ce_one_pass": 3.190566262732331,
+      "teacher_ce_two_passes": 2.1141714768777433,
+      "top1_one_pass": 0.39076203469109333,
+      "top1_two_passes": 0.4272721366855064
+    },
+    "evaluations": [
+      {
+        "best": false,
+        "epoch": 0,
+        "validation": {
+          "positions": 15393,
+          "second_pass_helps": 0.6037809393880336,
+          "teacher_ce_one_pass": 3.190566262732331,
+          "teacher_ce_two_passes": 3.0761376020775617,
+          "top1_one_pass": 0.39076203469109333,
+          "top1_two_passes": 0.23984928214123302
+        }
+      },
+      {
+        "best": true,
+        "epoch": 1,
+        "validation": {
+          "positions": 15393,
+          "second_pass_helps": 0.8070551549405574,
+          "teacher_ce_one_pass": 3.190566262732331,
+          "teacher_ce_two_passes": 2.1890093179456303,
+          "top1_one_pass": 0.39076203469109333,
+          "top1_two_passes": 0.4130448905346586
+        }
+      },
+      {
+        "best": true,
+        "epoch": 2,
+        "validation": {
+          "positions": 15393,
+          "second_pass_helps": 0.7945819528357045,
+          "teacher_ce_one_pass": 3.190566262732331,
+          "teacher_ce_two_passes": 2.1485355327385394,
+          "top1_one_pass": 0.39076203469109333,
+          "top1_two_passes": 0.4136295718833236
+        }
+      },
+      {
+        "best": true,
+        "epoch": 3,
+        "validation": {
+          "positions": 15393,
+          "second_pass_helps": 0.7973754303904372,
+          "teacher_ce_one_pass": 3.190566262732331,
+          "teacher_ce_two_passes": 2.1288265077596766,
+          "top1_one_pass": 0.39076203469109333,
+          "top1_two_passes": 0.42077567725589554
+        }
+      },
+      {
+        "best": true,
+        "epoch": 4,
+        "validation": {
+          "positions": 15393,
+          "second_pass_helps": 0.8058208276489314,
+          "teacher_ce_one_pass": 3.190566262732331,
+          "teacher_ce_two_passes": 2.1141714768777433,
+          "top1_one_pass": 0.39076203469109333,
+          "top1_two_passes": 0.4272721366855064
+        }
+      }
+    ],
+    "teacher": "Qwen3-8B",
+    "training_data": "finished answers only",
+    "training_seconds": 1027.6408672332764
+  },
+  "restyled_8b": {
+    "best_validation": {
+      "positions": 15393,
+      "second_pass_helps": 0.7811342818164101,
+      "teacher_ce_one_pass": 3.048831144565961,
+      "teacher_ce_two_passes": 2.0915895104059765,
+      "top1_one_pass": 0.3157279282790879,
+      "top1_two_passes": 0.3305398557786007
+    },
+    "evaluations": [
+      {
+        "best": false,
+        "epoch": 0,
+        "validation": {
+          "positions": 15393,
+          "second_pass_helps": 0.5916975248489573,
+          "teacher_ce_one_pass": 3.048831144565961,
+          "teacher_ce_two_passes": 3.0018447476242485,
+          "top1_one_pass": 0.3157279282790879,
+          "top1_two_passes": 0.18677320860131227
+        }
+      },
+      {
+        "best": true,
+        "epoch": 1,
+        "validation": {
+          "positions": 15393,
+          "second_pass_helps": 0.7778210875073085,
+          "teacher_ce_one_pass": 3.048831144565961,
+          "teacher_ce_two_passes": 2.162113477788318,
+          "top1_one_pass": 0.3157279282790879,
+          "top1_two_passes": 0.3165724680049373
+        }
+      },
+      {
+        "best": true,
+        "epoch": 2,
+        "validation": {
+          "positions": 15393,
+          "second_pass_helps": 0.7732086013122849,
+          "teacher_ce_one_pass": 3.048831144565961,
+          "teacher_ce_two_passes": 2.123367253686844,
+          "top1_one_pass": 0.3157279282790879,
+          "top1_two_passes": 0.3207951666341844
+        }
+      },
+      {
+        "best": true,
+        "epoch": 3,
+        "validation": {
+          "positions": 15393,
+          "second_pass_helps": 0.7779510166959007,
+          "teacher_ce_one_pass": 3.048831144565961,
+          "teacher_ce_two_passes": 2.104472935954815,
+          "top1_one_pass": 0.3157279282790879,
+          "top1_two_passes": 0.3233937504060287
+        }
+      },
+      {
+        "best": true,
+        "epoch": 4,
+        "validation": {
+          "positions": 15393,
+          "second_pass_helps": 0.7811342818164101,
+          "teacher_ce_one_pass": 3.048831144565961,
+          "teacher_ce_two_passes": 2.0915895104059765,
+          "top1_one_pass": 0.3157279282790879,
+          "top1_two_passes": 0.3305398557786007
+        }
+      }
+    ],
+    "teacher": "Qwen3-8B with the hesitation words of TaH+ 1.7B",
+    "training_data": "finished answers only",
+    "training_seconds": 1036.8579041957855
+  }
+}

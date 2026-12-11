@@ -1,0 +1,20 @@
+{
+  "router": "/mnt/windows/TaH-data/lora_second_pass_20261207/router_train/selected_router.pt",
+  "base_model": "models/TaH-plus-0.6B-bandit-v2-lora",
+  "threshold": 0.703125,
+  "threshold_dtype": "bfloat16",
+  "router_logit_threshold": 0.8686242699623108,
+  "imitation_continue_fraction_validation": 0.04910353943705559,
+  "validation": {
+    "continue_fraction": 0.04862106218934059,
+    "token_nll": 0.15963485836982727
+  },
+  "validation_imitation": {
+    "continue_fraction": 0.04910353943705559,
+    "token_nll": 0.13975507020950317
+  },
+  "bf16_vs_float32": {
+    "max_abs_probability_difference": 0.008241713047027588,
+    "decision_disagreement": 0.00048534906818531454
+  }
+}

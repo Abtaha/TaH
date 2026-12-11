@@ -22,7 +22,7 @@ Validation metrics at second-pass answer positions: teacher cross-entropy after 
 two passes, the share where the second pass lowers it ("helps"), and top-1 agreement with the
 teacher's top-1 after one and two passes.
 
-  python -m research.bandit_router.lora_second_pass data --run-dir RUN --output DATA.pt
+  python -m research.bandit_router.lora_second_pass data --run-dir RUN --output DATA.pt [--finished-only]
   python -m research.bandit_router.lora_second_pass train --data DATA.pt --teacher-dir RUN/teacher --output-dir OUT
   python -m research.bandit_router.lora_second_pass export --adapter OUT/adapter_best.pt --output-dir MODEL
 """
@@ -47,6 +47,8 @@ def data_command(args):
     _, validation = problem_split(records, 42, 0.1)
     problems = []
     for record, is_validation in zip(records, validation.tolist()):
+        if args.finished_only and record.get('finish_reason') != 'eos':
+            continue  # answers cut at the token limit are mostly loops; the split above still uses every record
         path = shard_path(args.run_dir, record['id'])
         problem = torch.load(path, map_location='cpu', weights_only=True)['problem']
         if problem['id'] != record['id']:
@@ -236,6 +238,8 @@ def main():
     d = sub.add_parser('data')
     d.add_argument('--run-dir', type=Path, required=True, help='on-policy collection (references.jsonl, shards/)')
     d.add_argument('--output', type=Path, required=True)
+    d.add_argument('--finished-only', action='store_true',
+                   help='keep only answers that ended on their own (finish_reason eos), not ones cut at the token limit')
     d.set_defaults(func=data_command)
     t = sub.add_parser('train')
     t.add_argument('--data', type=Path, required=True)

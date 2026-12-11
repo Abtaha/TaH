@@ -1,0 +1,9 @@
+{
+  "caption": "Performance of 1.7B models under restricted inference depth",
+  "note": "Rows are TaH+ 1.7B trained with maximum depth 2 and run at inference depth 2 or restricted to depth 1; average over the three task categories (math, science, code), in percent.",
+  "source": "https://arxiv.org/html/2511.08577v4",
+  "standard_depth1": 47.5,
+  "table": 7,
+  "tah_plus_depth1_at_inference": 50.6,
+  "tah_plus_depth2": 53.7
+}

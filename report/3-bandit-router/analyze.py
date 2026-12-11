@@ -606,7 +606,7 @@ def second_pass_section(values, analysis):
                   sp_oracle_help=pct(rules['teacher_oracle']['helped']), sp_oracle_gain=num(rules['teacher_oracle']['mean_gain_nats'], 2, True),
                   sp_entropy_help=pct(rules['entropy']['helped']),
                   sp_overlap=f"{100 * r['router_and_decider_overlap']:.0f}",
-                  sp_positive_deciles=', '.join(map(str, positive)), sp_top_from=f"{top['entropy_from']:.2f}",
+                  sp_positive_deciles=(f'decile {positive[0]}' if len(positive) == 1 else 'deciles ' + ', '.join(map(str, positive))) if positive else 'no decile', sp_top_from=f"{top['entropy_from']:.2f}",
                   sp_top_decider=f"{100 * top['decider_share']:.1f}", sp_top_help=pct(top['helped']),
                   sp_tol=f"{d['top1_tolerance_nats']:g}", sp_tokens=f"{e['tokens'] / 1e6:.2f}M")
     analysis['second_pass'] = d
@@ -636,9 +636,77 @@ def entropy_overlap_section(values, analysis):
                   eo_20_e_gain=num(by[0.2]['entropy_only']['reference']['mean_gain_nats'], 2, True),
                   eo_20_diff=num(by[0.2]['loss']['router'] - by[0.2]['loss']['entropy'], 4, True),
                   eo_30_r=num(by[0.3]['loss']['router']), eo_30_e=num(by[0.3]['loss']['entropy']),
-                  eo_cross=', '.join(f"{100 * x['share']:.0f}%" for x in cross) or 'none',
+                  eo_cross_sentence=('The router is behind the entropy rule (higher loss) at the ' + ' and '.join(f"{100 * x['share']:.0f}%" for x in cross)
+                                     + (' share only.' if len(cross) == 1 else ' shares only.')) if cross else 'The router is never behind the entropy rule.',
                   eo_dec_overlap_decider=pct(first['overlap_router_decider']))
     analysis['entropy_overlap'] = d
+
+
+R3_SEEDS = tuple(range(101, 110))
+
+
+def pooled(samples, who, seeds, field):
+    """problem_id -> mean over seeds of the accuracy (field 1) or of the capped indicator (field 5), GSM8K."""
+    total = {}
+    for seed in seeds:
+        for pid, rows in samples[(who, seed, 'gsm8k')].items():
+            assert len(rows) == 1
+            total[pid] = total.get(pid, 0) + rows[0][field]
+    return {pid: v / len(seeds) for pid, v in total.items()}
+
+
+def r3_section(values, analysis, samples, runs_meta):
+    """R3 (PROTOCOL.md): GSM8K at twelve seeds, router minus checkpoint decider, bootstrap over problems."""
+    meta = read('benchmarks/runs_r3.json')
+    assert meta['seeds'] == list(R3_SEEDS) and len(meta['runs']) == 2 * len(R3_SEEDS)
+    new = load_samples('benchmarks/samples_r3.csv.xz')
+    for name, r in meta['runs'].items():
+        assert r['backend'] == 'tah_engine' and r['dtype'] == 'bfloat16' and r['group'] == 'gsm8k', name
+        assert (r['temperature'], r['top_p'], r['top_k'], r['max_new_tokens'], r['repeat_size']) == (0.6, 0.95, 20, 4096, 1), name
+        assert r['threshold'] == (0.85 if r['who'] == 'base' else 0.38671875), name
+        assert r['model'] == ('models/TaH-plus-0.6B' if r['who'] == 'base' else 'models/TaH-plus-0.6B-bandit-v2'), name
+        data = new[(r['who'], r['seed'], 'gsm8k')]
+        assert len(data) == r['problems'] == 1319 and sum(len(v) for v in data.values()) == r['samples'] == r['expected_samples'], name
+    every = dict(samples)
+    every.update(new)
+    parts = (('old', 'Seeds 42, 1234, 2024 (the three-seed comparison)', SEEDS), ('new', 'Seeds 101-109 (nine new seeds)', R3_SEEDS),
+             ('all', 'All twelve seeds', SEEDS + R3_SEEDS))
+    rows, out = [], {}
+    for key, label, seeds in parts:
+        res = {}
+        for field, what in ((1, 'accuracy'), (5, 'capped')):
+            b, r = pooled(every, 'base', seeds, field), pooled(every, 'router', seeds, field)
+            assert set(b) == set(r)
+            ids = sorted(b)
+            diff = [r[i] - b[i] for i in ids]
+            lo, hi = bootstrap_interval(diff)
+            res[what] = dict(base=sum(b.values()) / len(ids), router=sum(r.values()) / len(ids), diff=sum(diff) / len(ids), ci=[lo, hi])
+        out[key] = res
+        a, c = res['accuracy'], res['capped']
+        rows.append([label, str(len(seeds)), pp(a['base']), pp(a['router']),
+                     f"{pp(a['diff'], 2, True)} [{pp(a['ci'][0], 2, True)}, {pp(a['ci'][1], 2, True)}]",
+                     f"{pp(c['base'])} / {pp(c['router'])}",
+                     f"{pp(c['diff'], 2, True)} [{pp(c['ci'][0], 2, True)}, {pp(c['ci'][1], 2, True)}]"])
+    headers = ['GSM8K, router vs checkpoint decider', 'Seeds', 'Decider (%)', 'Router (%)', 'Accuracy difference (pp) [95% CI]',
+               'Answers cut at the cap: decider / router (%)', 'Cap-share difference (pp) [95% CI]']
+    values['r3_table'] = table('r3_gsm8k', headers, rows, 'lrrrrrr')
+    # smallest difference the interval can reliably detect: 2.8 standard errors (80% power, two-sided 5%); the
+    # standard error is the interval's half width divided by 1.96
+    mde = {k: 2.8 * (out[k]['accuracy']['ci'][1] - out[k]['accuracy']['ci'][0]) / 3.92 for k in out}
+    old, new_, allr = out['old']['accuracy'], out['new']['accuracy'], out['all']['accuracy']
+    values.update(
+        r3_old_diff=pp(old['diff'], 2, True), r3_old_ci=f"[{pp(old['ci'][0], 2, True)}, {pp(old['ci'][1], 2, True)}]",
+        r3_new_diff=pp(new_['diff'], 2, True), r3_new_ci=f"[{pp(new_['ci'][0], 2, True)}, {pp(new_['ci'][1], 2, True)}]",
+        r3_all_diff=pp(allr['diff'], 2, True), r3_all_ci=f"[{pp(allr['ci'][0], 2, True)}, {pp(allr['ci'][1], 2, True)}]",
+        r3_all_lo=pp(allr['ci'][0], 1, True), r3_all_hi=pp(allr['ci'][1], 1, True),
+        r3_cap_diff=pp(out['all']['capped']['diff'], 2, True),
+        r3_cap_ci=f"[{pp(out['all']['capped']['ci'][0], 2, True)}, {pp(out['all']['capped']['ci'][1], 2, True)}]",
+        r3_mde3=pp(mde['old'], 1), r3_mde12=pp(mde['all'], 1), r3_half3=pp((old['ci'][1] - old['ci'][0]) / 2, 1),
+        r3_half12=pp((allr['ci'][1] - allr['ci'][0]) / 2, 1), r3_problems='1,319', r3_new_seeds=str(len(R3_SEEDS)),
+        r3_hours=f"{sum(r['wall_seconds'] for r in meta['runs'].values()) / 3600:.1f} h",
+        r3_dates=(lambda lo, hi: f'on {lo}' if lo == hi else f'from {lo} to {hi}')(
+            min(r['created_utc'] for r in meta['runs'].values())[:10], max(r['merged_utc'] for r in meta['runs'].values())[:10]))
+    analysis['r3'] = dict(results=out, minimum_detectable_pp=mde)
 
 
 # ---------------------------------------------------------------- main
@@ -663,6 +731,7 @@ def main():
     fixed_depth_section(values, analysis, samples, runs_meta)
     second_pass_section(values, analysis)
     entropy_overlap_section(values, analysis)
+    r3_section(values, analysis, samples, runs_meta)
     values['data_file_count'] = str(len(manifest['files']) + 1)
     values['seeds'] = ', '.join(map(str, SEEDS))
     values['threshold_base'] = '0.85'

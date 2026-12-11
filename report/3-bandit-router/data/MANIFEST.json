@@ -1,6 +1,6 @@
 {
-  "archive_git_commit": "069da6804c60dc85c0e0e27f203d7396e61c1327",
-  "archived_utc": "2026-12-07T08:21:53Z",
+  "archive_git_commit": "072a88a064be5078209fd6d4feedb3c14acc9c04",
+  "archived_utc": "2026-12-11T08:01:53Z",
   "benchmark_dates_utc": {
     "first_run_created": "2026-12-04T14:19:58+00:00",
     "last_run_merged": "2026-12-05T22:40:10+00:00"
@@ -299,6 +299,85 @@
         {
           "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_mbpp_plus_seed2024/protocol_state.json",
           "sha256": "e3d28bf5239314c57ccb00b6629a7acf685c90d84fc8cb2a4c36c8615552a291"
+        }
+      ]
+    },
+    "benchmarks/runs_r3.json": {
+      "bytes": 22627,
+      "purpose": "Per-run settings, config hashes, dates and wall time of the R3 runs.",
+      "sha256": "c13f44ee321df9b3899209d9482c8c0f730549c6378e2b973964fd38a8dce95a",
+      "sources": [
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed101/protocol_state.json",
+          "sha256": "f7ee264d8190f6c68c61fa90465493eb0e7a6b0a24e9f4e2a6401668f325c6a9"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed102/protocol_state.json",
+          "sha256": "961d1b64892b177994602930820263543169dc6d84fc286edc34be27e91d77f0"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed103/protocol_state.json",
+          "sha256": "1a40decbc3993a0b1ce6a7a15e971f37d7b3b21955766fbaa161e981fb243754"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed104/protocol_state.json",
+          "sha256": "72475310355dc7e2dfa51327e96aa751d4eceb0247a6ad1db4af63307ecd7771"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed105/protocol_state.json",
+          "sha256": "bfcf136fbc5740a60c020a705ae5cd617425d05539ba6cb63407a606a0ec32a3"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed106/protocol_state.json",
+          "sha256": "5963df0f5e2f847c5d3f5b260264b484212a9fc4762e6e57a8cb0ad52926d3ad"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed107/protocol_state.json",
+          "sha256": "4735a94d859c8e466ad784e3375dcd9cf27dc24604fd0a1890cda8acc2f5c135"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed108/protocol_state.json",
+          "sha256": "df1edf35d611500f7f9464d53cd8366f9dda73859f9f65920031e594a71606f9"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed109/protocol_state.json",
+          "sha256": "7ff4d7a6fa6233427a5c44fa9d26dcde183c2baad5833887bd96b7d3a80cf14e"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed101/protocol_state.json",
+          "sha256": "340e18fc47bdf61659b8882cf2f243d2308675ab1010cdac9bbd649d4adac9ad"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed102/protocol_state.json",
+          "sha256": "bed1a1182899fa641bcb75d3dc4a9d5729a5de760fac70305769fdd2dd334994"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed103/protocol_state.json",
+          "sha256": "a1cb2a9a993a237d3fc3ad88f369645390dc0b5e28df797aaa78580f55e8dd5e"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed104/protocol_state.json",
+          "sha256": "5c08edbd622f5dafb5eebaba6cd309ba64b0970b1a3c8700a24bd19ddb9a3bff"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed105/protocol_state.json",
+          "sha256": "bcc78ae15f703a02690e9f98a69a974f5f7e705045be1222bfb8a5889ac9b429"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed106/protocol_state.json",
+          "sha256": "18f5babb4e4b3cbab5a32c41ca1f36217cd23c73fe1ecd4c101a74d88301f4b1"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed107/protocol_state.json",
+          "sha256": "3652298b5ddd5792bce7dcd47b1bf3710d147e532761d7d65ed9372bfe7c6cb9"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed108/protocol_state.json",
+          "sha256": "008a6191334adf7c5300fed67ccbd7db9185f8299c5506e381d48103303f10f5"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed109/protocol_state.json",
+          "sha256": "9f78ea9f00dbabd0f9b11d0d02fc1ae02c116148ea971c04f87505a84c357169"
         }
       ]
     },
@@ -1197,6 +1276,229 @@
         }
       ]
     },
+    "benchmarks/samples_r3.csv.xz": {
+      "bytes": 130036,
+      "purpose": "R3 (report/PROTOCOL.md): one row per GSM8K answer of seeds 101-109, decider and router, same columns as benchmarks/samples.csv.xz.",
+      "sha256": "3aa99f79894c3e694850be30219df97e3373995b0b6cdace550f6d92d61afcc8",
+      "sources": [
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed101/canonical/gsm8k_tah_engine/20261210T074912+0000/detailed_results.csv",
+          "sha256": "ebc53bd5e07c7c8bca516da65dd9b54e5b88785cbbf8196bc8ac4428dd1de052"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed101/canonical/gsm8k_tah_engine/20261210T074912+0000/evaluation_stats.csv",
+          "sha256": "225f4d553baba71ccf881de8e6b925a22a5dc67323cdf8bbb2c6023feb170416"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed101/canonical/gsm8k_tah_engine/20261210T074912+0000/samples.jsonl",
+          "sha256": "f07c7572ce1748db3679eeb1d2d4902d72fbe6317eac7a8ff070b25ee579fc63"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed102/canonical/gsm8k_tah_engine/20261210T082910+0000/detailed_results.csv",
+          "sha256": "dff5c42877f49dda30dd37e1325d0078c190f10dd638758e21648ec37b79d8bb"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed102/canonical/gsm8k_tah_engine/20261210T082910+0000/evaluation_stats.csv",
+          "sha256": "c80ab1073c67bd5ec732c33567aa9e6bd5d0ffb758b30abf06f419699a40ae19"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed102/canonical/gsm8k_tah_engine/20261210T082910+0000/samples.jsonl",
+          "sha256": "a7d541c27293bc08763e8b21c2c5d3675caed809da6ee8e987893c5601f80bb3"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed103/canonical/gsm8k_tah_engine/20261210T090704+0000/detailed_results.csv",
+          "sha256": "c0f3389001b551e770891f9e40f6bd3753427a942fb60a4f9d1d388611443da3"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed103/canonical/gsm8k_tah_engine/20261210T090704+0000/evaluation_stats.csv",
+          "sha256": "b35f539f76a6b7b18fcae024acea1ff5198952e1d7588874dd21c3235d0a2ffb"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed103/canonical/gsm8k_tah_engine/20261210T090704+0000/samples.jsonl",
+          "sha256": "81d4168dcd64eb9d1783b3f1fe8dfed77cec9c5d3360a570e22ead21694f8e0e"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed104/canonical/gsm8k_tah_engine/20261210T094515+0000/detailed_results.csv",
+          "sha256": "626d6222560b9283e4f3b2fd71d44a0996907194714a59c02137170ce8b8c744"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed104/canonical/gsm8k_tah_engine/20261210T094515+0000/evaluation_stats.csv",
+          "sha256": "1da040872d7b4f7fe039c42a57b81d5aee20ed455d31dcad74e798b74db8f0ea"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed104/canonical/gsm8k_tah_engine/20261210T094515+0000/samples.jsonl",
+          "sha256": "e0b8f59265464c093a91d9a8b2dbcf562ab86a1dfc7c0953443d11044632a824"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed105/canonical/gsm8k_tah_engine/20261210T102337+0000/detailed_results.csv",
+          "sha256": "e4d2d5557c8104113da20de221125bdd7b023497502dbe10b0e72083f7ce7081"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed105/canonical/gsm8k_tah_engine/20261210T102337+0000/evaluation_stats.csv",
+          "sha256": "442292e212b84516b8b3ab82b88ff55fa9749a2d28b8b7420319c50b7075807c"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed105/canonical/gsm8k_tah_engine/20261210T102337+0000/samples.jsonl",
+          "sha256": "b6114e631faafc0f9cf6f3003bfad389813c21d032e0b62d7c262b23553a0617"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed106/canonical/gsm8k_tah_engine/20261210T110216+0000/detailed_results.csv",
+          "sha256": "1d0a56621953aa95ad5a74f1a4558c712265ebae15fe399ae2ed0d78adf8105c"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed106/canonical/gsm8k_tah_engine/20261210T110216+0000/evaluation_stats.csv",
+          "sha256": "670d37bc618e783f0a5b60f68f86bbbc93a8c62405d4729d861fbfc8d4b74a42"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed106/canonical/gsm8k_tah_engine/20261210T110216+0000/samples.jsonl",
+          "sha256": "ad55a67f5e4057b86606439e6da6079a365e321951bced67d8264246d933b927"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed107/canonical/gsm8k_tah_engine/20261210T114036+0000/detailed_results.csv",
+          "sha256": "b83d1ecc4812b790c9dc9ce2951e6a7f8b00c3a38b570100de393c729aa5a6e0"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed107/canonical/gsm8k_tah_engine/20261210T114036+0000/evaluation_stats.csv",
+          "sha256": "9463364495546c57a12b8594fd57eced7b32920a3652b80819f934df8a52894f"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed107/canonical/gsm8k_tah_engine/20261210T114036+0000/samples.jsonl",
+          "sha256": "fc96130fb3c9c5314f776716cfa5f2000677ce9f93a6c470bc041b68e1c3e741"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed108/canonical/gsm8k_tah_engine/20261210T121937+0000/detailed_results.csv",
+          "sha256": "969ba3347971e5f6fb6cc2aed5169cbf90ee37317be2bc1fa59f852a667d7779"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed108/canonical/gsm8k_tah_engine/20261210T121937+0000/evaluation_stats.csv",
+          "sha256": "7526b377190ecf47e93723b7ad8b8a658044dacdab57f1268945841cce4168fb"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed108/canonical/gsm8k_tah_engine/20261210T121937+0000/samples.jsonl",
+          "sha256": "8536aad399d75ae5fa4a91109e5e20d3ab9f9dd77234270089876a0fdab734e2"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed109/canonical/gsm8k_tah_engine/20261210T125806+0000/detailed_results.csv",
+          "sha256": "48ebea8b2ecf6121ecc9b824048066d200eef189c7bca0e613d921e082bff825"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed109/canonical/gsm8k_tah_engine/20261210T125806+0000/evaluation_stats.csv",
+          "sha256": "1cf113938e7eaa86d8507bdc6ece689e01858733cad4e89cebaecc813202b143"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/base_gsm8k_seed109/canonical/gsm8k_tah_engine/20261210T125806+0000/samples.jsonl",
+          "sha256": "16a20c7eb19dd8aad7b235b4b394f4ba6c419d17a126a91ef7060330bda11b4c"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed101/canonical/gsm8k_tah_engine/20261210T080919+0000/detailed_results.csv",
+          "sha256": "a59c1be87f0f79f102b473e98027eaa93f6f998b0ed701d3dcdb710ec61e72a3"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed101/canonical/gsm8k_tah_engine/20261210T080919+0000/evaluation_stats.csv",
+          "sha256": "63867da6b4ff1eb75ef96b0d7d98dc0cc3653881378f90a1b012506155f2bde3"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed101/canonical/gsm8k_tah_engine/20261210T080919+0000/samples.jsonl",
+          "sha256": "977236b8e1a56b2569c2fe1800123ab2a912c403626b33e6b07725eeb1d70190"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed102/canonical/gsm8k_tah_engine/20261210T084808+0000/detailed_results.csv",
+          "sha256": "478ec87edd34af26daf7205c7cdd95ea87d2b1991d468748ae97f81d0c7d4606"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed102/canonical/gsm8k_tah_engine/20261210T084808+0000/evaluation_stats.csv",
+          "sha256": "5ad7987f445763629107d6e6a2a745af7924aa65b51b88a9a934e87c919471ff"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed102/canonical/gsm8k_tah_engine/20261210T084808+0000/samples.jsonl",
+          "sha256": "3fe16e8dd47933f696995bc98beecd106e83dbdfd201342c7581dcea7c17ef97"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed103/canonical/gsm8k_tah_engine/20261210T092602+0000/detailed_results.csv",
+          "sha256": "f34b45a1ee27327dd6e7597f5b948691e0d5d31a7eec0687f92392f2d2c037b5"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed103/canonical/gsm8k_tah_engine/20261210T092602+0000/evaluation_stats.csv",
+          "sha256": "d92a0b498921312b8944875c91a3259e2000ef7bb0391e0fd11bfe08627f9b40"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed103/canonical/gsm8k_tah_engine/20261210T092602+0000/samples.jsonl",
+          "sha256": "63b30fd0e842e7e1c511311397bff7f759199292dbe5563ca2f6670d69ce8cfb"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed104/canonical/gsm8k_tah_engine/20261210T100430+0000/detailed_results.csv",
+          "sha256": "9138c4a5e04ae5ad00cd60f7a955a8035a0ee1242f7041136cc97b674aa79b98"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed104/canonical/gsm8k_tah_engine/20261210T100430+0000/evaluation_stats.csv",
+          "sha256": "1cb68c670b0bb7e3ba6c23be334dc73ca80e652c126933760bfb34d2af41b5ef"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed104/canonical/gsm8k_tah_engine/20261210T100430+0000/samples.jsonl",
+          "sha256": "e4dbe9648209dec37ac2c7a258a2dcbc3a98c7a02544151508405c56a00ad7e8"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed105/canonical/gsm8k_tah_engine/20261210T104304+0000/detailed_results.csv",
+          "sha256": "4582fd54c90fa4f21c7d9a1d70e737558163d371ecb0d83f4bfecc36cb386124"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed105/canonical/gsm8k_tah_engine/20261210T104304+0000/evaluation_stats.csv",
+          "sha256": "8aa2ede68735150137363df5e818c02457dd8bbdfede612e7ab96dedee52bbd9"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed105/canonical/gsm8k_tah_engine/20261210T104304+0000/samples.jsonl",
+          "sha256": "8fe27d75dfd9ea8a9257590153b67b831a390f0dcc23e46d7c9040f973046932"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed106/canonical/gsm8k_tah_engine/20261210T112145+0000/detailed_results.csv",
+          "sha256": "b4e385bd254f867fbad22177ca48449a2a414e03760635f73861b5afec6a27e2"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed106/canonical/gsm8k_tah_engine/20261210T112145+0000/evaluation_stats.csv",
+          "sha256": "e9f598b1540da8add83d67e6d2dabad2a19c9300db99995bff3dd7bb0dbd7f36"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed106/canonical/gsm8k_tah_engine/20261210T112145+0000/samples.jsonl",
+          "sha256": "796bdc6cc5ec658196a0a60722bc2005d70ea072446a644c62c31ebfadb515a4"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed107/canonical/gsm8k_tah_engine/20261210T120024+0000/detailed_results.csv",
+          "sha256": "6272846ae55ddf49bf767e8d3daeaa6cd82eb7aaa937869690b9862c1c533c64"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed107/canonical/gsm8k_tah_engine/20261210T120024+0000/evaluation_stats.csv",
+          "sha256": "8641f9f718041098bb8b390b0ba93da39d1c30573736ae5ea6b7c6fb44ce5c4f"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed107/canonical/gsm8k_tah_engine/20261210T120024+0000/samples.jsonl",
+          "sha256": "ff85ebc742e3f599ad45e4813ace02447f578844edcc451b49278d9011a42605"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed108/canonical/gsm8k_tah_engine/20261210T123834+0000/detailed_results.csv",
+          "sha256": "76c5bd27677a05cdd372442fb92b1d241eca133887927192cb2493828568dd3b"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed108/canonical/gsm8k_tah_engine/20261210T123834+0000/evaluation_stats.csv",
+          "sha256": "c20bd009d6e1d0efbb58e0563883aa8e15448bdfa00d0fc7f87e97a269b53c94"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed108/canonical/gsm8k_tah_engine/20261210T123834+0000/samples.jsonl",
+          "sha256": "058975ef58fd1e41ddbc5a5dc5516fb77ba9e7aab4c4c11661f708a899b14b9f"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed109/canonical/gsm8k_tah_engine/20261210T131714+0000/detailed_results.csv",
+          "sha256": "a316b2e09be1ffcf40d3bb51700ac3cbe1244e3ae8eb5f80b9ae3635397347bf"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed109/canonical/gsm8k_tah_engine/20261210T131714+0000/evaluation_stats.csv",
+          "sha256": "a39fa06a6522204feb5c80d7b48f8b75973916ee32fda3175e52cb7df97a2ae6"
+        },
+        {
+          "path": "/mnt/windows/TaH-data/r2_06b/thr085/router_gsm8k_seed109/canonical/gsm8k_tah_engine/20261210T131714+0000/samples.jsonl",
+          "sha256": "a96ffc715a7b032a339329098420e5ee04280b10e7437871388ca3fc6a5aec1d"
+        }
+      ]
+    },
     "calibration/matched_rate.json": {
       "bytes": 3309,
       "purpose": "Bisection of the router threshold on 256 held-out validation questions generated by both checkpoints: decider rate, every threshold tried, chosen threshold (decider threshold 0.85 and 0.9).",
@@ -1219,7 +1521,7 @@
       "sources": [
         {
           "path": "models/TaH-plus-0.6B-bandit-v2/export.json",
-          "sha256": "6611b5ea31cc35e2bb1d16c35113e4e14765480a63340b0acf03adc5e3c25d3b"
+          "sha256": "51d98d61fa02ca2a202c05ea67220c882cb57629cb84557e491607d543783dc6"
         }
       ]
     },
@@ -1404,6 +1706,17 @@
       ]
     }
   },
+  "r3_seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109
+  ],
   "seeds": [
     42,
     1234,

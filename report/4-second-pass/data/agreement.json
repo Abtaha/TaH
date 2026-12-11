@@ -1,0 +1,72 @@
+{
+  "distilled_1p7b": {
+    "broken": 0.1305337119557303,
+    "fixed": 0.13814256589485946,
+    "generated_tokens": 786200,
+    "max_new_tokens": 4096,
+    "problems": 400,
+    "second_pass_rows": 54936,
+    "seed": 42,
+    "source_run": "alt-r1",
+    "strong_model": "TaH-plus-1.7B",
+    "top1_agreement_after_pass1": 0.5885757972913936,
+    "top1_agreement_after_pass2": 0.5961846512305228,
+    "wall_seconds": 1171.6822635200806
+  },
+  "distilled_8b": {
+    "broken": 0.08198077121885661,
+    "fixed": 0.029411764705882353,
+    "generated_tokens": 862871,
+    "max_new_tokens": 4096,
+    "problems": 400,
+    "second_pass_rows": 96730,
+    "seed": 42,
+    "source_run": "alt-q8",
+    "strong_model": "TaH-plus-1.7B",
+    "top1_agreement_after_pass1": 0.89165719011682,
+    "top1_agreement_after_pass2": 0.8390881836038457,
+    "wall_seconds": 1801.8260662530083
+  },
+  "original": {
+    "broken": 0.33980699155087496,
+    "fixed": 0.20353982300884957,
+    "generated_tokens": 721230,
+    "max_new_tokens": 4096,
+    "problems": 400,
+    "second_pass_rows": 49946,
+    "seed": 42,
+    "source_run": "base",
+    "strong_model": "TaH-plus-1.7B",
+    "top1_agreement_after_pass1": 0.47409201938093143,
+    "top1_agreement_after_pass2": 0.337824850838906,
+    "wall_seconds": 1042.7913204149809
+  },
+  "restyled_8b": {
+    "broken": 0.06706547570269605,
+    "fixed": 0.016717200688355322,
+    "generated_tokens": 790202,
+    "max_new_tokens": 4096,
+    "problems": 400,
+    "second_pass_rows": 61015,
+    "seed": 42,
+    "source_run": "alt-q8s",
+    "strong_model": "TaH-plus-1.7B",
+    "top1_agreement_after_pass1": 0.916200934196509,
+    "top1_agreement_after_pass2": 0.8658526591821684,
+    "wall_seconds": 1276.005937875947
+  },
+  "router": {
+    "broken": 0.36251881095237165,
+    "fixed": 0.20050032247346922,
+    "generated_tokens": 718414,
+    "max_new_tokens": 4096,
+    "problems": 400,
+    "second_pass_rows": 51167,
+    "seed": 42,
+    "source_run": "router_v2",
+    "strong_model": "TaH-plus-1.7B",
+    "top1_agreement_after_pass1": 0.4871694646940411,
+    "top1_agreement_after_pass2": 0.32515097621513867,
+    "wall_seconds": 1051.5845125920605
+  }
+}

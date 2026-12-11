@@ -1,0 +1,20 @@
+{
+  "router": "/mnt/windows/TaH-data/teacher_q8_20261208/router_train/selected_router.pt",
+  "base_model": "models/TaH-plus-0.6B-bandit-v2-lora-q8",
+  "threshold": 0.97265625,
+  "threshold_dtype": "bfloat16",
+  "router_logit_threshold": 3.585883855819702,
+  "imitation_continue_fraction_validation": 0.04910353943705559,
+  "validation": {
+    "continue_fraction": 0.04650448262691498,
+    "token_nll": 0.19633403420448303
+  },
+  "validation_imitation": {
+    "continue_fraction": 0.04910353943705559,
+    "token_nll": 0.15584640204906464
+  },
+  "bf16_vs_float32": {
+    "max_abs_probability_difference": 0.015727341175079346,
+    "decision_disagreement": 0.002601930405944586
+  }
+}

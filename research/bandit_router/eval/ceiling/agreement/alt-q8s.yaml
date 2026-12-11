@@ -1,0 +1,13 @@
+name: agreement_alt-q8s_gsm8k400
+description: Observe-mode ceiling engine (generation unchanged) on the first 400 GSM8K problems; records how often
+  the checkpoint's second pass agrees with TaH+ 1.7B's top token at its own decider's tokens. Eval recipe of alt-q8s.
+eval_config: ../../TaH-plus-0.6B-bandit-alt-q8s/eval.yaml
+backends:
+- tah_engine
+groups:
+- name: gsm8k
+  datasets:
+  - gsm8k
+  repeat_size: 1
+  max_new_tokens: 4096
+  data_range: 400

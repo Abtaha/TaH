@@ -121,3 +121,24 @@ latency claims. Subsequent benchmark comparisons must freeze the engine and
 rerun all compared policies on it. The focused 0.6B benchmark inputs, decoding
 settings and final-answer grader are a separate comparison from the 1.7B R2
 paper-reproduction baseline.
+
+## R3 — GSM8K at twelve seeds: bandit router v2 vs the checkpoint decider (registered 2026-12-10)
+
+Purpose: the three-seed comparison (report chapter 3) cannot detect differences of about 1 point; on GSM8K it
+showed +1.16 pp [-0.18, +2.50] for the router. Twelve seeds give a minimum detectable difference of about
+1 pp (80% power, two-sided 5%). The decision to extend was made after seeing the three-seed result, so the
+nine new seeds are also reported on their own.
+
+- Policies: TaH+ 0.6B with its checkpoint decider at threshold 0.85
+  (`research/bandit_router/eval/paper085/protocols/base/gsm8k.yaml`) and with the bandit router v2 at its
+  calibrated threshold (`.../protocols/router/gsm8k.yaml`); 4,096 new tokens; same engine code and grader as
+  the three-seed runs.
+- Seeds: the existing 42, 1234, 2024 (reused, not rerun) plus 101, 102, 103, 104, 105, 106, 107, 108, 109.
+- Primary analysis: router minus decider accuracy over all 12 x 1,319 (seed, problem) pairs, 95% confidence
+  interval from a bootstrap that resamples problems (each resampled problem keeps all its seeds). An
+  improvement is claimed only if the lower bound is above 0 and the nine new seeds alone point the same way.
+  Otherwise the interval is reported as the range of effects the data allow (e.g. "the router changes GSM8K
+  accuracy by at most X points"), which is itself the conclusion.
+- Secondary: share of answers cut at the token limit (same interval method); the nine new seeds alone.
+- Other checkpoints (e.g. later alternating-round pairs) may be run on the same seeds as separate,
+  exploratory comparisons; they do not change this analysis.

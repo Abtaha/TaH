@@ -7,6 +7,7 @@
     reproduce.sh parity [--output-root DIR]     GPU+CPU: engine run of the exported checkpoint on 16 held-out problems, parity_engine compare
     reproduce.sh calibrate [--output-root DIR]  GPU: bisect the router threshold to the decider's two-pass share (0.85)
     reproduce.sh benchmarks SEED [--output-root DIR]  GPU: decider and router on the 11 benchmark groups (run + merge)
+    reproduce.sh benchmarks_r3 [SEED] [--output-root DIR]  GPU: R3, GSM8K at seeds 101-109 (all nine, or one), decider and router (run + merge)
     reproduce.sh curate [--data-root DIR]       CPU: curate.py from the outputs, then analyze.py
 
 STEP --dry-run prints the exact commands without running them. Runs are written below DIR (default
@@ -30,6 +31,7 @@ BR = 'research/bandit_router'
 MOD = 'research.bandit_router'
 PROTOCOLS = f'{BR}/eval/paper085/protocols'
 SEEDS = (42, 1234, 2024)
+R3_SEEDS = tuple(range(101, 110))
 GROUPS = ('gsm8k', 'math500', 'amc23', 'olympiadbench', 'aime25', 'gpqa', 'mmlu_stem',
           'tah2_humaneval_plus', 'tah2_mbpp_plus', 'humaneval_plus', 'mbpp_plus')
 MODELS = {'base': 'models/TaH-plus-0.6B', 'router': 'models/TaH-plus-0.6B-bandit-v2'}
@@ -50,6 +52,7 @@ def listing():
           'the SHA-256 of both lists; CPU and network; writes OUT/references.jsonl, OUT/references_test.jsonl')
     runs = json.loads((ROOT / 'data/benchmarks/runs.json').read_text())['runs']
     per_seed = {}
+    r3_hours = sum(r['wall_seconds'] for r in json.loads((ROOT / 'data/benchmarks/runs_r3.json').read_text())['runs'].values()) / 3600
     for r in runs.values():
         per_seed[r['seed']] = per_seed.get(r['seed'], 0) + r['wall_seconds'] / 3600
     t = json.loads((ROOT / 'data/runtimes.json').read_text())
@@ -65,13 +68,15 @@ def listing():
     print(f"benchmarks SEED: decider and router on 11 groups, {hours(min(per_seed.values()))}-{hours(max(per_seed.values()))} "
           f"per seed (measured; about {hours(sum(per_seed.values()))} for three seeds); one RTX 3090; writes "
           f"OUT/thr085/{{base,router}}_GROUP_seedSEED/")
+    print(f"benchmarks_r3 [SEED]: R3 (report/PROTOCOL.md), GSM8K only, seeds {R3_SEEDS[0]}-{R3_SEEDS[-1]}, decider and router, "
+          f"{hours(r3_hours)} for the nine seeds (measured), one RTX 3090; writes OUT/thr085/{{base,router}}_gsm8k_seedSEED/")
     print('fixed_depth: TaH+ 0.6B with the decider forced to one pass (threshold 1.0) and to two passes (threshold '
           '-1.0) on MATH500 (always-1 also on GSM8K), seed 42; about 3.5 h, one RTX 3090; writes OUT/fixed_depth/{always1,always2}_GROUP_seed42/')
     print('second_pass: second_pass_analysis.py and entropy_overlap.py on the held-out pack written by train (when a '
           'second pass helps; overlap of router and entropy picks by budget); a few minutes, CPU; writes '
           'OUT/math10k_v2/second_pass/{second_pass,entropy_overlap}.json')
     print('curate: curate.py from the outputs, then analyze.py; under a minute, CPU; writes data/, README.md, tables/, figures/')
-    print(f'Registered seeds: {", ".join(map(str, SEEDS))}. Use STEP [SEED] --dry-run for exact commands. No work executed.')
+    print(f'Registered seeds: {", ".join(map(str, SEEDS))} (R3: {R3_SEEDS[0]}-{R3_SEEDS[-1]}). Use STEP [SEED] --dry-run for exact commands. No work executed.')
 
 
 def plan(step, seed, out, data_root):
@@ -131,6 +136,17 @@ def plan(step, seed, out, data_root):
                                     '--logger_level', 'WARNING'))
                 commands.append(cpu('script/tah/evaluation/run_protocol.py', 'merge', '--output_root', str(root)))
         return commands
+    if step == 'benchmarks_r3':
+        commands = []
+        for seed_ in ([seed] if seed else R3_SEEDS):
+            for who in ('base', 'router'):
+                root = out / 'thr085' / f'{who}_gsm8k_seed{seed_}'
+                commands.append(run('script/tah/evaluation/run_protocol.py', 'run', '--config',
+                                    f'{PROTOCOLS}/{who}/gsm8k.yaml', '--model_path', MODELS[who], '--backend',
+                                    'tah_engine', '--seed', str(seed_), '--output_root', str(root),
+                                    '--logger_level', 'WARNING'))
+                commands.append(cpu('script/tah/evaluation/run_protocol.py', 'merge', '--output_root', str(root)))
+        return commands
     if step == 'fixed_depth':
         commands = []
         for who in ('always1', 'always2'):
@@ -156,7 +172,7 @@ def plan(step, seed, out, data_root):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('step', nargs='?', choices=['problems', 'train', 'export', 'parity', 'calibrate', 'benchmarks', 'fixed_depth', 'second_pass',
-                                                     'curate'])
+                                                     'benchmarks_r3', 'curate'])
     parser.add_argument('seed', nargs='?', type=int)
     parser.add_argument('--output-root', type=Path, default=REPO / 'data/engine/bandit-router')
     parser.add_argument('--data-root', type=Path, default=Path('/mnt/windows/TaH-data'))
@@ -168,6 +184,8 @@ def main():
         return
     if args.step == 'benchmarks' and args.seed not in SEEDS:
         parser.error(f'benchmarks needs a registered seed: {", ".join(map(str, SEEDS))}')
+    if args.step == 'benchmarks_r3' and args.seed is not None and args.seed not in R3_SEEDS:
+        parser.error(f'benchmarks_r3 takes a seed of {R3_SEEDS[0]}-{R3_SEEDS[-1]} (or none for all nine)')
     out = args.output_root.resolve()
     if out == ROOT or out.is_relative_to(ROOT):
         parser.error('Keep full run outputs outside the chapter directory')

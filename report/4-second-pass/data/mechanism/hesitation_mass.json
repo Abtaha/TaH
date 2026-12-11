@@ -1,0 +1,93 @@
+{
+  "answer_positions": 664035,
+  "counted_token_ids": {
+    "But": [
+      1988
+    ],
+    "Hmm": [
+      88190
+    ],
+    "However": [
+      4354
+    ],
+    "So": [
+      2055
+    ],
+    "Therefore": [
+      15277,
+      54815
+    ],
+    "Wait": [
+      13824,
+      14190
+    ]
+  },
+  "end_of_thinking_id": 151668,
+  "hesitation_token_ids": [
+    1988,
+    3983,
+    4354,
+    6771,
+    10061,
+    11209,
+    13824,
+    14190,
+    38478,
+    80022,
+    88190,
+    92014
+  ],
+  "own_text_counts": {
+    "But": 1860,
+    "Hmm": 391,
+    "However": 144,
+    "So": 5727,
+    "Therefore": 3064,
+    "Wait": 1768
+  },
+  "problems": 300,
+  "teachers": {
+    "teacher_1p7b": {
+      "end_of_thinking_mass": 0.000451725024138356,
+      "end_positions": 300,
+      "expected_counts": {
+        "But": 2113.31964212656,
+        "Hmm": 385.75829803943634,
+        "However": 165.5228625535965,
+        "So": 5528.610825479031,
+        "Therefore": 2467.3073582053185,
+        "Wait": 2668.0963834524155
+      },
+      "hesitation_mass": 0.014869107295422958,
+      "p_end_where_model_ended": 0.9997509765625
+    },
+    "teacher_qwen3_8b": {
+      "end_of_thinking_mass": 0.00045172081137126804,
+      "end_positions": 300,
+      "expected_counts": {
+        "But": 2112.908824622631,
+        "Hmm": 250.69048416614532,
+        "However": 600.3180511593819,
+        "So": 4276.903972864151,
+        "Therefore": 2269.925580203533,
+        "Wait": 4830.021000623703
+      },
+      "hesitation_mass": 0.019244862645450462,
+      "p_end_where_model_ended": 0.999853515625
+    },
+    "teacher_restyled_8b": {
+      "end_of_thinking_mass": 0.00045178661071263305,
+      "end_positions": 300,
+      "expected_counts": {
+        "But": 2113.5479357242584,
+        "Hmm": 386.49374359846115,
+        "However": 166.85304862260818,
+        "So": 5529.707099974155,
+        "Therefore": 2470.890235722065,
+        "Wait": 2690.6767344474792
+      },
+      "hesitation_mass": 0.014895214154070129,
+      "p_end_where_model_ended": 1.0
+    }
+  }
+}

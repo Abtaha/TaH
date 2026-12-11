@@ -1,0 +1,13 @@
+name: agreement_router_v2_gsm8k400
+description: Observe-mode ceiling engine (generation unchanged) on the first 400 GSM8K problems; records how often
+  the checkpoint's second pass agrees with TaH+ 1.7B's top token at its own decider's tokens. Eval recipe of router_v2.
+eval_config: ../../paper085/eval_tah_bandit_v2_085.yaml
+backends:
+- tah_engine
+groups:
+- name: gsm8k
+  datasets:
+  - gsm8k
+  repeat_size: 1
+  max_new_tokens: 4096
+  data_range: 400

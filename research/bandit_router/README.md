@@ -217,5 +217,32 @@ checkpoint's own decider, with no new engine code:
    grades them with the benchmarks' MATH500 grader, and takes a REINFORCE step with group-normalised
    advantages on the router's decisions, replayed with `EagerTaHModel.forward(iter_count_labels=...)`;
    `export` writes a TaH checkpoint (then `calibrate_generation.py` and benchmarks as above).
+9. Alternating round (second-pass LoRA retrained for the router's tokens, then the router for the new LoRA):
+   `lora_second_pass.py data [--finished-only]|train|export` (the adapter, distilled toward a teacher's
+   top-k on the positions the decision history sends to a second pass; `--finished-only` drops answers
+   cut at the token cap), `lora_rewards.py` (recomputes a packed collection's reward columns under the new
+   adapter), then `train_v2`, `export_decider.py` and calibration as above. Teachers: `teacher.py` (a TaH
+   checkpoint through the engine), `teacher_hf.py` (a plain Hugging Face model with the same vocabulary,
+   e.g. Qwen3-8B), `teacher_restyle.py` (one teacher's ordinary-token probabilities with another's on
+   discourse markers such as "Wait"/"So"); `redecide.py` recomputes a data file's decision history with
+   another decider.
+10. Ceiling test: `ceiling.py` (`CeilingEngine`, a `TaHEngine` subclass) samples every token the decider
+   sends to a second pass from a stronger model's first pass (e.g. TaH+ 1.7B, run in lockstep in the same
+   CUDA graph with its own KV pool); all other tokens and the 0.6B's own passes are unchanged.
+   `ceiling_eval.py --strong M run ...` runs a `run_protocol.py` protocol with it (then `run_protocol.py
+   merge`); `ceiling_check.py` checks it on a few questions with greedy decoding.
+   `--observe` keeps generation unchanged and only counts how often the second pass agrees with the
+   stronger model's top token.
+11. Second-pass LoRA, capacity and speed: `lora_fast.py train` is
+   `lora_second_pass.py train` (same objective, data and output files; plus `--loss top1`,
+   `--train-problems`, `--eval-train`; measures and saves after epochs 1, 2, every `--eval-every` (5) and the
+   last) run faster: teacher targets read once into RAM, problems packed into
+   16k-token sequences (flash attention per problem in the first pass, the second pass attends only within
+   its own problem), the next pack prepared on the CPU while the GPU works, no host syncs in the loop.
+   Capacity test: `--train-problems 200 --eval-train --loss top1 --epochs 30` (top-1 agreement on the training
+   problems and on validation, i.e. whether the adapter can represent the teacher's choice at all).
+   `lora_fast.py parity` compares it with `lora_second_pass.two_pass` on a few problems: adapter gradients
+   must agree (cosine > 0.9999) and top-token flips stay at the bfloat16 level (old and new paths agree with
+   an fp32 run equally often, ~96% after the first pass, ~91% after both).
 
-Results: [report chapter 3](../../report/3-bandit-router/README.md).
+Results: [report chapter 3](../../report/3-bandit-router/README.md) (items 1-6: router, export, calibration, benchmarks, fixed depth, per-token analysis; section 8: twelve-seed GSM8K comparison) and [report chapter 4](../../report/4-second-pass/README.md) (items 7-11: on-policy round, RL, alternating rounds, ceiling and agreement tests, capacity).

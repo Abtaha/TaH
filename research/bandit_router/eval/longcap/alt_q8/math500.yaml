@@ -1,0 +1,11 @@
+name: longcap_alt_q8_math500
+description: math500 at 16384 new tokens; eval recipe as the alt_q8 runs at the paper caps (see ../README.md).
+eval_config: ../../TaH-plus-0.6B-bandit-alt-q8/eval.yaml
+backends:
+- tah_engine
+groups:
+- name: math500
+  datasets:
+  - math500
+  repeat_size: 1
+  max_new_tokens: 16384

@@ -170,8 +170,14 @@ def main():
                 spec = fields[field]
                 maps[kind, field] = np.memmap(work / name / kind / f'{field}.bin', dtype=np.dtype(spec['dtype']),
                                               mode='r+', shape=tuple(spec['shape']))
-        token_off, row_off = part_offsets(part)
+        token_off, _ = part_offsets(part)
         columns = [index[k] for k in RECOMPUTED]
+        # Token columns are stored problem by problem; sampled rows may be shuffled across problems
+        # (pack_v2 `shuffled_rows`), so a problem's rows are found by their `problem` field.
+        row_problem = part.row_field('problem').long().numpy()
+        row_reference = part.row_field('reference_index').long().numpy()
+        row_order = np.argsort(row_problem, kind='stable')
+        row_start = np.concatenate(([0], np.cumsum(np.bincount(row_problem, minlength=len(part.problems)))))
         for j, info in enumerate(part.problems):
             q = problems[info['id']]
             losses, scalars = all_actions(model, q['prompt'], q['reference'], q['depths'], *load_teacher(args.teacher_dir, q['id']))
@@ -179,12 +185,14 @@ def main():
             t0, t1 = token_off[j], token_off[j + 1]
             maps['tokens', 'action_losses'][t0:t1] = losses.numpy()
             maps['tokens', 'scalars'][t0:t1, columns] = block
-            r0, r1 = row_off[j], row_off[j + 1]
-            ref_index = part.row_field('reference_index', r0, r1).long().numpy()
-            maps['rows', 'action_losses'][r0:r1] = losses.numpy()[ref_index]
-            rows_scalars = np.array(maps['rows', 'scalars'][r0:r1])
+            rows = row_order[row_start[j]:row_start[j + 1]]
+            if len(rows) != info['rows'] or len(losses) != info['reference_tokens']:
+                raise ValueError(f"layout mismatch for {info['id']}")
+            ref_index = row_reference[rows]
+            maps['rows', 'action_losses'][rows] = losses.numpy()[ref_index]
+            rows_scalars = np.array(maps['rows', 'scalars'][rows])
             rows_scalars[:, columns] = block[ref_index]
-            maps['rows', 'scalars'][r0:r1] = rows_scalars
+            maps['rows', 'scalars'][rows] = rows_scalars
             if j % 200 == 0:
                 print(json.dumps(dict(part=name, done=j, of=len(part.problems), seconds=round(time.time() - start))), flush=True)
         for m in maps.values():
