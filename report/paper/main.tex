@@ -1,0 +1,189 @@
+% Final report. Every measured number is a macro from numbers.tex and every table is generated in tables/,
+% both by numbers.py from the report chapters; edit the prose here, not the numbers.
+% With the ACL style files (acl.sty, acl_natbib.bst) next to this file, e.g. inside Overleaf's ACL template,
+% the ACL layout is used; without them a close two-column fallback is used so that the file always compiles.
+\documentclass[11pt,a4paper]{article}
+\newif\ifacl
+\IfFileExists{acl.sty}{\acltrue}{\aclfalse}
+\ifacl
+  \usepackage[final]{acl}
+\else
+  \usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm]{geometry}
+  \setlength{\columnsep}{0.6cm}
+  \usepackage{natbib}
+  \setcitestyle{authoryear,round}
+  \usepackage{times}
+  \setlength{\emergencystretch}{1.5em}
+\fi
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage{adjustbox}
+\usepackage{hyperref}
+\ifacl\else\hypersetup{hidelinks}\fi
+
+\input{numbers}
+
+\title{Where Does Think-at-Hard's Gain Come From?\\
+Reproduction, a Learned Router and the Limits of a Better Second Pass}
+
+% TODO: author names and affiliations.
+\author{Author names \\ Affiliation}
+\date{}
+
+\begin{document}
+\ifacl\maketitle\else\twocolumn[\maketitle\vspace{1em}]\fi
+
+\begin{abstract}
+Think-at-Hard (TaH) lets a language model give a small share of ``hard'' tokens a second pass through its layers, chosen by a small learned \emph{decider}. We reproduce the published results of TaH+ 1.7B with a new inference engine that runs \NSpeedup{}$\times$ faster than the reference code at equal numerical accuracy: \NReproCount{} of \NReproTotal{} benchmarks and the average (\NAvgOurs{}\% vs.\ \NAvgPaper{}\%) reproduce. We then ask whether the smaller TaH+ 0.6B can gain accuracy from a better use of its second pass. A decider retrained with a teacher-derived reward lowers next-token loss by \NOffGain{}\% at equal compute, yet does not change accuracy (\NRthreeAll{} pp on GSM8K over twelve seeds, 95\% CI \NRthreeAllCi{}). A second pass as good as the 1.7B model's would add \NCeilGsmEightk{} pp on GSM8K, but the trained second pass moves away from the 1.7B's choice more often than toward it; adapters distilled from stronger teachers memorise but do not generalise, and more data barely helps. Together with the paper's own ablation, this indicates that about half of TaH's gain lies in first-pass weights trained jointly with the second pass, not in the second pass at inference.
+\end{abstract}
+
+\section{Introduction}
+
+Large language models spend the same amount of computation on every token, although most tokens of a solution are easy to predict and a few carry the reasoning. Think-at-Hard \citep[TaH;][]{tah} addresses this inside one model: after the normal (first) pass a small network, the \emph{decider}, scores each token, and tokens above a threshold run through the same layers a second time, with a low-rank adapter \citep[LoRA;][]{hu2022lora} switched on only in that pass. The paper reports that its TaH+ variant of Qwen3-1.7B \citep{qwen3} gains several points on math, science and code benchmarks while giving only a few percent of tokens a second pass.
+
+This report asks two questions. \emph{(1) Do the published results hold?} We re-implemented inference in a batched engine (the reference code is too slow for multi-seed evaluation), checked its numerical equivalence, and re-ran the paper's nine benchmarks with three seeds. \emph{(2) Where does the gain come from, and can a small model get more of it?} For TaH+ 0.6B we attack the two learned parts of the second pass separately: \emph{which} tokens get it (a new decider, the \emph{router}, trained with a reward from a larger teacher model) and \emph{what} it does to them (adapters distilled from stronger teachers, an upper-bound ``ceiling'' experiment, a capacity test, on-policy retraining and reinforcement learning).
+
+Our contributions are: (i) an engine that runs TaH \NSpeedup{}$\times$ faster than the reference at equal numerical accuracy; (ii) an independent multi-seed reproduction of TaH+ 1.7B; (iii) a learned router whose offline gain does not reach accuracy, with a pre-registered twelve-seed test; and (iv) evidence that the 0.6B model's second pass is limited by missing information in its first-pass state, consistent with the paper's ablation.
+
+\section{Related Work}
+
+\paragraph{Adaptive computation.} Spending variable computation per input goes back to Adaptive Computation Time \citep{graves2016act} and its use in Universal Transformers \citep{dehghani2019universal}; PonderNet \citep{banino2021pondernet} learns when to stop with a probabilistic objective. Early-exit models skip layers for easy tokens \citep{elbayad2020depth,schuster2022calm}, and Mixture-of-Depths routes tokens around blocks \citep{raposo2024mod}. TaH \citep{tah} goes the other way: it adds a second pass through all layers for hard tokens only. Recurrent-depth models \citep{geiping2025recurrent} and continuous latent reasoning \citep{hao2024coconut} also reuse layers to ``think'' without emitting tokens, but iterate for all tokens or all steps.
+
+\paragraph{Training the parts.} Our router is trained like a contextual bandit \citep{lattimore2020bandit}: each token offers two actions (one or two passes) with a reward observed for both. The adapters are trained by knowledge distillation \citep{hinton2015distilling}, including on the model's own outputs \citep{agarwal2024gkd}, and the sequence-level experiment uses REINFORCE \citep{williams1992reinforce}.
+
+\paragraph{Systems and evaluation.} The engine borrows paged key/value memory from vLLM \citep{kwon2023vllm} and uses fused attention kernels \citep{dao2022flashattention}. For comparisons we follow advice on significance testing in NLP \citep{dror2018hitchhiker}, use the paired bootstrap \citep{efron1994bootstrap}, and plan sample sizes by statistical power \citep{card2020power}.
+
+\section{Approach}
+
+\paragraph{TaH in brief.} For each generated token, the model first runs its normal forward pass. The decider reads the hidden states and outputs a probability; above a threshold the token takes a second pass through the same layers with the LoRA adapter active, and the next token is sampled from the second pass's prediction. At most two passes are used. The decider, adapter and base weights are trained jointly in the paper.
+
+\paragraph{Engine.} Our engine runs mixed-depth batches (each sequence takes one first- or second-pass step per iteration, so no request waits for another's extra pass), keeps all key/value memory in one shared pool of one-token pages, switches the adapter on per row, and replays recorded GPU work with CUDA graphs. Preempted requests are swapped to host memory or restarted. Because both implementations compute in 16-bit floating point, neither is exact; we therefore measured each against a near-exact 32-bit computation of the same model and pre-registered that the engine's error may exceed the reference's by at most 10\% (test R1-O).
+
+\paragraph{Router.} The router has the decider's architecture and starts from its weights. For every token of 10{,}000 math problems from OpenR1 \citep{openr1} we record the loss after one and after two passes. Because a single reference token is a noisy target, the loss is averaged over the 20 most likely next tokens of the larger TaH+ 1.7B (the \emph{teacher}), weighted by its probabilities. The reward of a second pass is the drop in this loss minus a price of 0.2 per second pass. A classifier ``continue if the reward is positive'', weighted by the reward's size, replaced a direct bandit objective that saturated and collapsed (\NBanditLoss{}\% worse loss). All comparisons fix the share of tokens that get a second pass to the original decider's, so the router cannot win by simply computing more.
+
+\paragraph{A better second pass.} To find out how much any improvement of the second pass could give, a \emph{ceiling} run replaces every token the decider sends to a second pass by a token sampled from TaH+ 1.7B on the same text. We then measure, during normal generation, whether the second pass moves the 0.6B model's top choice onto the 1.7B's or away from it (\emph{top-1 agreement}). Finally we retrain the adapter (and a matching decider) by distillation from TaH+ 1.7B or from Qwen3-8B, test whether the adapter can learn the 1.7B's choices at all (a capacity test on a few problems and a data-scaling curve), retrain the router on its own generations (on-policy), and train it with REINFORCE on the correctness of whole answers.
+
+\section{Data and Experiments}
+
+\paragraph{Benchmarks.} Following the paper we use GSM8K \citep{cobbe2021gsm8k}, MATH500 \citep{hendrycks2021math,lightman2024verify}, AMC23, AIME25, OlympiadBench \citep{he2024olympiadbench}, GPQA-Diamond \citep{rein2024gpqa}, MMLU-STEM \citep{hendrycks2021mmlu}, and HumanEval+ and MBPP+ \citep{liu2023evalplus}. Answers are sampled with chain-of-thought (temperature 0.6, top-p 0.95, top-k 20) up to 8{,}192 new tokens (4{,}096 for GSM8K and MMLU-STEM), with 8 samples per problem on AIME25 and AMC23 and one elsewhere. The metric is pass@1, the share of correct answers. The decider threshold is 0.9 for TaH+ 1.7B and 0.85 for TaH+ 0.6B, as in the authors' released evaluation configurations. Router training and validation use separate OpenR1 math problems; none of the benchmarks.
+
+\paragraph{Statistics.} Every comparison uses three seeds (42, 1234, 2024) unless stated. Differences are \emph{paired}: both systems answer the same problems, accuracy is averaged per problem over seeds, and a 95\% confidence interval (CI) comes from resampling problems with replacement 10{,}000 times. For the router on GSM8K we pre-registered an extension to twelve seeds (R3), because with three seeds the smallest difference we could reliably detect was \NMdeThree{} pp; with twelve it is \NMdeTwelve{} pp. A \emph{capped} answer is one that hit the token limit before finishing; it is almost always wrong.
+
+\paragraph{Hardware.} All experiments ran on a single 24\,GB NVIDIA RTX 3090.
+
+\section{Results}
+
+\subsection{Engine and baseline reproduction}
+
+The engine generates \NEngTps{} tokens/s against the reference's \NRefTps{} (\NSpeedup{}$\times$) with less GPU memory (\NEngMem{} vs.\ \NRefMem{} GiB), and \NLongTpsLo{}--\NLongTpsHi{} tokens/s on long reasoning benchmarks. Its numerical error relative to the near-exact computation stays within the pre-registered margin of the reference's own error (R1-O: \NROneo{}).
+
+\begin{table}[t]
+\centering\small
+\begin{adjustbox}{max width=\columnwidth}\input{tables/baseline}\end{adjustbox}
+\caption{Reproduction of TaH+ 1.7B (pass@1, \%, three seeds; $\pm$ is the half-width of the 95\% CI). $^\dagger$\,Paper value outside our CI.}
+\label{tab:baseline}
+\end{table}
+
+Table~\ref{tab:baseline} compares the reproduction with the paper. Eight of nine benchmarks and the average reproduce (\NAvgOurs{}\%, CI \NAvgCi{}, vs.\ \NAvgPaper{}\%). GPQA-Diamond is lower (\NGpqaOurs{}\% vs.\ \NGpqaPaper{}\%), within what the paper's single run on 198 questions allows. The code benchmarks depend strongly on the prompt, which the paper does not state: the evaluation code we started from makes the model write code at once, without reasoning, and gives \NMbppHarness{}\% on MBPP+, mostly because the model names the function differently from the tests; the authors' later prompt, which lets the model reason first, gives \NMbppTahtwo{}\% (paper: \NMbppPaper{}\%). We report the latter.
+
+\subsection{A learned router for TaH+ 0.6B}
+
+On 1{,}000 held-out problems and at the decider's share of second passes (\NOffShare{}\% of tokens), the router lowers next-token loss by \NOffGain{}\% (CI excludes zero). An oracle that picks tokens with the teacher's knowledge gains \NOffOracle{}\%, so the router recovers about a sixth of the attainable offline gain.
+
+\begin{table}[t]
+\centering\small
+\begin{adjustbox}{max width=\columnwidth}\input{tables/router}\end{adjustbox}
+\caption{TaH+ 0.6B: router minus original decider (top) and ``always one pass'' minus original decider (bottom, seed 42), in percentage points.}
+\label{tab:router}
+\end{table}
+
+This gain does not reach accuracy (Table~\ref{tab:router}). Over nine benchmarks the router scores \NNineRouter{}\% against the original's \NNineBase{}\% (paper: \NNinePaper{}\%), a difference of \NNineDiff{} pp, CI \NNineCi{}; no benchmark differs after correction for multiple comparisons. A promising \NRthreeOld{} pp on GSM8K with three seeds shrank to \NRthreeNew{} pp on nine new seeds; over all twelve the difference is \NRthreeAll{} pp \NRthreeAllCi{}, so by the pre-registered rule we claim no improvement. The router does reduce capped answers on GSM8K (\NRthreeCap{} pp \NRthreeCapCi{}), but without a net effect on accuracy.
+
+The reason is visible in the bottom rows: switching the second pass \emph{off} entirely changes accuracy by only \NOneGsm{} pp on GSM8K and \NOneMath{} pp on MATH500, both within noise. Even a perfect decider could only reorder a small effect. Offline, a second pass applied to every token lowers the loss of only \NHelpsAll{}\% of them, and it helps only \NHelpsLo{}--\NHelpsHi{}\% of the tokens chosen by the decider, the router or even the teacher-informed oracle: the decision of \emph{where} is not the bottleneck. We also find that our 0.6B results lie \NMathGap{} pp below the authors' run on MATH500 although our grader scores their answers identically.
+
+\subsection{Could a better second pass help?}
+
+\begin{table}[t]
+\centering\small
+\begin{adjustbox}{max width=\columnwidth}\input{tables/ceiling}\end{adjustbox}
+\caption{Ceiling: tokens chosen for a second pass are drawn from TaH+ 1.7B instead (accuracy \%, seed 42; $\Delta$ in pp).}
+\label{tab:ceiling}
+\end{table}
+
+\paragraph{Ceiling.} If the second pass were as good as TaH+ 1.7B's, the 0.6B model would gain \NCeilGsmEightk{} pp on GSM8K and \NCeilMathFiveZeroZero{} pp on MATH500 (Table~\ref{tab:ceiling}), about \NCeilGsmEightkRouter{} and \NCeilMathFiveZeroZeroRouter{} pp more than the router. There is room, but it is modest and measured with one seed.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\columnwidth}\input{tables/agreement}\end{adjustbox}
+\caption{Top-1 agreement with TaH+ 1.7B at the tokens that get a second pass (\%, first 400 GSM8K problems). Fixed / broken: share of these tokens where the second pass created / destroyed agreement.}
+\label{tab:agreement}
+\end{table}
+
+\paragraph{The trained second pass moves away from the strong model.} Table~\ref{tab:agreement} shows that, for the released model, the second pass \emph{lowers} agreement with the 1.7B from \NAgOrigOne{}\% to \NAgOrigTwo{}\%: it breaks agreement on \NAgOrigBroken{}\% of its tokens and creates it on only \NAgOrigFixed{}\%. An adapter distilled from the 1.7B removes this damage but does not go beyond the first pass (\NAgDistOne{}\% to \NAgDistTwo{}\%). With Qwen3-8B as teacher, the retrained decider picks \NAgEightRows{} times as many tokens, on which the first pass already agrees with the 1.7B at \NAgEightOne{}\% and the second pass lowers agreement.
+
+\begin{figure}[t]
+\centering
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tikzpicture}
+\begin{axis}[name=cap, width=0.56\columnwidth, height=4.2cm, xlabel={epoch}, ylabel={top-1 agreement (\%)},
+  ymin=30, ymax=100, xmin=0, xmax=30, tick label style={font=\scriptsize}, label style={font=\scriptsize},
+  legend style={font=\scriptsize, at={(0.97,0.5)}, anchor=east, draw=none, fill=none}, title={\scriptsize (a) capacity}]
+\addplot[thick, blue] table[x=epoch, y=train] {figures/capacity.dat};
+\addplot[thick, red, dashed] table[x=epoch, y=validation] {figures/capacity.dat};
+\legend{train, new}
+\end{axis}
+\begin{axis}[at={(cap.east)}, anchor=west, xshift=0.9cm, width=0.56\columnwidth, height=4.2cm, xmode=log, xtick=data, log ticks with fixed point, xticklabel style={rotate=45},
+  xlabel={training problems}, ymin=36, ymax=50, tick label style={font=\scriptsize}, label style={font=\scriptsize},
+  legend style={font=\scriptsize, at={(0.97,0.5)}, anchor=east, draw=none, fill=none}, title={\scriptsize (b) data}]
+\addplot[thick, red, mark=*, mark size=1.5pt] table[x=problems, y=best] {figures/scaling.dat};
+\addplot[thin, gray, dashed] table[x=problems, y=first] {figures/scaling.dat};
+\legend{2 passes, 1 pass}
+\end{axis}
+\end{tikzpicture}
+\end{adjustbox}
+\caption{(a) An adapter trained on \NCapProblems{} problems memorises the 1.7B's top choices but agreement on new problems peaks early and then falls below the first pass. (b) Best agreement on new problems against the number of training problems.}
+\label{fig:capacity}
+\end{figure}
+
+\paragraph{Capacity and data.} Is the adapter too small, or is the information missing? Trained only to reproduce the 1.7B's top token at the decider's positions, the adapter reaches \NCapTrainEnd{}\% agreement on its \NCapProblems{} training problems, while on new problems it peaks at \NCapValBest{}\% (first pass: \NCapFirst{}\%) and then falls to \NCapValEnd{}\% (Figure~\ref{fig:capacity}a). With \NScRatio{} times more problems the best agreement rises only from \NScSmall{}\% to \NScLarge{}\% (Figure~\ref{fig:capacity}b). The adapter can store the answers but cannot infer them, which suggests that what the 1.7B knows at these tokens is not available in the 0.6B model's first-pass state.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{adjustbox}{max width=\columnwidth}\input{tables/distill}\end{adjustbox}
+\caption{Distilled adapters: offline teacher cross-entropy (CE, before$\to$after training) and accuracy / capped-share differences against the original (pp, three seeds). $^\ast$\,Seed 42 only.}
+\label{tab:distill}
+\end{table}
+
+\paragraph{Distillation toward stronger teachers.} Offline, distillation works: with Qwen3-8B as teacher the cross-entropy to the teacher falls from \NDistCeBefore{} to \NDistCeAfter{}, and the share of second-pass tokens moved toward the teacher rises from \NDistHelpBefore{}\% to \NDistHelpAfter{}\%. Accuracy does not move beyond its interval for any teacher (Table~\ref{tab:distill}). What changes is length: with the 8B teacher \NDistCappedEight{}\% of GSM8K answers are capped, against \NDistCappedOrig{}\% for the original (\NDistCapGsm{} pp \NDistCapGsmCi{}). The 8B teacher puts more probability on hesitation words such as ``Wait'' (\NHesLarge{}\% vs.\ \NHesSmall{}\% of the probability mass for the 1.7B; it expects ``Wait'' \NWaitLarge{} times where the 1.7B expects \NWaitSmall{}): a small model that learns to start re-checks it cannot finish keeps starting them. Replacing the 8B's probabilities on 31 discourse words by the 1.7B's (``restyled'' teacher) cuts the increase in capped answers to \NRestCapGsm{} pp (seed 42).
+
+\paragraph{Token limit and other training.} Raising the limit to 16{,}384 tokens improves the original by \NCapGainGsm{} pp on GSM8K and \NCapGainMath{} pp on MATH500 (capped answers \NCappedStdGsm{}\%$\to$\NCappedLongGsm{}\% and \NCappedStdMath{}\%$\to$\NCappedLongMath{}\%) and leaves every comparison unchanged. Retraining the router on its own answers (\NOnpolicyGsmEightk{} / \NOnpolicyMathFiveZeroZero{} pp on GSM8K / MATH500) and sequence-level reinforcement learning on answer correctness (\NRlGsmEightk{} / \NRlMathFiveZeroZero{} pp) are both within noise. RL could not be run longer: each step generates \NRlAnswers{} full answers, which takes \NRlGenShare{}\% of a \NRlStepMin{}-minute step, and 24 steps already took \NRlHours{} hours on one GPU.
+
+\section{Discussion}
+
+\paragraph{What we learned.} The published TaH+ 1.7B results reproduce, and the method can be served efficiently. For TaH+ 0.6B, every attempt to get more out of the second pass at inference failed in the same way: offline metrics improve (token loss, teacher cross-entropy, agreement on training problems), accuracy does not. The ceiling shows that a better second pass would be worth a few points, the agreement and capacity experiments show that the trained adapter cannot extract that value from the frozen first pass, and stronger teachers mainly change the model's writing style.
+
+\paragraph{Relation to the baseline paper.} Our findings complement the paper's ablation (its Table~7, 1.7B models): a standard model scores \NPaperStd{}, TaH+ \NPaperTwo{}, and the same TaH+ weights restricted to one pass at inference \NPaperOne{}. The second pass at inference is thus worth \NPaperInf{} of the \NPaperTotal{} points; the rest comes from first-pass weights trained together with the second pass. On the 0.6B model we find even less inference-time value (switching it off costs about one point, within noise). This challenges a reading of TaH as ``extra thinking on hard tokens'': much of its benefit seems to come from joint training changing the base model, and improving the decider or the adapter on a frozen model can only act on the smaller inference-time part.
+
+\paragraph{Limitations.} The ceiling, the 16{,}384-token runs and the restyled teacher use a single seed, and top-1 agreement was measured on 400 GSM8K problems only. The capacity test uses the router's answers with decisions re-derived for the original decider. RL was run for only 24 steps; we conclude that it cannot be scaled on our hardware, not that it could never help. We did not retrain the first pass jointly, the experiment our results point to, because it exceeds a single 24\,GB GPU. All 0.6B experiments are on math benchmarks except the nine-benchmark router comparison.
+
+\section{Conclusion}
+
+We reproduced Think-at-Hard on nine benchmarks with an engine \NSpeedup{}$\times$ faster than the reference, and studied whether a small TaH+ model can gain from a better second pass. A teacher-trained router and distilled adapters improve offline measures but not accuracy, because the 0.6B model's second pass lacks information that its first pass does not provide. Consistent with the paper's ablation, the main lever is jointly training the first pass with the second; future work should test this directly with joint fine-tuning on larger hardware.
+
+\ifacl
+  \bibliography{references}
+\else
+  \bibliographystyle{plainnat}
+  \bibliography{references}
+\fi
+
+\end{document}
